@@ -97,3 +97,10 @@ func TestPerPanelScrolling(t *testing.T) {
 		t.Fatalf("expected logsScroll=1, got %d", m.logsScroll)
 	}
 }
+
+func TestWrapLines(t *testing.T) {
+	wrapped := wrapLines([]string{"SELECT a, b, c, d FROM my_table WHERE x = 1"}, 15)
+	if len(wrapped) < 3 {
+		t.Fatalf("expected wrapped query to span >=3 lines, got %v", wrapped)
+	}
+}

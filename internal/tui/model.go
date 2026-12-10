@@ -941,13 +941,20 @@ func (m Model) renderThreadsTable(w, maxRows int) string {
 		return strings.Join(lines, "\n")
 	}
 
+	// Reserve last line for action hint when threads are present
+	tableMax := maxRows
+	showHint := len(threads) > 0 && maxRows >= 3
+	if showHint {
+		tableMax = maxRows - 1
+	}
+
 	start := 0
-	visible := max(1, maxRows-1)
+	visible := max(1, tableMax-1)
 	if m.selectedRow >= visible {
 		start = m.selectedRow - visible + 1
 	}
 
-	for i := start; i < len(threads) && len(lines) < maxRows; i++ {
+	for i := start; i < len(threads) && len(lines) < tableMax; i++ {
 		t := threads[i]
 		row := fmt.Sprintf("%-8d %-12s %-15s %-12s %-8s %5ds %-14s %-*s",
 			t.ID,
@@ -970,6 +977,18 @@ func (m Model) renderThreadsTable(w, maxRows int) string {
 			st = st.Foreground(lipgloss.Color("244"))
 		}
 		lines = append(lines, st.Render(Truncate(row, w)))
+	}
+	if showHint {
+		for len(lines) < tableMax {
+			lines = append(lines, "")
+		}
+		hint := "f:Full query  e:Explain  y:Copy  K:Kill"
+		if len([]rune(hint)) <= w {
+			hint = strings.Repeat(" ", w-len([]rune(hint))) + hint
+		} else {
+			hint = Truncate(hint, w)
+		}
+		lines = append(lines, lipgloss.NewStyle().Foreground(lipgloss.Color("244")).Render(hint))
 	}
 	return strings.Join(lines, "\n")
 }
@@ -1167,12 +1186,10 @@ func (m Model) renderModal() string {
 		lines = m.modalLines
 	}
 
-	start := min(m.modalScroll, max(0, len(lines)-1))
-	end := min(len(lines), start+contentH)
-	var body []string
-	for _, ln := range lines[start:end] {
-		body = append(body, Truncate(ln, boxW-4))
-	}
+	wrapped := wrapLines(lines, max(10, boxW-4))
+	start := min(m.modalScroll, max(0, len(wrapped)-1))
+	end := min(len(wrapped), start+contentH)
+	body := wrapped[start:end]
 
 	box := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
@@ -1182,7 +1199,7 @@ func (m Model) renderModal() string {
 		Padding(0, 1).
 		Render(lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("86")).Render(m.modalTitle) + "\n\n" + strings.Join(body, "\n"))
 
-	hint := lipgloss.NewStyle().Foreground(lipgloss.Color("244")).Render("Esc/q: close • ↑/↓/PgUp/PgDn: scroll")
+	hint := lipgloss.NewStyle().Foreground(lipgloss.Color("244")).Render("Esc/q: close • ↑/↓/PgUp/PgDn: scroll • m: toggle mouse (select text)")
 	return box + "\n" + hint
 }
 
@@ -1300,6 +1317,39 @@ func (m Model) toggleMouse() (tea.Model, tea.Cmd) {
 func copyOSC52(text string) {
 	b64 := base64.StdEncoding.EncodeToString([]byte(text))
 	fmt.Fprintf(os.Stdout, "\x1b]52;c;%s\x07", b64)
+}
+
+func wrapLines(lines []string, width int) []string {
+	if width <= 0 {
+		return lines
+	}
+	var out []string
+	for _, ln := range lines {
+		runes := []rune(ln)
+		if len(runes) <= width {
+			out = append(out, ln)
+			continue
+		}
+		for len(runes) > width {
+			// Try breaking at last space within width
+			cut := width
+			for i := width; i > width/2; i-- {
+				if runes[i-1] == ' ' {
+					cut = i
+					break
+				}
+			}
+			out = append(out, strings.TrimRight(string(runes[:cut]), " "))
+			runes = runes[cut:]
+			for len(runes) > 0 && runes[0] == ' ' {
+				runes = runes[1:]
+			}
+		}
+		if len(runes) > 0 {
+			out = append(out, string(runes))
+		}
+	}
+	return out
 }
 
 func appendHist(hist []float64, v float64) []float64 {
