@@ -6,7 +6,7 @@
 
 **Latest Version:** **v1.0** — released on December 10, 2026 ([CHANGELOG](CHANGELOG.md))
 
-A modern, responsive, zero-dependency database and system monitor for Linux—inspired by `mytop` and `btop`.
+A modern, responsive, zero-dependency database and system monitor for Linux—inspired by [mytop](https://github.com/fevangelou/mytop) and [btop/bpytop](https://github.com/aristocratos/bpytop).
 
 **dbtop** ships as a single static binary with native pure-Go drivers for **MySQL**, **MariaDB**, **Percona**, **PostgreSQL**, **Redis / Valkey**, and **SQLite**.
 
@@ -330,4 +330,10 @@ port=6379
 
 ## License
 
-GNU General Public License v3.0 (GPL-3.0)
+dbtop is released under the [GNU General Public License v3.0 (GPL-3.0)](LICENSE).
+
+## Credits
+
+Made by [Nuevvo](https://nuevvo.com). Follow Nuevvo on [X](https://x.com/nuevvo) and [Facebook](https://www.facebook.com/nuevvo).
+
+Copyright © 2010 - 2026 Nuevvo Webware P.C.

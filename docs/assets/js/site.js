@@ -1,0 +1,182 @@
+/* dbtop site: tabs, copy buttons, live Braille ticker, syntax colours */
+(() => {
+    'use strict';
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ---------- Copy to clipboard ---------- */
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('.copy');
+        if (!btn) return;
+        const source = document.getElementById(btn.dataset.copy);
+        if (!source || !navigator.clipboard) return;
+        navigator.clipboard.writeText(source.textContent.trim()).then(() => {
+            const label = btn.querySelector('span');
+            btn.dataset.done = '';
+            label.textContent = 'Copied';
+            setTimeout(() => {
+                delete btn.dataset.done;
+                label.textContent = 'Copy';
+            }, 1800);
+        });
+    });
+
+    /* ---------- Tabs (WAI-ARIA tabs pattern) ---------- */
+    const select = (tabs, tab, focus) => {
+        tabs.forEach((t) => {
+            const on = t === tab;
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+            t.tabIndex = on ? 0 : -1;
+            const panel = document.getElementById(t.getAttribute('aria-controls'));
+            if (panel) panel.hidden = !on;
+        });
+        if (focus) tab.focus();
+    };
+
+    document.querySelectorAll('[role="tablist"]').forEach((list) => {
+        const tabs = [...list.querySelectorAll('[role="tab"]')];
+        list.addEventListener('click', (e) => {
+            const tab = e.target.closest('[role="tab"]');
+            if (tab) select(tabs, tab, false);
+        });
+        list.addEventListener('keydown', (e) => {
+            const i = tabs.indexOf(document.activeElement);
+            if (i < 0) return;
+            let next = null;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = tabs[(i + 1) % tabs.length];
+            else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = tabs[(i - 1 + tabs.length) % tabs.length];
+            else if (e.key === 'Home') next = tabs[0];
+            else if (e.key === 'End') next = tabs[tabs.length - 1];
+            else if (list.classList.contains('map') && /^[1-9]$/.test(e.key) && tabs[+e.key - 1]) next = tabs[+e.key - 1];
+            if (next) {
+                e.preventDefault();
+                select(tabs, next, true);
+            }
+        });
+    });
+
+    /* ---------- Syntax colours for bash / ini blocks ---------- */
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const span = (cls, s) => `<span class="${cls}">${esc(s)}</span>`;
+
+    const bashLine = (line) => {
+        if (/^\s*#/.test(line)) return span('t-c', line);
+        let first = true;
+        return line.split(/(\s+)/).map((tok) => {
+            if (/^\s+$/.test(tok) || tok === '') return tok;
+            if (tok === '&&' || tok === '|') { first = true; return span('t-op', tok); }
+            if (first) { first = false; return span('t-cmd', tok); }
+            if (/^-/.test(tok)) return span('t-flag', tok);
+            if (/^https?:\/\//.test(tok)) return span('t-url', tok);
+            return esc(tok);
+        }).join('');
+    };
+
+    const iniLine = (line) => {
+        if (/^\s*#/.test(line)) return span('t-c', line);
+        if (/^\s*\[.*\]\s*$/.test(line)) return span('t-sec', line);
+        const eq = line.indexOf('=');
+        if (eq < 0) return esc(line);
+        const key = line.slice(0, eq);
+        let value = line.slice(eq + 1);
+        let comment = '';
+        const m = value.match(/^(.*?)(\s+#.*)$/);
+        if (m) { value = m[1]; comment = m[2]; }
+        return span('t-key', key) + span('t-eq', '=') + esc(value) + (comment ? span('t-c', comment) : '');
+    };
+
+    document.querySelectorAll('code[data-lang]').forEach((el) => {
+        const fn = el.dataset.lang === 'ini' ? iniLine : bashLine;
+        el.innerHTML = el.textContent.split('\n').map(fn).join('\n');
+    });
+
+    /* ---------- Live Braille throughput graph ---------- */
+    const out = document.querySelector('[data-braille]');
+    if (!out) return;
+
+    const ROWS = 4;              // text rows
+    const DOTS = ROWS * 4;       // vertical dot resolution
+    const qpsEl = document.querySelector('[data-qps]');
+    const avgEl = document.querySelector('[data-avg]');
+
+    // Braille dot bits by [column][row]
+    const BITS = [[0x01, 0x02, 0x04, 0x40], [0x08, 0x10, 0x20, 0x80]];
+
+    let cols = 0;
+    let samples = [];
+    let q = 340;
+    let drift = 0;
+    let total = 0;
+    let count = 0;
+
+    const nextSample = () => {
+        // a wandering, bursty QPS signal
+        drift = drift * 0.82 + (Math.random() - 0.5) * 38;
+        if (Math.random() < 0.06) drift += (Math.random() < 0.5 ? -1 : 1) * 110;
+        q = Math.min(560, Math.max(90, q + drift));
+        total += q;
+        count += 1;
+        return q;
+    };
+
+    const measure = () => {
+        const probe = document.createElement('span');
+        probe.textContent = '⣿'.repeat(20);
+        out.textContent = '';
+        out.appendChild(probe);
+        const charW = probe.getBoundingClientRect().width / 20 || 9;
+        out.textContent = '';
+        cols = Math.max(10, Math.floor(out.clientWidth / charW));
+        const need = cols * 2;
+        while (samples.length < need) samples.unshift(nextSample());
+        if (samples.length > need) samples = samples.slice(-need);
+    };
+
+    const render = () => {
+        const min = 60;
+        const max = 600;
+        const level = (v) => Math.round(((v - min) / (max - min)) * (DOTS - 1));
+        const grid = Array.from({ length: ROWS }, () => new Array(cols).fill(0));
+        let prev = level(samples[0]);
+        samples.forEach((v, i) => {
+            const y = level(v);
+            const lo = Math.min(prev, y);
+            const hi = Math.max(prev, y);
+            const c = Math.floor(i / 2);
+            const sub = i % 2;
+            for (let d = lo; d <= hi; d++) {
+                const fromTop = DOTS - 1 - d;
+                grid[Math.floor(fromTop / 4)][c] |= BITS[sub][fromTop % 4];
+            }
+            prev = y;
+        });
+        out.textContent = grid.map((row) => row.map((b) => String.fromCharCode(0x2800 + b)).join('')).join('\n');
+        if (qpsEl) qpsEl.textContent = samples[samples.length - 1].toFixed(1);
+        if (avgEl && count) avgEl.textContent = (total / count).toFixed(1);
+    };
+
+    measure();
+    render();
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => { measure(); render(); }, 150);
+    });
+
+    if (reduceMotion) return;
+
+    let visible = true;
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+            visible = entries[0].isIntersecting;
+        }).observe(out);
+    }
+
+    setInterval(() => {
+        if (!visible || document.hidden) return;
+        samples.push(nextSample());
+        samples.shift();
+        render();
+    }, 1000);
+})();

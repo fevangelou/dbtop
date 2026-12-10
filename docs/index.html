@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>dbtop: a database and system monitor for the Linux terminal</title>
+        <meta name="description" content="dbtop monitors MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite from one terminal, side by side with the server's CPU, RAM and disk I/O. A single static binary for Linux with no runtime dependencies. Free and open source (GPL-3.0)." />
+        <meta name="theme-color" content="#07060D" />
+        <meta name="color-scheme" content="dark" />
+        <meta name="author" content="Nuevvo Webware P.C." />
+        <meta name="keywords" content="dbtop, database monitor, mytop, btop, MySQL monitor, MariaDB, Percona, PostgreSQL monitor, Redis monitor, Valkey, SQLite, TUI, terminal, Linux, Go, sysadmin" />
+        <meta name="robots" content="index, follow, max-image-preview:large" />
+        <meta name="application-name" content="dbtop" />
+        <link rel="canonical" href="https://dbtop.nuevvo.com/" />
+
+        <!-- Open Graph -->
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="dbtop" />
+        <meta property="og:locale" content="en_US" />
+        <meta property="og:url" content="https://dbtop.nuevvo.com/" />
+        <meta property="og:title" content="dbtop: a database and system monitor for the Linux terminal" />
+        <meta property="og:description" content="Monitor MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite from one terminal. One static binary, no runtime dependencies, GPL-3.0." />
+        <meta property="og:image" content="https://dbtop.nuevvo.com/assets/img/og-image.jpg" />
+        <meta property="og:image:secure_url" content="https://dbtop.nuevvo.com/assets/img/og-image.jpg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:alt" content="The dbtop logo on a dark CRT-style panel next to a screenshot of the dbtop dashboard monitoring MySQL" />
+
+        <!-- Twitter -->
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:site" content="@nuevvo" />
+        <meta name="twitter:creator" content="@nuevvo" />
+        <meta name="twitter:title" content="dbtop: a database and system monitor for the Linux terminal" />
+        <meta name="twitter:description" content="Monitor MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite from one terminal. One static binary, no runtime dependencies, GPL-3.0." />
+        <meta name="twitter:image" content="https://dbtop.nuevvo.com/assets/img/og-image.jpg" />
+        <meta name="twitter:image:alt" content="The dbtop logo on a dark CRT-style panel next to a screenshot of the dbtop dashboard monitoring MySQL" />
+
+        <!-- Structured data -->
+        <script type="application/ld+json">
+{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": "https://dbtop.nuevvo.com/#nuevvo",
+              "name": "Nuevvo",
+              "legalName": "Nuevvo Webware P.C.",
+              "url": "https://nuevvo.com/",
+              "logo": "https://dbtop.nuevvo.com/assets/img/apple-touch-icon.png",
+              "sameAs": [
+                "https://x.com/nuevvo",
+                "https://www.facebook.com/nuevvo"
+              ]
+            },
+            {
+              "@type": "WebSite",
+              "@id": "https://dbtop.nuevvo.com/#website",
+              "url": "https://dbtop.nuevvo.com/",
+              "name": "dbtop",
+              "inLanguage": "en",
+              "publisher": {
+                "@id": "https://dbtop.nuevvo.com/#nuevvo"
+              }
+            },
+            {
+              "@type": "WebPage",
+              "@id": "https://dbtop.nuevvo.com/#webpage",
+              "url": "https://dbtop.nuevvo.com/",
+              "name": "dbtop: a database and system monitor for the Linux terminal",
+              "description": "dbtop monitors MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite from one terminal, side by side with the server's CPU, RAM and disk I/O. A single static binary for Linux with no runtime dependencies.",
+              "inLanguage": "en",
+              "isPartOf": {
+                "@id": "https://dbtop.nuevvo.com/#website"
+              },
+              "about": {
+                "@id": "https://dbtop.nuevvo.com/#software"
+              },
+              "mainEntity": {
+                "@id": "https://dbtop.nuevvo.com/#software"
+              },
+              "primaryImageOfPage": {
+                "@type": "ImageObject",
+                "url": "https://dbtop.nuevvo.com/assets/img/og-image.jpg",
+                "width": 1200,
+                "height": 630
+              },
+              "datePublished": "2026-12-10",
+              "dateModified": "2026-12-10"
+            },
+            {
+              "@type": "SoftwareApplication",
+              "@id": "https://dbtop.nuevvo.com/#software",
+              "name": "dbtop",
+              "description": "A modern, responsive, zero-dependency database and system monitor for Linux, inspired by mytop and btop. Monitors MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite.",
+              "url": "https://dbtop.nuevvo.com/",
+              "applicationCategory": "DeveloperApplication",
+              "applicationSubCategory": "Database monitoring",
+              "operatingSystem": "Linux",
+              "softwareVersion": "1.0",
+              "softwareRequirements": "Linux (x86_64 or arm64). No runtime dependencies.",
+              "programmingLanguage": "Go",
+              "processorRequirements": "x86_64 (amd64) or aarch64 (arm64)",
+              "featureList": [
+                "Monitors MySQL 5.x, 8.x, 9.x, MariaDB 10.3+ and 11.x, and Percona Server",
+                "Monitors PostgreSQL 12+",
+                "Monitors Redis 6.x to 8.x and Valkey 7.2+",
+                "Inspects SQLite 3.x database files and WAL read-only",
+                "Auto-discovers local databases with an interactive engine picker",
+                "Compares system CPU, RAM, swap and load with the database's own CPU, RSS, threads and disk I/O",
+                "Active threads with filtering, sorting, EXPLAIN and KILL",
+                "Per-user statistics, slow query digests and error log tailing",
+                "Unicode Braille throughput history graph",
+                "Responsive desktop grid and mobile portrait layout",
+                "Mouse support: resize, focus and scroll panes",
+                "Batch mode for scripts and cron",
+                "Reads ~/.my.cnf, ~/.mytop and ~/.dbtop.conf"
+              ],
+              "keywords": "database monitor, mytop, btop, MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey, SQLite, TUI, Linux",
+              "datePublished": "2026-12-10",
+              "downloadUrl": "https://github.com/fevangelou/dbtop/releases/latest",
+              "releaseNotes": "https://github.com/fevangelou/dbtop/blob/main/CHANGELOG.md",
+              "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+              "isAccessibleForFree": true,
+              "offers": {
+                "@type": "Offer",
+                "price": "0",
+                "priceCurrency": "EUR"
+              },
+              "screenshot": [
+                "https://dbtop.nuevvo.com/screenshots/dbtop-mysql.png",
+                "https://dbtop.nuevvo.com/screenshots/dbtop-postgres.png",
+                "https://dbtop.nuevvo.com/screenshots/dbtop-redis.png",
+                "https://dbtop.nuevvo.com/screenshots/dbtop-sqlite.png",
+                "https://dbtop.nuevvo.com/screenshots/dbtop-picker.png",
+                "https://dbtop.nuevvo.com/screenshots/dbtop-mobile.png"
+              ],
+              "image": "https://dbtop.nuevvo.com/assets/img/og-image.jpg",
+              "author": {
+                "@id": "https://dbtop.nuevvo.com/#nuevvo"
+              },
+              "publisher": {
+                "@id": "https://dbtop.nuevvo.com/#nuevvo"
+              },
+              "codeRepository": "https://github.com/fevangelou/dbtop",
+              "sameAs": [
+                "https://github.com/fevangelou/dbtop"
+              ]
+            }
+          ]
+        }
+        </script>
+
+        <link rel="preload" href="assets/fonts/chakra-petch-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="assets/fonts/chakra-petch-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="stylesheet" href="assets/css/site.css?t=20261210_1800" />
+        <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+    </head>
+    <body id="top">
+        <a class="skip" href="#main">Skip to content</a>
+
+        <header class="site-header">
+            <div class="wrap bar">
+                <a class="brand" href="#top" aria-label="dbtop, back to top"><img src="images/logo/dbtop-logo-color-dark.svg" alt="dbtop" width="116" height="32" /></a>
+                <nav class="nav" aria-label="Sections">
+                    <ul>
+                        <li><a href="#install">Install</a></li>
+                        <li><a href="#why">Why</a></li>
+                        <li><a href="#engines">Engines</a></li>
+                        <li><a href="#screens">Screens</a></li>
+                        <li><a href="#windows">Windows</a></li>
+                        <li><a href="#usage">Usage</a></li>
+                        <li><a href="#changelog">Changelog</a></li>
+                    </ul>
+                </nav>
+                <a class="gh" href="https://github.com/fevangelou/dbtop"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-github"></use></svg><span>GitHub</span></a>
+            </div>
+        </header>
+
+        <main id="main">
+            <!-- Hero -->
+            <section class="hero" aria-labelledby="hero-title">
+                <div class="wrap hero-grid">
+                    <div class="hero-copy">
+                        <p class="release"><a href="#changelog">v1.0</a> released December 10, 2026</p>
+                        <h1 id="hero-title">Watch every database on the box from one terminal.</h1>
+                        <p class="lead">A modern, responsive, zero-dependency database and system monitor for Linux, inspired by <a href="https://github.com/fevangelou/mytop">mytop</a> and <a href="https://github.com/aristocratos/bpytop">btop/bpytop</a>. One static binary with native pure-Go drivers for MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite.</p>
+                        <div class="hero-actions">
+                            <a class="btn btn-primary" href="#install"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-download"></use></svg>Install dbtop</a>
+                            <a class="btn" href="https://github.com/fevangelou/dbtop"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-github"></use></svg>Source on GitHub</a>
+                        </div>
+                    </div>
+                    <figure class="crt">
+                        <picture>
+                            <source srcset="images/logo/dbtop-logo-full.svg" media="(prefers-reduced-motion: reduce)" />
+                            <img src="images/logo/dbtop-logo-full-animated.svg" alt="dbtop logo: a server-rack icon next to a glitching dbtop wordmark, with the Japanese line データベース監視, database monitoring" width="835" height="386" />
+                        </picture>
+                    </figure>
+                </div>
+
+                <div class="wrap">
+                    <div class="pane ticker" aria-hidden="true">
+                        <span class="pane-title"># Throughput &amp; History</span>
+                        <p class="ticker-meta"><span>MySQL 8.4.13 (prod-db-01)</span><span>QPS: <b data-qps>402.4</b> (avg <b data-avg>284.1</b>)</span><span class="live">LIVE (1.0s)</span></p>
+                        <pre class="braille" data-braille></pre>
+                    </div>
+
+                    <figure class="shot shot-hero">
+                        <img src="screenshots/dbtop-mysql.png" alt="dbtop monitoring MySQL: System vs. DB, dbtop info and Throughput & History along the top, Active Threads in the middle, and DB Users, Slow / Heavy Queries and Error Log along the bottom" width="1196" height="761" fetchpriority="high" />
+                    </figure>
+                </div>
+            </section>
+
+            <!-- Install -->
+            <section id="install" class="section">
+                <div class="wrap">
+                    <div class="pane">
+                        <h2 class="pane-title">Quick install (Linux)</h2>
+                        <p class="pane-lead">Download the prebuilt static binary for your architecture straight into <code>/usr/local/bin/dbtop</code>.</p>
+
+                        <div class="tabs" data-tabs>
+                            <div class="tablist" role="tablist" aria-label="CPU architecture">
+                                <button role="tab" id="tab-amd64" aria-controls="panel-amd64" aria-selected="true">Intel / AMD <small>x86_64</small></button>
+                                <button role="tab" id="tab-arm64" aria-controls="panel-arm64" aria-selected="false" tabindex="-1">ARM <small>aarch64</small></button>
+                            </div>
+                            <div role="tabpanel" id="panel-amd64" aria-labelledby="tab-amd64">
+                                <div class="cmd">
+                                    <pre><code id="cmd-amd64" data-lang="bash">curl -fsSL -o /usr/local/bin/dbtop https://github.com/fevangelou/dbtop/releases/latest/download/dbtop-linux-amd64 &amp;&amp; chmod +x /usr/local/bin/dbtop</code></pre>
+                                    <button class="copy" type="button" data-copy="cmd-amd64"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-clipboard"></use></svg><span>Copy</span></button>
+                                </div>
+                            </div>
+                            <div role="tabpanel" id="panel-arm64" aria-labelledby="tab-arm64" hidden>
+                                <div class="cmd">
+                                    <pre><code id="cmd-arm64" data-lang="bash">curl -fsSL -o /usr/local/bin/dbtop https://github.com/fevangelou/dbtop/releases/latest/download/dbtop-linux-arm64 &amp;&amp; chmod +x /usr/local/bin/dbtop</code></pre>
+                                    <button class="copy" type="button" data-copy="cmd-arm64"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-clipboard"></use></svg><span>Copy</span></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="install-after">
+                            <div>
+                                <p>Then run it anywhere:</p>
+                                <div class="cmd cmd-short">
+                                    <pre><code id="cmd-run" data-lang="bash">dbtop</code></pre>
+                                    <button class="copy" type="button" data-copy="cmd-run"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-clipboard"></use></svg><span>Copy</span></button>
+                                </div>
+                            </div>
+                            <div>
+                                <p>Prefer to build from source? You'll need Go 1.24+:</p>
+                                <div class="cmd">
+                                    <pre><code id="cmd-src" data-lang="bash">git clone https://github.com/fevangelou/dbtop &amp;&amp; cd dbtop &amp;&amp; go build -o dbtop ./cmd/dbtop</code></pre>
+                                    <button class="copy" type="button" data-copy="cmd-src"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-clipboard"></use></svg><span>Copy</span></button>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="note">Binaries are on the <a href="https://github.com/fevangelou/dbtop/releases/latest">latest release</a> page: <code>dbtop-linux-amd64</code> and <code>dbtop-linux-arm64</code>.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Why -->
+            <section id="why" class="section">
+                <div class="wrap">
+                    <div class="pane">
+                        <h2 class="pane-title">Why dbtop?</h2>
+                        <div class="why-grid">
+                            <div class="why-problem">
+                                <p class="pane-lead">Monitoring databases on production Linux servers usually means juggling fragmented tools, or fighting distro package conflicts just to install them.</p>
+                                <ul class="struck" aria-label="Tools dbtop replaces">
+                                    <li><code>mytop</code></li>
+                                    <li><code>innotop</code></li>
+                                    <li><code>pg_top</code></li>
+                                    <li><code>redis-cli --stat</code></li>
+                                </ul>
+                                <div class="errlog" role="note" aria-label="Typical install problems">
+                                    <p><span>conflict</span> <code>DBD::mysql</code> vs <code>DBD::MariaDB</code></p>
+                                    <p><span>conflict</span> <code>libmysqlclient</code> vs <code>MariaDB-common</code></p>
+                                    <p><span>blocked</span> PEP 668 Python restrictions</p>
+                                    <p><span>missing</span> no C compiler on the server</p>
+                                </div>
+                            </div>
+                            <ul class="why-list">
+                                <li>
+                                    <h3>Zero runtime dependencies</h3>
+                                    <p>A single static Go binary. Drop it onto Debian, Ubuntu, RHEL, AlmaLinux, Rocky or Alpine and run it immediately.</p>
+                                </li>
+                                <li>
+                                    <h3>One tool for several engines</h3>
+                                    <p>Detects locally running MySQL / MariaDB / Percona, PostgreSQL and Redis / Valkey, and greets you with a picker when more than one runs on the same host. Or go direct with <code>--mysql</code>, <code>--postgres</code>, <code>--redis</code> or <code>--sqlite</code>.</p>
+                                </li>
+                                <li>
+                                    <h3>System and database, side by side</h3>
+                                    <p>Reads Linux <code>/proc</code> directly to show system-wide CPU, RAM, swap and load next to the database's own CPU, RSS memory, OS threads and disk I/O.</p>
+                                </li>
+                                <li>
+                                    <h3>Desktop and mobile portrait layouts</h3>
+                                    <p>A multi-pane <code>btop</code>-style grid on wide screens, and a tabbed card layout under 80 columns for SSH from your phone. No turning to landscape to read a query.</p>
+                                </li>
+                                <li>
+                                    <h3>Mouse-friendly</h3>
+                                    <p>Drag horizontal window borders to resize panes, click to focus, and scroll independently inside any window.</p>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Engines -->
+            <section id="engines" class="section">
+                <div class="wrap">
+                    <div class="pane">
+                        <h2 class="pane-title">Supported databases</h2>
+                        <ul class="engines">
+                            <li><i class="logo" style="-webkit-mask-image: url(images/databases/mysql.svg); mask-image: url(images/databases/mysql.svg)"></i><strong>MySQL</strong><span>5.x, 8.x, 9.x</span></li>
+                            <li><i class="logo" style="-webkit-mask-image: url(images/databases/mariadb.svg); mask-image: url(images/databases/mariadb.svg)"></i><strong>MariaDB</strong><span>10.3+, 11.x</span></li>
+                            <li><i class="logo logo-wide" style="-webkit-mask-image: url(images/databases/percona.svg); mask-image: url(images/databases/percona.svg)"></i><strong>Percona</strong><span>Server / XtraDB</span></li>
+                            <li><i class="logo" style="-webkit-mask-image: url(images/databases/postgresql.svg); mask-image: url(images/databases/postgresql.svg)"></i><strong>PostgreSQL</strong><span>12+</span></li>
+                            <li><i class="logo" style="-webkit-mask-image: url(images/databases/redis.svg); mask-image: url(images/databases/redis.svg)"></i><strong>Redis</strong><span>6.x, 7.x, 8.x</span></li>
+                            <li><i class="logo" style="-webkit-mask-image: url(images/databases/valkey.svg); mask-image: url(images/databases/valkey.svg)"></i><strong>Valkey</strong><span>7.2+, 8.x</span></li>
+                            <li><i class="logo" style="-webkit-mask-image: url(images/databases/sqlite.svg); mask-image: url(images/databases/sqlite.svg)"></i><strong>SQLite</strong><span>3.x, file &amp; WAL</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Screens -->
+            <section id="screens" class="section">
+                <div class="wrap">
+                    <div class="pane">
+                        <h2 class="pane-title">Screenshots</h2>
+                        <div class="tabs screens" data-tabs>
+                            <div class="tablist" role="tablist" aria-label="Screenshots">
+                                <button role="tab" id="tab-s-picker" aria-controls="s-picker" aria-selected="true">Engine picker</button>
+                                <button role="tab" id="tab-s-pg" aria-controls="s-pg" aria-selected="false" tabindex="-1">PostgreSQL</button>
+                                <button role="tab" id="tab-s-redis" aria-controls="s-redis" aria-selected="false" tabindex="-1">Redis / Valkey</button>
+                                <button role="tab" id="tab-s-sqlite" aria-controls="s-sqlite" aria-selected="false" tabindex="-1">SQLite</button>
+                                <button role="tab" id="tab-s-mobile" aria-controls="s-mobile" aria-selected="false" tabindex="-1">Mobile portrait</button>
+                            </div>
+                            <div role="tabpanel" id="s-picker" aria-labelledby="tab-s-picker">
+                                <p class="screen-caption">Multi-engine auto-discovery: when several databases run on the same host, dbtop asks which one to open.</p>
+                                <figure class="shot shot-narrow"><img src="screenshots/dbtop-picker.png" alt="The dbtop engine picker listing the databases it found running locally" width="686" height="274" loading="lazy" /></figure>
+                            </div>
+                            <div role="tabpanel" id="s-pg" aria-labelledby="tab-s-pg" hidden>
+                                <p class="screen-caption">PostgreSQL: <code>pg_stat_activity</code>, TPS and buffer hit %, with CPU and RAM aggregated across every worker PID.</p>
+                                <figure class="shot"><img src="screenshots/dbtop-postgres.png" alt="dbtop monitoring PostgreSQL" width="1196" height="761" loading="lazy" /></figure>
+                            </div>
+                            <div role="tabpanel" id="s-redis" aria-labelledby="tab-s-redis" hidden>
+                                <p class="screen-caption">Redis / Valkey: ops/sec, hit %, network I/O, <code>CLIENT LIST</code> and <code>SLOWLOG GET</code>.</p>
+                                <figure class="shot"><img src="screenshots/dbtop-redis.png" alt="dbtop monitoring Redis" width="1196" height="761" loading="lazy" /></figure>
+                            </div>
+                            <div role="tabpanel" id="s-sqlite" aria-labelledby="tab-s-sqlite" hidden>
+                                <p class="screen-caption">SQLite: file and WAL growth, the processes holding the database open, and table / index row counts.</p>
+                                <figure class="shot"><img src="screenshots/dbtop-sqlite.png" alt="dbtop inspecting an SQLite database file" width="1196" height="761" loading="lazy" /></figure>
+                            </div>
+                            <div role="tabpanel" id="s-mobile" aria-labelledby="tab-s-mobile" hidden>
+                                <p class="screen-caption">Mobile portrait mode under 80 columns: tabbed panels and 2-line thread cards.</p>
+                                <figure class="shot shot-phone"><img src="screenshots/dbtop-mobile.png" alt="dbtop in mobile portrait mode, showing tabs and thread cards" width="482" height="605" loading="lazy" /></figure>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Features -->
+            <section id="features" class="section">
+                <div class="wrap">
+                    <div class="pane">
+                        <h2 class="pane-title">What each engine shows</h2>
+                        <div class="engine-table" role="table" aria-label="Supported engines, their flag, and what is monitored">
+                            <div class="et-row et-head" role="row">
+                                <span role="columnheader">Engine</span>
+                                <span role="columnheader">Flag</span>
+                                <span role="columnheader">What's monitored</span>
+                            </div>
+                            <div class="et-row" role="row">
+                                <span role="cell"><strong>MySQL</strong> <small>5.x, 8.x, 9.x</small></span>
+                                <span role="cell"><code>--mysql</code></span>
+                                <span role="cell" class="tokens"><code>SHOW FULL PROCESSLIST</code> <span>QPS / Net / KeyCache</span> <span>Braille history graph</span> <code>EXPLAIN</code> <code>KILL</code> <span>InnoDB status</span> <code>GLOBAL VARIABLES</code> <span><code>Com_*</code> summary</span> <span>replication lag</span> <span>per-user stats (<code>performance_schema</code>)</span> <span>slow digests</span> <code>performance_schema.error_log</code> <code>log_error</code></span>
+                            </div>
+                            <div class="et-row" role="row">
+                                <span role="cell"><strong>MariaDB</strong> <small>10.3+, 11.x</small></span>
+                                <span role="cell"><code>--mysql</code></span>
+                                <span role="cell" class="tokens"><span>Full support, including</span> <span><code>USER_STATISTICS</code> (<code>userstat=ON</code>)</span> <code>SHOW SLAVE STATUS</code> <span><code>log_error</code> tailing</span></span>
+                            </div>
+                            <div class="et-row" role="row">
+                                <span role="cell"><strong>Percona Server</strong></span>
+                                <span role="cell"><code>--mysql</code></span>
+                                <span role="cell" class="tokens"><span>Automatic Percona flavor detection</span> <code>USER_STATISTICS</code> <span>full MySQL-compatible monitoring</span></span>
+                            </div>
+                            <div class="et-row" role="row">
+                                <span role="cell"><strong>PostgreSQL</strong></span>
+                                <span role="cell"><code>--postgres</code></span>
+                                <span role="cell" class="tokens"><code>pg_stat_activity</code> <span><code>pg_stat_database</code> (TPS &amp; buffer hit %)</span> <code>EXPLAIN</code> <code>pg_terminate_backend</code> <code>pg_stat_statements</code> <code>pg_settings</code> <span>recovery / replica lag</span> <code>pg_current_logfile()</code> <span>multi-PID CPU / RAM aggregation</span></span>
+                            </div>
+                            <div class="et-row" role="row">
+                                <span role="cell"><strong>Redis / Valkey</strong></span>
+                                <span role="cell"><code>--redis</code></span>
+                                <span role="cell" class="tokens"><span><code>INFO ALL</code> (ops/sec, hit %, net I/O, replication)</span> <code>CLIENT LIST</code> <code>CLIENT KILL ID</code> <code>SLOWLOG GET</code> <code>CONFIG GET *</code> <span><code>cmdstat_*</code> summary</span></span>
+                            </div>
+                            <div class="et-row" role="row">
+                                <span role="cell"><strong>SQLite</strong></span>
+                                <span role="cell"><code>--sqlite &lt;path&gt;</code></span>
+                                <span role="cell" class="tokens"><span>Read-only file &amp; WAL size / growth tracking</span> <span><code>/proc/*/fd</code> scan of PIDs holding the <code>.db</code> / <code>-wal</code> / <code>-shm</code> files open</span> <span>table / index row counts</span> <span><code>PRAGMA</code> inspection</span></span>
+                            </div>
+                        </div>
+
+                        <h3 class="sub">TUI &amp; controls</h3>
+                        <ul class="controls">
+                            <li>
+                                <pre class="glyph" aria-hidden="true">⠀⠀⢀⡠⠤⠒⠉⠢⡀⠀⣀⠤⠊
+⠤⠊⠁⠀⠀⠀⠀⠀⠈⠉⠀⠀⠀</pre>
+                                <h4>Braille line graph</h4>
+                                <p>A 2×4 Unicode Braille dot-matrix throughput history, so a 1-row graph has 4 rows of resolution.</p>
+                            </li>
+                            <li>
+                                <pre class="glyph" aria-hidden="true">├──────────┤
+     ⇕
+├──────────┤</pre>
+                                <h4>Mouse border resizing</h4>
+                                <p>Drag the border above or below <b>Active Threads</b> to resize windows live. Press <kbd>=</kbd> to reset.</p>
+                            </li>
+                            <li>
+                                <pre class="glyph" aria-hidden="true">│ ▲ │ │   │
+│ █ │ │ ▲ │
+│ ▼ │ │ ▼ │</pre>
+                                <h4>Independent per-panel scrolling</h4>
+                                <p>The mouse wheel scrolls whichever panel you hover. <kbd>↑</kbd> <kbd>↓</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>PgUp</kbd> <kbd>PgDn</kbd> scroll the focused one.</p>
+                            </li>
+                            <li>
+                                <pre class="glyph" aria-hidden="true">$ dbtop -b
+&gt; snapshot
+$ _</pre>
+                                <h4>Batch mode (<code>-b</code>)</h4>
+                                <p>Print one clean snapshot to stdout and exit. Handy for scripts and cron.</p>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Windows -->
+            <section id="windows" class="section">
+                <div class="wrap">
+                    <div class="pane">
+                        <h2 class="pane-title">Dashboard windows</h2>
+                        <p class="pane-lead">dbtop works out of the box with zero database configuration, and unlocks richer metrics when optional server features are on. Pick a window on the map to see what it shows.</p>
+
+                        <div class="winmap" data-winmap>
+                            <div class="map" role="tablist" aria-label="Dashboard windows" aria-orientation="horizontal">
+                                <button role="tab" class="w w-sys" id="wt-sys" aria-controls="wp-sys" aria-selected="true"><span class="w-title"># System vs. DB</span><span class="w-mock" aria-hidden="true">Sys CPU ▆▆▆░░ 28.4%<br />DB  RAM ▆▆▆▆░ 43.8%</span></button>
+                                <button role="tab" class="w w-info" id="wt-info" aria-controls="wp-info" aria-selected="false" tabindex="-1"><span class="w-title"># dbtop</span><span class="w-mock" aria-hidden="true">v1.0<br />LIVE (1.0s)</span></button>
+                                <button role="tab" class="w w-thr" id="wt-thr" aria-controls="wp-thr" aria-selected="false" tabindex="-1"><span class="w-title"># Throughput &amp; History</span><span class="w-mock" aria-hidden="true">QPS: 402.4<br />⠀⠀⢀⡠⠤⠒⠉⠢⡀⠀⣀⠤⠊⠉⠒</span></button>
+                                <button role="tab" class="w w-act" id="wt-act" aria-controls="wp-act" aria-selected="false" tabindex="-1"><span class="w-title"># Active Threads</span><span class="w-mock" aria-hidden="true">48210 app_api   orders_prod Query 18s SELECT o.id, o.total…<br />48214 analytics orders_prod Query  4s SELECT DATE(created_at)…<br />48221 app_worker orders_prod Query 0s INSERT INTO audit_log…</span></button>
+                                <button role="tab" class="w w-usr" id="wt-usr" aria-controls="wp-usr" aria-selected="false" tabindex="-1"><span class="w-title"># DB Users</span><span class="w-mock" aria-hidden="true">app_api 3/28 312.5</span></button>
+                                <button role="tab" class="w w-slow" id="wt-slow" aria-controls="wp-slow" aria-selected="false" tabindex="-1"><span class="w-title"># Slow / Heavy Queries</span><span class="w-mock" aria-hidden="true">142 1840.2 SELECT…</span></button>
+                                <button role="tab" class="w w-err" id="wt-err" aria-controls="wp-err" aria-selected="false" tabindex="-1"><span class="w-title"># Error Log</span><span class="w-mock" aria-hidden="true">15:40:12 InnoDB: …</span></button>
+                            </div>
+
+                            <div class="wdetail">
+                                <div role="tabpanel" id="wp-sys" aria-labelledby="wt-sys">
+                                    <h3># System vs. DB</h3>
+                                    <p>Compares Linux system-wide CPU, RAM, swap, load average and uptime (<code>/proc/stat</code>, <code>/proc/meminfo</code>, <code>/proc/loadavg</code>) with the database server's own CPU %, RSS memory, OS thread count and disk I/O (<code>/proc/&lt;pid&gt;/…</code>).</p>
+                                    <p>For multi-process engines like PostgreSQL, usage is aggregated across all worker PIDs. For SQLite, it tracks the PIDs currently holding the database file open.</p>
+                                    <p class="aug"><span class="tag">Augment</span> Run dbtop as <code>root</code> (or the database's OS user) to also read <code>/proc/&lt;pid&gt;/io</code> for live disk read and write rates.</p>
+                                </div>
+                                <div role="tabpanel" id="wp-info" aria-labelledby="wt-info" hidden>
+                                    <h3># dbtop</h3>
+                                    <p>Shows the dbtop version, release date, repository link, and whether the refresh is live or paused, with its interval.</p>
+                                </div>
+                                <div role="tabpanel" id="wp-thr" aria-labelledby="wt-thr" hidden>
+                                    <h3># Throughput &amp; History</h3>
+                                    <p>Engine flavor and version, hostname, live and average QPS / TPS / ops-per-sec, running vs. connected threads, network I/O, cache hit ratio, replication lag, and a high-precision Unicode Braille line graph.</p>
+                                </div>
+                                <div role="tabpanel" id="wp-act" aria-labelledby="wt-act" hidden>
+                                    <h3># Active Threads</h3>
+                                    <p>Live connections and running queries: <code>SHOW FULL PROCESSLIST</code> on MySQL / MariaDB / Percona, <code>pg_stat_activity</code> on PostgreSQL, <code>CLIENT LIST</code> on Redis / Valkey, or open file holders via <code>/proc/*/fd</code> on SQLite.</p>
+                                    <p>Filter live (<kbd>u</kbd> <kbd>d</kbd> <kbd>h</kbd>), sort (<kbd>o</kbd> <kbd>O</kbd>), hide sleeping threads (<kbd>i</kbd>), view the full query (<kbd>f</kbd>), <code>EXPLAIN</code> it (<kbd>e</kbd>) or <code>KILL</code> it (<kbd>K</kbd> <kbd>x</kbd>).</p>
+                                </div>
+                                <div role="tabpanel" id="wp-usr" aria-labelledby="wt-usr" hidden>
+                                    <h3># DB Users</h3>
+                                    <p>Active vs. total connections (<code>Act/T</code>), QPS, and RAM / CPU per database user. By default it aggregates live connections from the process or client list.</p>
+                                    <p class="aug"><span class="tag">Augment</span> MySQL / Percona with <code>performance_schema = ON</code>: per-user QPS and RAM from <code>memory_summary_by_user_by_event_name</code> and <code>events_statements_summary_by_user_by_event_name</code>.</p>
+                                    <p class="aug"><span class="tag">Augment</span> MariaDB / Percona with <code>userstat = ON</code> (<code>SET GLOBAL userstat = 1;</code>): per-user QPS and CPU time from <code>information_schema.USER_STATISTICS</code>.</p>
+                                    <p>On SQLite it shows the <code>.db</code> and <code>-wal</code> file sizes, <code>journal_mode</code>, and total page memory.</p>
+                                </div>
+                                <div role="tabpanel" id="wp-slow" aria-labelledby="wt-slow" hidden>
+                                    <h3># Slow / Heavy Queries</h3>
+                                    <p>The heaviest or slowest queries on the server. By default: live queries running longer than <code>--slow</code> (10s), or Redis <code>SLOWLOG GET</code>.</p>
+                                    <p class="aug"><span class="tag">Augment</span> MySQL / MariaDB / Percona with <code>performance_schema = ON</code>: historical query digests from <code>events_statements_summary_by_digest</code>, ranked by total wait time, with execution count and average latency.</p>
+                                    <p class="aug"><span class="tag">Augment</span> PostgreSQL with <code>CREATE EXTENSION pg_stat_statements;</code>: historical digests ranked by <code>total_exec_time</code>.</p>
+                                    <p>On SQLite it lists tables and indexes from <code>sqlite_master</code> with live row counts.</p>
+                                </div>
+                                <div role="tabpanel" id="wp-err" aria-labelledby="wt-err" hidden>
+                                    <h3># Error Log</h3>
+                                    <p>The most recent server warnings and errors, without leaving the TUI.</p>
+                                    <dl class="mini">
+                                        <dt>MySQL 8.0.22+</dt><dd>Queries <code>performance_schema.error_log</code> over SQL when <code>performance_schema = ON</code>, so it works over remote TCP connections too.</dd>
+                                        <dt>Older MySQL / MariaDB / Percona</dt><dd>Tails the local <code>log_error</code> file when dbtop can read it (for example, as <code>root</code>).</dd>
+                                        <dt>PostgreSQL</dt><dd>Uses <code>pg_current_logfile()</code> when <code>logging_collector = on</code>, otherwise falls back to <code>log_directory</code>, <code>/var/log/postgresql</code> and <code>/var/log/pgsql</code>, as on default Debian / Ubuntu installs.</dd>
+                                        <dt>Redis / Valkey</dt><dd>Reads <code>CONFIG GET logfile</code> (or <code>/var/log/redis/redis-server.log</code> / <code>/var/log/valkey/valkey-server.log</code>), or notes when it logs to stdout or syslog.</dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Requirements -->
+            <section id="requirements" class="section">
+                <div class="wrap">
+                    <div class="pane">
+                        <h2 class="pane-title">Requirements</h2>
+                        <dl class="reqs">
+                            <dt>OS</dt>
+                            <dd>Linux. dbtop reads <code>/proc</code> for system and database process metrics.</dd>
+                            <dt>Runtime dependencies</dt>
+                            <dd>None.</dd>
+                            <dt>Zero-config local auth</dt>
+                            <dd>
+                                <p>When run as <code>root</code> (<code>sudo dbtop</code>):</p>
+                                <ul>
+                                    <li><b>MySQL / MariaDB / Percona</b> inherits <code>[client]</code> credentials from <code>~/.my.cnf</code> or <code>~/.mytop</code>, without leaking them into other engines.</li>
+                                    <li><b>PostgreSQL</b> handles Linux <code>peer</code> authentication on <code>/var/run/postgresql/.s.PGSQL.5432</code> by briefly adopting the target OS user (such as <code>postgres</code>) to open the socket, then returning to <code>root</code> for <code>/proc</code> I/O and log access. It falls back to TCP <code>127.0.0.1:5432</code>.</li>
+                                    <li><b>Redis / Valkey</b> reads <code>requirepass</code> from <code>/etc/redis/redis.conf</code>, <code>/etc/redis.conf</code>, <code>/etc/valkey/valkey.conf</code> or <code>/etc/valkey.conf</code> when you don't pass <code>-p</code> / <code>--password</code>.</li>
+                                </ul>
+                            </dd>
+                            <dt>Optional, for richer metrics</dt>
+                            <dd>
+                                <ul>
+                                    <li><b>MySQL / MariaDB</b>: <code>performance_schema=ON</code> (or <code>userstat=ON</code> on MariaDB / Percona) for per-user memory / CPU and slow query digests.</li>
+                                    <li><b>PostgreSQL</b>: the <code>pg_stat_statements</code> extension for historical slow query digests.</li>
+                                </ul>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Usage -->
+            <section id="usage" class="section">
+                <div class="wrap">
+                    <div class="pane">
+                        <h2 class="pane-title">Usage</h2>
+
+                        <h3 class="sub">Command line</h3>
+                        <div class="cmd cmd-block">
+                            <pre><code data-lang="bash"># Auto-detect local databases (opens the picker if several are running)
+dbtop
+
+# Target a specific engine directly
+dbtop --mysql
+dbtop --postgres
+dbtop --redis
+dbtop --sqlite /var/lib/app/production.db
+
+# Connect to a remote server
+dbtop --mysql -h db.example.com -P 3306 -u admin --prompt -d myapp
+
+# Batch mode (non-interactive snapshot)
+dbtop --mysql -b</code></pre>
+                        </div>
+
+                        <h3 class="sub">Flags</h3>
+                        <dl class="flags">
+                            <div><dt><code>--mysql</code></dt><dd>Connect to MySQL / MariaDB / Percona</dd></div>
+                            <div><dt><code>--postgres</code></dt><dd>Connect to PostgreSQL</dd></div>
+                            <div><dt><code>--redis</code></dt><dd>Connect to Redis / Valkey</dd></div>
+                            <div><dt><code>--sqlite &lt;path&gt;</code></dt><dd>Inspect an SQLite database file (read-only)</dd></div>
+                            <div><dt><code>-u</code>, <code>--user &lt;user&gt;</code></dt><dd>Database username</dd></div>
+                            <div><dt><code>-p</code>, <code>--password &lt;pass&gt;</code></dt><dd>Database password</dd></div>
+                            <div><dt><code>--prompt</code></dt><dd>Prompt for the password interactively</dd></div>
+                            <div><dt><code>-h</code>, <code>--host &lt;host&gt;</code></dt><dd>Database host (default: <code>localhost</code>)</dd></div>
+                            <div><dt><code>-P</code>, <code>--port &lt;port&gt;</code></dt><dd>Database port</dd></div>
+                            <div><dt><code>-S</code>, <code>--socket &lt;path&gt;</code></dt><dd>Unix socket path</dd></div>
+                            <div><dt><code>-d</code>, <code>--db &lt;name&gt;</code></dt><dd>Database name</dd></div>
+                            <div><dt><code>-s</code>, <code>--delay &lt;sec&gt;</code></dt><dd>Refresh interval in seconds (default: <code>1</code>)</dd></div>
+                            <div><dt><code>-b</code>, <code>--batch</code></dt><dd>Batch mode: print once and exit</dd></div>
+                            <div><dt><code>-i</code>, <code>--idle</code></dt><dd>Hide idle (<code>Sleep</code>) threads</dd></div>
+                            <div><dt><code>-o</code>, <code>--sort &lt;field&gt;</code></dt><dd>Sort by <code>time</code>, <code>user</code>, <code>db</code>, <code>host</code>, <code>id</code>, <code>state</code>, <code>cmd</code></dd></div>
+                            <div><dt><code>-r</code></dt><dd>Reverse the sort order</dd></div>
+                            <div><dt><code>--slow &lt;sec&gt;</code></dt><dd>Slow query highlight threshold (default: <code>10</code>s)</dd></div>
+                            <div><dt><code>--long &lt;sec&gt;</code></dt><dd>Long query highlight threshold (default: <code>120</code>s)</dd></div>
+                            <div><dt><code>--version</code></dt><dd>Print the version and exit</dd></div>
+                        </dl>
+
+                        <h3 class="sub">Configuration files</h3>
+                        <p>You don't need a configuration file. Running as <code>root</code> on a local server, or with an existing <code>~/.my.cnf</code>, the defaults just work. To save connection details or change defaults, dbtop reads these files in order; later files override earlier ones, and command-line flags override everything.</p>
+                        <ol class="chain" aria-label="Configuration precedence, lowest to highest">
+                            <li><code>~/.my.cnf</code></li>
+                            <li><code>~/.mytop</code></li>
+                            <li><code>~/.dbtop.conf</code> <small>or <code>~/.config/dbtop/config</code></small></li>
+                            <li>CLI flags</li>
+                        </ol>
+
+                        <div class="tabs" data-tabs>
+                            <div class="tablist" role="tablist" aria-label="Configuration files">
+                                <button role="tab" id="tab-c1" aria-controls="c1" aria-selected="true">~/.my.cnf</button>
+                                <button role="tab" id="tab-c2" aria-controls="c2" aria-selected="false" tabindex="-1">~/.mytop</button>
+                                <button role="tab" id="tab-c3" aria-controls="c3" aria-selected="false" tabindex="-1">~/.dbtop.conf</button>
+                            </div>
+                            <div role="tabpanel" id="c1" aria-labelledby="tab-c1">
+                                <p class="screen-caption">The standard MySQL / MariaDB / Percona config. If you already use the <code>mysql</code> CLI without typing a password, <code>dbtop --mysql</code> reuses your <code>[client]</code> credentials.</p>
+                                <div class="cmd cmd-block"><pre><code data-lang="ini"># Standard section shared with the mysql/mariadb CLI
+[client]
+user=root
+password=mysecretpassword
+host=localhost
+socket=/var/run/mysqld/mysqld.sock
+
+# Optional: override settings specifically for dbtop (or mytop)
+[dbtop]
+delay=1
+idle=false</code></pre></div>
+                            </div>
+                            <div role="tabpanel" id="c2" aria-labelledby="tab-c2" hidden>
+                                <p class="screen-caption">The classic <code>mytop</code> format. Migrating from mytop? Your existing <code>~/.mytop</code> works without changes.</p>
+                                <div class="cmd cmd-block"><pre><code data-lang="ini"># Flat key=value format (no [section] headers needed)
+host=localhost
+port=3306
+db=mysql
+user=myuser
+pass=mypassword
+delay=1
+socket=/var/run/mysqld/mysqld.sock</code></pre></div>
+                            </div>
+                            <div role="tabpanel" id="c3" aria-labelledby="tab-c3" hidden>
+                                <p class="screen-caption">For all engines: global dbtop preferences, plus per-engine connection defaults for MySQL, PostgreSQL and Redis / Valkey. Also read from <code>~/.config/dbtop/config</code>.</p>
+                                <div class="cmd cmd-block"><pre><code data-lang="ini"># Global settings applied to every database engine
+[dbtop]
+delay=1          # Refresh interval in seconds (default: 1)
+idle=false       # Set to true to hide sleeping/idle threads on startup
+sort=time        # Default sort column: time, user, db, host, id, state, cmd
+
+# Settings used only when connecting to MySQL / MariaDB / Percona
+[mysql]
+host=localhost
+port=3306
+user=root
+password=mysecretpassword
+db=mysql
+socket=/var/run/mysqld/mysqld.sock
+
+# Settings used only when connecting to PostgreSQL (--postgres)
+[postgres]
+host=localhost
+port=5432
+user=postgres
+password=pgsecret
+db=postgres
+
+# Settings used only when connecting to Redis / Valkey (--redis)
+[redis]
+host=127.0.0.1
+port=6379
+# user=default   # Optional ACL username (Redis 6+)
+# password=      # Optional AUTH password</code></pre></div>
+                            </div>
+                        </div>
+
+                        <h3 class="sub" id="keys">Interactive keys</h3>
+                        <dl class="keys">
+                            <div><dt><kbd>Tab</kbd> <kbd>1</kbd>–<kbd>6</kbd></dt><dd>Focus a panel (or switch tabs in mobile portrait mode)</dd></div>
+                            <div><dt><kbd>z</kbd> <kbd>=</kbd></dt><dd>Zoom the focused panel full-screen / reset layout sizes</dd></div>
+                            <div><dt><kbd>m</kbd></dt><dd>Toggle mouse capture, for free text selection (or hold <kbd>Shift</kbd> and drag)</dd></div>
+                            <div><dt><kbd>y</kbd></dt><dd>Copy the selected thread's SQL query to the clipboard (OSC 52)</dd></div>
+                            <div><dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>j</kbd> <kbd>k</kbd></dt><dd>Select a thread, or scroll inside the focused panel</dd></div>
+                            <div><dt><kbd>f</kbd></dt><dd>Show the full SQL query and details for the selected thread</dd></div>
+                            <div><dt><kbd>e</kbd></dt><dd>Run <code>EXPLAIN</code> on the selected thread's query</dd></div>
+                            <div><dt><kbd>K</kbd> <kbd>x</kbd></dt><dd>Kill the selected thread (asks for confirmation)</dd></div>
+                            <div><dt><kbd>I</kbd></dt><dd>Engine status: <code>INNODB STATUS</code>, Redis <code>INFO</code> or SQLite <code>PRAGMA</code>s</dd></div>
+                            <div><dt><kbd>V</kbd></dt><dd>Browse server variables / settings</dd></div>
+                            <div><dt><kbd>c</kbd></dt><dd>Command summary (<code>Com_*</code> / <code>cmdstat_*</code>)</dd></div>
+                            <div><dt><kbd>r</kbd></dt><dd>Reset status counters (<code>FLUSH STATUS</code> / <code>pg_stat_reset()</code> / <code>CONFIG RESETSTAT</code>)</dd></div>
+                            <div><dt><kbd>u</kbd> <kbd>d</kbd> <kbd>h</kbd> <kbd>F</kbd></dt><dd>Filter threads by user, database or host / clear all filters</dd></div>
+                            <div><dt><kbd>i</kbd></dt><dd>Toggle hiding idle (<code>Sleep</code>) threads</dd></div>
+                            <div><dt><kbd>o</kbd> <kbd>O</kbd></dt><dd>Cycle the sort column / reverse the sort order</dd></div>
+                            <div><dt><kbd>s</kbd> <kbd>p</kbd></dt><dd>Change the refresh interval / pause live updates</dd></div>
+                            <div><dt><kbd>?</kbd></dt><dd>Open help</dd></div>
+                            <div><dt><kbd>q</kbd> <kbd>Ctrl+C</kbd></dt><dd>Quit</dd></div>
+                        </dl>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Changelog -->
+            <section id="changelog" class="section">
+                <div class="wrap">
+                    <div class="pane">
+                        <h2 class="pane-title">Changelog</h2>
+                        <article class="release-entry">
+                            <header>
+                                <h3>v1.0</h3>
+                                <p><time datetime="2026-12-10">December 10, 2026</time>. Initial public release.</p>
+                            </header>
+                            <ul>
+                                <li><b>Multi-engine support in one pure-Go static binary:</b> MySQL (5.x, 8.x, 9.x), MariaDB (10.3+, 11.x) and Percona Server with full <code>mytop</code>-compatible monitoring; PostgreSQL; Redis / Valkey; and read-only SQLite inspection.</li>
+                                <li><b>Auto-discovery and interactive picker:</b> scans local sockets, processes and ports, and asks which engine to open when several are running.</li>
+                                <li><b>Responsive <code>btop</code>-style TUI:</b> a wide multi-pane grid, a medium tabbed layout, and a mobile portrait mode under 80 columns with 2-line thread cards.</li>
+                                <li><b>Mouse support:</b> drag horizontal borders to resize windows, click to focus, and scroll independently inside any panel.</li>
+                                <li><b>Configuration compatibility:</b> reads <code>~/.my.cnf</code>, <code>~/.mytop</code>, <code>~/.dbtop.conf</code>, <code>~/.config/dbtop/config</code> and <code>mytop</code>-style flags, without leaking MySQL defaults into other engines.</li>
+                            </ul>
+                            <p class="note">Full notes in <a href="https://github.com/fevangelou/dbtop/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <div class="wrap">
+                <div class="footer-grid">
+                    <div>
+                        <a class="brand" href="#top" aria-label="dbtop, back to top"><img src="images/logo/dbtop-logo-color-dark.svg" alt="dbtop" width="174" height="48" /></a>
+                        <p class="footer-about">A database and system monitor for the Linux terminal. Made by <a href="https://nuevvo.com">Nuevvo</a> for sysadmins who'd rather run one binary than install four tools.</p>
+                    </div>
+                    <div>
+                        <h2>Project</h2>
+                        <ul>
+                            <li><a href="https://github.com/fevangelou/dbtop">Source on GitHub</a></li>
+                            <li><a href="https://github.com/fevangelou/dbtop/releases/latest">Latest release</a></li>
+                            <li><a href="https://github.com/fevangelou/dbtop/issues">Report an issue</a></li>
+                            <li><a href="#changelog">Changelog</a></li>
+                            <li><a href="https://github.com/fevangelou/dbtop/blob/main/LICENSE">GPL-3.0 License</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h2>Follow Nuevvo</h2>
+                        <ul class="social">
+                            <li><a href="https://x.com/nuevvo" aria-label="Nuevvo on X"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-twitter-x"></use></svg></a></li>
+                            <li><a href="https://www.facebook.com/nuevvo" aria-label="Nuevvo on Facebook"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-facebook"></use></svg></a></li>
+                            <li><a href="https://github.com/fevangelou/dbtop" aria-label="dbtop on GitHub"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-github"></use></svg></a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="colophon">
+                    <span>© 2026 Nuevvo Webware P.C. Released under the <a href="https://github.com/fevangelou/dbtop/blob/main/LICENSE">GNU General Public License v3.0</a>.</span>
+                    <span>Fonts: Chakra Petch, JetBrains Mono (OFL). Icons: <a href="https://icons.getbootstrap.com/">Bootstrap Icons</a> (MIT), database logos mostly from <a href="https://simpleicons.org/">Simple Icons</a> (CC0). Database names and logos are trademarks of their respective owners.</span>
+                </div>
+            </div>
+        </footer>
+
+        <script src="assets/js/site.js?t=20261210_1800" defer></script>
+
+        <!-- Google Analytics -->
+        <script async src="https://www.googletagmanager.com/gtm.js?id=G-ZS46YJGYRB"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+        </script>
+
+        <!-- Yandex.Metrika counter -->
+        <script type="text/javascript">
+            (function(m,e,t,r,i,k,a){
+                m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+                m[i].l=1*new Date();
+                for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+                k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+            })(window, document,'script','https://mc.webvisor.org/metrika/tag_ww.js', 'ym');
+            ym(78588720, 'init', {clickmap:true, referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+        </script>
+        <noscript><div><img src="https://mc.yandex.ru/watch/78588720" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+        <!-- /Yandex.Metrika counter -->
+    </body>
+</html>
