@@ -129,6 +129,46 @@ As a sysadmin, monitoring databases on production Linux servers usually means ju
 
 ---
 
+## Dashboard Windows & Optional Enrichment
+
+`dbtop` works out of the box with zero database configuration, and automatically unlocks richer metrics when optional server features are enabled:
+
+1. **`# System vs. DB`**
+   - Compares Linux system-wide CPU, RAM, Swap, Load Average, and Uptime (`/proc/stat`, `/proc/meminfo`, `/proc/loadavg`) against the database server's own CPU %, RSS memory, OS thread count, and disk I/O (`/proc/<pid>/...`).
+   - For multi-process engines like **PostgreSQL**, resource usage is aggregated across all worker PIDs. For **SQLite**, it tracks the PIDs currently holding the database file open.
+   - *Augment:* Run `dbtop` as `root` (or the DB OS user) to also read `/proc/<pid>/io` for live disk read/write rates.
+
+2. **`# dbtop`**
+   - Displays the `dbtop` version, release date, repository link, and live/paused refresh interval.
+
+3. **`# Throughput & History`**
+   - Shows engine flavor/version, hostname, live & average QPS/TPS/ops-per-sec, running vs. connected threads, network I/O, cache hit ratio, replication lag, and a high-precision Unicode Braille line graph.
+
+4. **`# Active Threads`**
+   - Displays live connections and running queries (`SHOW FULL PROCESSLIST` on MySQL/MariaDB/Percona, `pg_stat_activity` on PostgreSQL, `CLIENT LIST` on Redis/Valkey, or open file holders via `/proc/*/fd` on SQLite).
+   - Supports live filtering (`u`/`d`/`h`), sorting (`o`/`O`), hiding sleeping threads (`i`), full query view (`f`), `EXPLAIN` (`e`), and `KILL` (`K`/`x`).
+
+5. **`# DB Users`**
+   - Summarizes active vs. total connections (`Act/T`), QPS, and RAM/CPU per database user.
+   - *Default:* Aggregates live connections from the active process/client list.
+   - *Augment (MySQL / Percona):* With `performance_schema = ON`, `dbtop` automatically pulls per-user **QPS** and **RAM usage** from `performance_schema.memory_summary_by_user_by_event_name` and `events_statements_summary_by_user_by_event_name`.
+   - *Augment (MariaDB / Percona):* With `userstat = ON` (`SET GLOBAL userstat = 1;`), `dbtop` pulls per-user **QPS** and **CPU time** from `information_schema.USER_STATISTICS`.
+   - *SQLite:* Displays `.db` file size, `-wal` file size, `journal_mode`, and total page memory.
+
+6. **`# Slow / Heavy Queries`**
+   - Highlights the heaviest or slowest queries on the server.
+   - *Default:* Shows live queries exceeding `--slow` (default `10s`), or Redis `SLOWLOG GET`.
+   - *Augment (MySQL / MariaDB / Percona):* With `performance_schema = ON`, `dbtop` automatically switches to historical **query digests** (`events_statements_summary_by_digest`) ranked by total wait time, showing execution count and average latency.
+   - *Augment (PostgreSQL):* Installing the `pg_stat_statements` extension (`CREATE EXTENSION pg_stat_statements;`) unlocks historical slow query digests ranked by `total_exec_time`.
+   - *SQLite:* Lists tables and indexes from `sqlite_master` with live row counts.
+
+7. **`# Error Log`**
+   - Shows the most recent server warnings and errors without leaving the TUI.
+   - *MySQL 8.0.22+ (local or remote):* Automatically queries `performance_schema.error_log` over SQL when `performance_schema = ON`, so it works even over remote TCP connections.
+   - *Older MySQL / MariaDB / Percona / PostgreSQL:* Tails the local `log_error` (or `pg_current_logfile()`) file directly when `dbtop` has filesystem read access (e.g., running as `root`).
+
+---
+
 ## Requirements
 
 - **OS:** Linux (uses `/proc` for system and database process metrics).
