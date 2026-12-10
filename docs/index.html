@@ -113,6 +113,9 @@
                 "Unicode Braille throughput history graph",
                 "Responsive desktop grid and mobile portrait layout",
                 "Mouse support: resize, focus and scroll panes",
+                "Wrapped full query view and unclamped EXPLAIN with vertical \\G rows",
+                "Copy the selected query to the clipboard via OSC 52",
+                "Contextual action hints, including double-tap window switching in mobile terminals",
                 "Batch mode for scripts and cron",
                 "Reads ~/.my.cnf, ~/.mytop and ~/.dbtop.conf"
               ],
@@ -154,7 +157,7 @@
         <link rel="preload" href="assets/fonts/chakra-petch-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="preload" href="assets/fonts/chakra-petch-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="preload" href="assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-        <link rel="stylesheet" href="assets/css/site.css?t=20261210_1945" />
+        <link rel="stylesheet" href="assets/css/site.css?t=20261210_2100" />
         <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
     </head>
@@ -208,7 +211,7 @@
                     </div>
 
                     <figure class="shot shot-hero">
-                        <img src="screenshots/dbtop-mysql.png" alt="dbtop monitoring MySQL: System vs. DB, dbtop info and Throughput & History along the top, Active Threads in the middle, and DB Users, Slow / Heavy Queries and Error Log along the bottom" width="1196" height="761" fetchpriority="high" />
+                        <img src="screenshots/dbtop-mysql.png?v=20261210b" alt="dbtop monitoring MySQL: System vs. DB, dbtop info and Throughput & History along the top, Active Threads in the middle, and DB Users, Slow / Heavy Queries and Error Log along the bottom" width="1196" height="761" fetchpriority="high" />
                     </figure>
                 </div>
             </section>
@@ -342,27 +345,27 @@
                             </div>
                             <div role="tabpanel" id="s-picker" aria-labelledby="tab-s-picker">
                                 <p class="screen-caption">Multi-engine auto-discovery: when several databases run on the same host, dbtop asks which one to open.</p>
-                                <figure class="shot shot-narrow"><img src="screenshots/dbtop-picker.png" alt="The dbtop engine picker listing the databases it found running locally" width="686" height="274" loading="lazy" /></figure>
+                                <figure class="shot shot-narrow"><img src="screenshots/dbtop-picker.png?v=20261210b" alt="The dbtop engine picker listing the databases it found running locally" width="686" height="274" loading="lazy" /></figure>
                             </div>
                             <div role="tabpanel" id="s-mysql" aria-labelledby="tab-s-mysql" hidden>
                                 <p class="screen-caption">MySQL / MariaDB / Percona: <code>SHOW FULL PROCESSLIST</code>, QPS and the Braille history graph, per-user stats, slow query digests and the error log.</p>
-                                <figure class="shot"><img src="screenshots/dbtop-mysql.png" alt="dbtop monitoring MySQL" width="1196" height="761" loading="lazy" /></figure>
+                                <figure class="shot"><img src="screenshots/dbtop-mysql.png?v=20261210b" alt="dbtop monitoring MySQL" width="1196" height="761" loading="lazy" /></figure>
                             </div>
                             <div role="tabpanel" id="s-pg" aria-labelledby="tab-s-pg" hidden>
                                 <p class="screen-caption">PostgreSQL: <code>pg_stat_activity</code>, TPS and buffer hit %, with CPU and RAM aggregated across every worker PID.</p>
-                                <figure class="shot"><img src="screenshots/dbtop-postgres.png" alt="dbtop monitoring PostgreSQL" width="1196" height="761" loading="lazy" /></figure>
+                                <figure class="shot"><img src="screenshots/dbtop-postgres.png?v=20261210b" alt="dbtop monitoring PostgreSQL" width="1196" height="761" loading="lazy" /></figure>
                             </div>
                             <div role="tabpanel" id="s-redis" aria-labelledby="tab-s-redis" hidden>
                                 <p class="screen-caption">Redis / Valkey: ops/sec, hit %, network I/O, <code>CLIENT LIST</code> and <code>SLOWLOG GET</code>.</p>
-                                <figure class="shot"><img src="screenshots/dbtop-redis.png" alt="dbtop monitoring Redis" width="1196" height="761" loading="lazy" /></figure>
+                                <figure class="shot"><img src="screenshots/dbtop-redis.png?v=20261210b" alt="dbtop monitoring Redis" width="1196" height="761" loading="lazy" /></figure>
                             </div>
                             <div role="tabpanel" id="s-sqlite" aria-labelledby="tab-s-sqlite" hidden>
                                 <p class="screen-caption">SQLite: file and WAL growth, the processes holding the database open, and table / index row counts.</p>
-                                <figure class="shot"><img src="screenshots/dbtop-sqlite.png" alt="dbtop inspecting an SQLite database file" width="1196" height="761" loading="lazy" /></figure>
+                                <figure class="shot"><img src="screenshots/dbtop-sqlite.png?v=20261210b" alt="dbtop inspecting an SQLite database file" width="1196" height="761" loading="lazy" /></figure>
                             </div>
                             <div role="tabpanel" id="s-mobile" aria-labelledby="tab-s-mobile" hidden>
-                                <p class="screen-caption">Mobile portrait mode under 80 columns: tabbed panels and 2-line thread cards.</p>
-                                <figure class="shot shot-phone"><img src="screenshots/dbtop-mobile.png" alt="dbtop in mobile portrait mode, showing tabs and thread cards" width="482" height="605" loading="lazy" /></figure>
+                                <p class="screen-caption">Mobile portrait mode under 80 columns: tabbed panels and 2-line thread cards. In mobile terminals such as Termius, tap or double-tap to switch windows.</p>
+                                <figure class="shot shot-phone"><img src="screenshots/dbtop-mobile.png?v=20261210b" alt="dbtop in mobile portrait mode, showing tabs and thread cards" width="482" height="605" loading="lazy" /></figure>
                             </div>
                         </div>
                     </div>
@@ -435,6 +438,27 @@
                                 <p>The mouse wheel scrolls whichever panel you hover. <kbd>↑</kbd> <kbd>↓</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>PgUp</kbd> <kbd>PgDn</kbd> scroll the focused one.</p>
                             </li>
                             <li>
+                                <pre class="glyph" aria-hidden="true">*** 1. row ***
+   id: 1
+ type: ref</pre>
+                                <h4>Wrapped full query &amp; unclamped <code>EXPLAIN</code></h4>
+                                <p>Long queries wrap cleanly in the full query view (<kbd>f</kbd>). <kbd>e</kbd> runs <code>EXPLAIN</code> and switches to vertical <code>\G</code>-style rows when the table is wider than your terminal.</p>
+                            </li>
+                            <li>
+                                <pre class="glyph" aria-hidden="true">SELECT id, total
+▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+y:Copy (OSC 52)</pre>
+                                <h4>Text selection &amp; clipboard copy</h4>
+                                <p>Press <kbd>y</kbd> to copy the selected query via OSC 52. Press <kbd>m</kbd> to turn mouse capture off for normal selection, or hold <kbd>Shift</kbd> and drag at any time.</p>
+                            </li>
+                            <li class="wide">
+                                <pre class="glyph" aria-hidden="true">f:Full query  e:Explain
+y:Copy  K:Kill  ?:Help
+2x-tap:Switch</pre>
+                                <h4>Contextual action hints</h4>
+                                <p><b>Active Threads</b> lists its actions at the bottom right, and the footer keeps the global shortcuts in view. In portrait mode under 80 columns, a <code>2x-tap:Switch</code> hint shows that tapping twice switches windows in mobile terminals such as Termius on Android and iOS.</p>
+                            </li>
+                            <li>
                                 <pre class="glyph" aria-hidden="true">$ dbtop -b
 &gt; snapshot
 $ _</pre>
@@ -482,7 +506,8 @@ $ _</pre>
                                 <div role="tabpanel" id="wp-act" aria-labelledby="wt-act" hidden>
                                     <h3># Active Threads</h3>
                                     <p>Live connections and running queries: <code>SHOW FULL PROCESSLIST</code> on MySQL / MariaDB / Percona, <code>pg_stat_activity</code> on PostgreSQL, <code>CLIENT LIST</code> on Redis / Valkey, or open file holders via <code>/proc/*/fd</code> on SQLite.</p>
-                                    <p>Filter live (<kbd>u</kbd> <kbd>d</kbd> <kbd>h</kbd>), sort (<kbd>o</kbd> <kbd>O</kbd>), hide sleeping threads (<kbd>i</kbd>), view the full query (<kbd>f</kbd>), <code>EXPLAIN</code> it (<kbd>e</kbd>) or <code>KILL</code> it (<kbd>K</kbd> <kbd>x</kbd>).</p>
+                                    <p>Filter live (<kbd>u</kbd> <kbd>d</kbd> <kbd>h</kbd>), sort (<kbd>o</kbd> <kbd>O</kbd>), hide sleeping threads (<kbd>i</kbd>), view the full query (<kbd>f</kbd>), <code>EXPLAIN</code> it (<kbd>e</kbd>), copy it (<kbd>y</kbd>) or <code>KILL</code> it (<kbd>K</kbd> <kbd>x</kbd>).</p>
+                                    <p>A hint at its bottom right lists these actions: <code>f:Full query  e:Explain  y:Copy  K:Kill</code>.</p>
                                 </div>
                                 <div role="tabpanel" id="wp-usr" aria-labelledby="wt-usr" hidden>
                                     <h3># DB Users</h3>
@@ -673,8 +698,8 @@ port=6379
                             <div><dt><kbd>m</kbd></dt><dd>Toggle mouse capture, for free text selection (or hold <kbd>Shift</kbd> and drag)</dd></div>
                             <div><dt><kbd>y</kbd></dt><dd>Copy the selected thread's SQL query to the clipboard (OSC 52)</dd></div>
                             <div><dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>j</kbd> <kbd>k</kbd></dt><dd>Select a thread, or scroll inside the focused panel</dd></div>
-                            <div><dt><kbd>f</kbd></dt><dd>Show the full SQL query and details for the selected thread</dd></div>
-                            <div><dt><kbd>e</kbd></dt><dd>Run <code>EXPLAIN</code> on the selected thread's query</dd></div>
+                            <div><dt><kbd>f</kbd></dt><dd>Show the full, wrapped SQL query and details for the selected thread</dd></div>
+                            <div><dt><kbd>e</kbd></dt><dd>Run <code>EXPLAIN</code> on the selected thread's query (unclamped, or vertical <code>\G</code> rows when it's too wide)</dd></div>
                             <div><dt><kbd>K</kbd> <kbd>x</kbd></dt><dd>Kill the selected thread (asks for confirmation)</dd></div>
                             <div><dt><kbd>I</kbd></dt><dd>Engine status: <code>INNODB STATUS</code>, Redis <code>INFO</code> or SQLite <code>PRAGMA</code>s</dd></div>
                             <div><dt><kbd>V</kbd></dt><dd>Browse server variables / settings</dd></div>
@@ -748,7 +773,7 @@ port=6379
             </div>
         </footer>
 
-        <script src="assets/js/site.js?t=20261210_1945" defer></script>
+        <script src="assets/js/site.js?t=20261210_2100" defer></script>
 
         <!-- Google Analytics -->
         <script async src="https://www.googletagmanager.com/gtm.js?id=G-ZS46YJGYRB"></script>

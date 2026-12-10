@@ -349,9 +349,11 @@ h1 {margin:0 0 1.25rem;font-size:clamp(2.35rem, 4.6vw, 4rem);font-weight:700;lin
 
 /* --- Controls --- */
 
-.controls {display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:1rem;margin:0;padding:0;list-style:none;}
+.controls {display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));grid-auto-flow:dense;gap:1rem;margin:0;padding:0;list-style:none;}
 
 .controls li {padding:1.25rem;background:var(--tile);border-radius:4px;}
+
+.controls .wide {grid-column:span 2;}
 
 .glyph {display:flex;align-items:center;height:4.2rem;margin:0 0 1rem;overflow:hidden;font-size:0.95rem;line-height:1.15;color:var(--cyan);text-shadow:0 0 6px rgba(5, 217, 232, 0.5);}
 
@@ -367,6 +369,7 @@ h1 {margin:0 0 1.25rem;font-size:clamp(2.35rem, 4.6vw, 4rem);font-weight:700;lin
 
 @media (max-width: 560px) {
     .controls {grid-template-columns:minmax(0, 1fr);}
+    .controls .wide {grid-column:auto;}
 }
 
 /* --- Window map --- */
