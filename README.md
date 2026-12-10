@@ -1,3 +1,11 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo/dbtop-logo-color-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/logo/dbtop-logo-color-light.svg" />
+    <img alt="dbtop" src="docs/images/logo/dbtop-logo-color-light.svg" height="64" />
+  </picture>
+</p>
+
 # dbtop
 
 **Latest Version:** **v1.0** — released on December 10, 2026 ([CHANGELOG](CHANGELOG.md))
@@ -138,7 +146,15 @@ As a sysadmin, monitoring databases on production Linux servers usually means ju
    - For multi-process engines like **PostgreSQL**, resource usage is aggregated across all worker PIDs. For **SQLite**, it tracks the PIDs currently holding the database file open.
    - *Augment:* Run `dbtop` as `root` (or the DB OS user) to also read `/proc/<pid>/io` for live disk read/write rates.
 
-2. **`# dbtop`**
+2. **`<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo/dbtop-logo-color-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/logo/dbtop-logo-color-light.svg" />
+    <img alt="dbtop" src="docs/images/logo/dbtop-logo-color-light.svg" height="64" />
+  </picture>
+</p>
+
+# dbtop`**
    - Displays the `dbtop` version, release date, repository link, and live/paused refresh interval.
 
 3. **`# Throughput & History`**
