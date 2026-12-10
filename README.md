@@ -354,6 +354,21 @@ port=6379
 
 ---
 
+## Feedback & Issues
+
+Found a bug, have an idea, or want **dbtop** to support another engine? Please use the repository's [GitHub Issues](https://github.com/fevangelou/dbtop/issues) for all feedback, bug reports, feature requests and questions. Search the [existing issues](https://github.com/fevangelou/dbtop/issues?q=is%3Aissue) first; if yours is already there, add your details or a 👍 to it.
+
+A good bug report includes:
+- Your Linux distribution and architecture (`x86_64` / `arm64`), and the output of `dbtop --version`.
+- The database engine and version (e.g. MySQL 8.4, MariaDB 11.4, PostgreSQL 16, Redis 7.2), and whether it's local or remote.
+- How you ran **dbtop**: the flags you used, and whether you ran it as `root` / `sudo` or as a regular user.
+- Your terminal app and size (desktop, tablet or mobile layout), if it's a display issue.
+- What you expected and what happened instead, with a screenshot or `dbtop -b` output if it helps. Please remove anything sensitive (hostnames, users, queries) first.
+
+[Open a new issue](https://github.com/fevangelou/dbtop/issues/new)
+
+---
+
 ## License
 
 dbtop is released under the [GNU General Public License v3.0 (GPL-3.0)](LICENSE).

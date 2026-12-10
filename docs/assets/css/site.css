@@ -631,6 +631,25 @@ h1 {margin:0 0 1.25rem;font-size:clamp(2.35rem, 4.6vw, 4rem);font-weight:700;lin
 
 .release-entry li b {color:var(--white);}
 
+/* --- Feedback --- */
+.feedback {display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);gap:clamp(1.5rem, 4vw, 3.5rem);align-items:start;}
+
+.feedback .hero-actions {margin-top:1.5rem;}
+
+.report {padding:1.25rem 1.4rem;background:var(--tile);border-left:3px solid var(--yellow);border-radius:0 4px 4px 0;}
+
+.report h3 {margin:0 0 0.75rem;font-size:1.15rem;font-weight:600;color:var(--white);}
+
+.report ul {margin:0;padding:0;list-style:none;}
+
+.report li {position:relative;margin-bottom:0.55rem;padding-left:1.3rem;font-size:1rem;color:#CFCBE0;}
+
+.report li::before {content:"▸";position:absolute;left:0;color:var(--yellow);}
+
+@media (max-width: 860px) {
+    .feedback {grid-template-columns:minmax(0, 1fr);}
+}
+
 /* --- Footer --- */
 
 .site-footer {margin-top:clamp(2rem, 5vw, 4rem);padding:clamp(2.5rem, 5vw, 3.5rem) 0 2rem;background:#0A0814;border-top:1px solid var(--line);}
