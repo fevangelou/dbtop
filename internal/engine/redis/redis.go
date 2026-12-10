@@ -53,6 +53,10 @@ func Connect(ctx context.Context, cfg config.Config) (*Driver, error) {
 	}
 	if cfg.HasPassword {
 		opts.Password = cfg.Password
+	} else if cfg.Socket != "" || cfg.Host == "" || cfg.Host == "localhost" || cfg.Host == "127.0.0.1" {
+		if pw := readLocalRequirePass(); pw != "" {
+			opts.Password = pw
+		}
 	}
 
 	client := goredis.NewClient(opts)
@@ -350,4 +354,37 @@ func aggregateClients(threads []engine.Thread) []engine.UserStat {
 func parseUint(s string) uint64 {
 	v, _ := strconv.ParseUint(strings.TrimSpace(s), 10, 64)
 	return v
+}
+
+func readLocalRequirePass() string {
+	candidates := []string{
+		"/etc/redis/redis.conf",
+		"/etc/redis.conf",
+		"/etc/valkey/valkey.conf",
+		"/etc/valkey.conf",
+	}
+	for _, path := range candidates {
+		f, err := os.Open(path)
+		if err != nil {
+			continue
+		}
+		scanner := bufio.NewScanner(f)
+		for scanner.Scan() {
+			line := strings.TrimSpace(scanner.Text())
+			if line == "" || strings.HasPrefix(line, "#") {
+				continue
+			}
+			fields := strings.Fields(line)
+			if len(fields) >= 2 && strings.EqualFold(fields[0], "requirepass") {
+				pw := fields[1]
+				if len(pw) >= 2 && ((pw[0] == '"' && pw[len(pw)-1] == '"') || (pw[0] == '\'' && pw[len(pw)-1] == '\'')) {
+					pw = pw[1 : len(pw)-1]
+				}
+				_ = f.Close()
+				return pw
+			}
+		}
+		_ = f.Close()
+	}
+	return ""
 }
