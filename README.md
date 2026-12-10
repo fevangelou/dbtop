@@ -165,7 +165,9 @@ As a sysadmin, monitoring databases on production Linux servers usually means ju
 7. **`# Error Log`**
    - Shows the most recent server warnings and errors without leaving the TUI.
    - *MySQL 8.0.22+ (local or remote):* Automatically queries `performance_schema.error_log` over SQL when `performance_schema = ON`, so it works even over remote TCP connections.
-   - *Older MySQL / MariaDB / Percona / PostgreSQL:* Tails the local `log_error` (or `pg_current_logfile()`) file directly when `dbtop` has filesystem read access (e.g., running as `root`).
+   - *Older MySQL / MariaDB / Percona:* Tails the local `log_error` file directly when `dbtop` has filesystem read access (e.g., running as `root`).
+   - *PostgreSQL:* Uses `pg_current_logfile()` when `logging_collector = on`, or automatically falls back to `log_directory`, `/var/log/postgresql`, and `/var/log/pgsql` (such as default Debian/Ubuntu installs).
+   - *Redis / Valkey:* Reads `CONFIG GET logfile` (or `/var/log/redis/redis-server.log` / `/var/log/valkey/valkey-server.log`) when configured, or notes stdout/syslog logging.
 
 ---
 
@@ -173,6 +175,10 @@ As a sysadmin, monitoring databases on production Linux servers usually means ju
 
 - **OS:** Linux (uses `/proc` for system and database process metrics).
 - **Runtime dependencies:** None.
+- **Zero-Config Local Authentication (when run as `root` / `sudo dbtop`):**
+  - *MySQL / MariaDB / Percona:* Automatically inherits `[client]` credentials from `~/.my.cnf` or `~/.mytop` without leaking them into other engines.
+  - *PostgreSQL:* Automatically handles Linux `peer` authentication on `/var/run/postgresql/.s.PGSQL.5432` by temporarily adopting the target OS user (e.g. `postgres`) to open the socket, then restoring `root` for `/proc` I/O and log access (with TCP `127.0.0.1:5432` fallback).
+  - *Redis / Valkey:* Automatically reads `requirepass` from `/etc/redis/redis.conf`, `/etc/redis.conf`, `/etc/valkey/valkey.conf`, or `/etc/valkey.conf` when no `-p` / `--password` flag is provided.
 - **Optional DB settings for richer metrics:**
   - *MySQL / MariaDB:* `performance_schema=ON` (or `userstat=ON` on MariaDB/Percona) for per-user memory/CPU and slow query digests.
   - *PostgreSQL:* `pg_stat_statements` extension for historical slow query digests.
@@ -299,6 +305,8 @@ port=6379
 | :--- | :--- |
 | `Tab` / `1`–`6` | Focus panel (or switch tabs in mobile portrait mode) |
 | `z` / `=` | Zoom focused panel full-screen / Reset layout sizes |
+| `m` | Toggle mouse capture (for free text selection, or hold `Shift`+Drag) |
+| `y` | Copy selected thread's SQL query to clipboard (OSC 52) |
 | `↑`/`↓` or `j`/`k` | Select thread or scroll inside focused panel |
 | `f` | Show full SQL query & details for selected thread |
 | `e` | Run `EXPLAIN` on selected thread's query |
