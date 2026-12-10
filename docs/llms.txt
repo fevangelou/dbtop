@@ -1,0 +1,46 @@
+# dbtop
+
+> dbtop is a modern take on database monitoring, in an htop/btop-like terminal UI (TUI) for Linux. One zero-dependency static binary (Go, pure-Go drivers) monitors MySQL, MariaDB, Percona Server, PostgreSQL, Redis, Valkey and SQLite, with each database's own CPU, RAM, threads and disk I/O shown alongside its queries. Free and open source (GPL-3.0), made by Nuevvo.
+
+Key facts:
+
+- Platforms: Linux only (reads `/proc`), `x86_64` (amd64) and `aarch64` (arm64). No runtime dependencies.
+- Latest version: 1.0, released 2026-12-10.
+- Supported engines: MySQL 5.x/8.x/9.x, MariaDB 10.3+/11.x, Percona Server (`--mysql`); PostgreSQL 12+ (`--postgres`); Redis 6.x-8.x and Valkey 7.2+ (`--redis`); SQLite 3.x files and WAL, read-only (`--sqlite <path>`).
+- Running `dbtop` with no flags auto-detects the databases running locally and opens a picker when there is more than one.
+- Install (amd64): `curl -fsSL -o /usr/local/bin/dbtop https://github.com/fevangelou/dbtop/releases/latest/download/dbtop-linux-amd64 && chmod +x /usr/local/bin/dbtop` (use `dbtop-linux-arm64` on ARM). Build from source with Go 1.24+: `go build -o dbtop ./cmd/dbtop`.
+- Windows: System vs. DB, dbtop info, Throughput & History (Braille graph), Active Threads (filter, sort, full query, EXPLAIN, KILL), DB Users, Slow / Heavy Queries, Error Log. Richer per-user stats and query digests appear when `performance_schema`, `userstat` (MariaDB/Percona) or `pg_stat_statements` are enabled.
+- Layouts: a wide multi-pane grid (115+ columns), a tabbed medium layout (80-114 columns) and a mobile portrait layout (under 80 columns) for SSH from a phone. Mouse support: resize, focus and scroll windows.
+- Configuration is optional: reads `~/.my.cnf`, `~/.mytop`, `~/.dbtop.conf` and `~/.config/dbtop/config`; command-line flags override them. As `root` it can authenticate locally with no setup (MySQL client credentials, PostgreSQL peer auth, Redis `requirepass`).
+- Batch mode (`-b`) prints one snapshot to stdout and exits, for scripts and cron.
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/fevangelou/dbtop/main/README.md): full documentation in Markdown: install, features, dashboard windows and optional enrichment, requirements, every command-line flag, configuration files with examples, and all interactive keys
+- [Changelog](https://raw.githubusercontent.com/fevangelou/dbtop/main/CHANGELOG.md): release notes in Markdown
+- [Website](https://dbtop.nuevvo.com/): the project site, with screenshots, screencasts and the same reference as the README
+
+## Website sections
+
+- [Quick install](https://dbtop.nuevvo.com/#install): download commands for amd64 and arm64, and building from source
+- [Supported databases](https://dbtop.nuevvo.com/#engines): engines and versions
+- [Screenshots](https://dbtop.nuevvo.com/#screens): MySQL, PostgreSQL, Redis / Valkey, SQLite, the engine picker, tablet and mobile layouts
+- [Screencasts](https://dbtop.nuevvo.com/#screencasts): a desktop tour and a mobile tour (Pixel 10, Termius over SSH), with chapters
+- [What each engine shows](https://dbtop.nuevvo.com/#features): what dbtop reads from each engine, and the TUI controls
+- [Dashboard windows](https://dbtop.nuevvo.com/#windows): what each window shows, and which server settings add more detail
+- [Requirements](https://dbtop.nuevvo.com/#requirements): OS, zero-config local authentication, optional database settings
+- [Usage](https://dbtop.nuevvo.com/#usage): command-line examples, flags, configuration files and interactive keys
+- [Feedback & issues](https://dbtop.nuevvo.com/#feedback): where to report bugs and request features
+
+## Project
+
+- [Source code](https://github.com/fevangelou/dbtop): GitHub repository (Go)
+- [Releases](https://github.com/fevangelou/dbtop/releases/latest): prebuilt static binaries for Linux amd64 and arm64, with SHA256SUMS
+- [Issues](https://github.com/fevangelou/dbtop/issues): bug reports, feature requests and questions
+- [License](https://github.com/fevangelou/dbtop/blob/main/LICENSE): GNU General Public License v3.0
+
+## Optional
+
+- [Desktop screencast (MP4)](https://dbtop.nuevvo.com/screenshots/dbtop-desktop-preview.mp4): 10-second tour in a 134x38 terminal
+- [Mobile screencast (MP4)](https://dbtop.nuevvo.com/screenshots/dbtop-mobile-preview.mp4): 15-second tour in portrait mode on a phone
+- [Nuevvo](https://nuevvo.com/): the maker of dbtop
