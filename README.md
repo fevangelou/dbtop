@@ -1,5 +1,5 @@
 <p>
-  <img alt="dbtop" src="docs/images/logo/dbtop-logo-full-animated.svg" height="72" />
+  <img alt="dbtop" src="docs/images/logo/dbtop-logo-full-animated.svg" width="800" />
 </p>
 
 # dbtop
