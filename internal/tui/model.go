@@ -613,7 +613,18 @@ func (m Model) handleMouse(msg tea.MouseMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 
-	if m.modal != modalNone || m.inMode != inputNone || m.zoomed || m.width < 80 {
+	if m.modal != modalNone || m.inMode != inputNone || m.zoomed {
+		return m, nil
+	}
+
+	if m.width < 80 {
+		if msg.Action == tea.MouseActionPress && msg.Button == tea.MouseButtonLeft && msg.Y == 1 {
+			tabOrder := []panelID{panelThreads, panelSysDB, panelGraph, panelUsers, panelSlow, panelLogs}
+			idx := msg.X / 6
+			if idx >= 0 && idx < len(tabOrder) {
+				m.activePanel = tabOrder[idx]
+			}
+		}
 		return m, nil
 	}
 
@@ -1126,7 +1137,11 @@ func (m Model) renderFooter() string {
 
 	right := "?:Help  m:Mouse  p:Pause  z:Zoom  q:Quit"
 	if m.width < 80 {
-		right = "?:Help  p:Pause  z:Zoom  q:Quit"
+		if m.width >= 52 {
+			right = "2x-tap:Switch  ?:Help  p:Pause  q:Quit"
+		} else {
+			right = "2x-tap:Switch  ?:Help  q:Quit"
+		}
 	}
 
 	left := "Tip: Drag horizontal borders to resize • '=' reset"
