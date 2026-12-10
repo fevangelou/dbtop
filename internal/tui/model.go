@@ -1124,22 +1124,31 @@ func (m Model) renderFooter() string {
 		return lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("229")).Render(prompt + m.inBuf + "█")
 	}
 
-	if m.lastErr != "" {
-		return lipgloss.NewStyle().Foreground(lipgloss.Color("203")).Render(Truncate("DB Error: "+m.lastErr, m.width))
+	right := "?:Help  m:Mouse  p:Pause  z:Zoom  q:Quit"
+	if m.width < 80 {
+		right = "?:Help  p:Pause  z:Zoom  q:Quit"
 	}
-	if m.status != "" {
-		return lipgloss.NewStyle().Foreground(lipgloss.Color("86")).Render(Truncate(m.status, m.width))
-	}
+
 	left := "Tip: Drag horizontal borders to resize • '=' reset"
+	leftStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("244"))
 	if m.width < 80 {
 		left = "Tap tabs 1-6 • Drag/wheel scroll"
 	}
-	right := "?:Help  p:Pause  z:Zoom  q:Quit"
-	if len([]rune(left))+len([]rune(right))+2 > m.width {
-		return lipgloss.NewStyle().Foreground(lipgloss.Color("244")).Render(Truncate(right, m.width))
+	if m.lastErr != "" {
+		left = "DB Error: " + m.lastErr
+		leftStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("203"))
+	} else if m.status != "" {
+		left = m.status
+		leftStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("86"))
 	}
-	gap := m.width - len([]rune(left)) - len([]rune(right))
-	leftStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("244"))
+
+	rightLen := len([]rune(right))
+	maxLeft := m.width - rightLen - 2
+	if maxLeft < 4 {
+		return lipgloss.NewStyle().Foreground(lipgloss.Color("250")).Render(Truncate(right, m.width))
+	}
+	left = Truncate(left, maxLeft)
+	gap := m.width - len([]rune(left)) - rightLen
 	rightStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("250"))
 	return leftStyle.Render(left) + strings.Repeat(" ", gap) + rightStyle.Render(right)
 }
