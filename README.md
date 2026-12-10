@@ -94,6 +94,26 @@ As a sysadmin, monitoring databases on production Linux servers usually means ju
 
 ---
 
+## Screencasts
+
+Two short tours of **dbtop** monitoring MySQL. Watch them with step-by-step chapters on [dbtop.nuevvo.com](https://dbtop.nuevvo.com/#screencasts).
+
+### Desktop (`134×38` terminal)
+Pick MySQL in the engine picker, scan the wide dashboard, open a full query (`f`), drag a border to resize the windows, and open the help (`?`).
+
+![dbtop desktop screencast](docs/screenshots/dbtop-desktop-preview.gif)
+
+*Also available as [MP4](docs/screenshots/dbtop-desktop-preview.mp4).*
+
+### Mobile Portrait (Pixel 10, Termius over SSH)
+Run `dbtop`, tap MySQL in the picker, then double-tap the tab bar (or press `Tab`) to move through **Active Threads**, **System vs. DB**, **QPS & History**, **DB Users**, **Slow Queries** and the **Error Log**, one window at a time.
+
+<img alt="dbtop mobile screencast on a Pixel 10" src="docs/screenshots/dbtop-mobile-preview.gif" width="320" />
+
+*Also available as [MP4](docs/screenshots/dbtop-mobile-preview.mp4).*
+
+---
+
 ## Screenshots
 
 ### Multi-Engine Auto-Discovery Picker
