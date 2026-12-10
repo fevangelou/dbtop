@@ -2,7 +2,9 @@ package tui
 
 import (
 	"context"
+	"encoding/base64"
 	"fmt"
+	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -92,9 +94,10 @@ type Model struct {
 	dbCPUHist  []float64
 
 	// Navigation & layout
-	activePanel panelID
-	zoomed      bool
-	medTab      panelID // bottom tab in medium mode (Users/Slow/Logs)
+	activePanel  panelID
+	zoomed       bool
+	mouseEnabled bool
+	medTab       panelID // bottom tab in medium mode (Users/Slow/Logs)
 	selectedRow int
 	usersScroll int
 	slowScroll  int
@@ -129,8 +132,9 @@ func NewModel(eng engine.Engine, cfg config.Config) Model {
 		collector:   sysmon.NewCollector(),
 		width:       120,
 		height:      36,
-		activePanel: panelThreads,
-		medTab:      panelUsers,
+		activePanel:  panelThreads,
+		mouseEnabled: true,
+		medTab:       panelUsers,
 		topH:        10,
 		botH:        9,
 		hideIdle:    cfg.HideIdle,
@@ -255,6 +259,8 @@ func (m Model) handleModalKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if m.modalScroll >= len(m.modalLines) {
 			m.modalScroll = max(0, len(m.modalLines)-1)
 		}
+	case "m":
+		return m.toggleMouse()
 	}
 	return m, nil
 }
@@ -335,6 +341,18 @@ func (m Model) handleNormalKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 	case "z":
 		m.zoomed = !m.zoomed
+	case "m":
+		return m.toggleMouse()
+	case "y":
+		if len(threads) > 0 && m.selectedRow < len(threads) {
+			q := threads[m.selectedRow].Query
+			if q == "" {
+				m.status = "Selected thread has no query text"
+				return m, nil
+			}
+			copyOSC52(q)
+			m.status = fmt.Sprintf("Copied query from thread %d to clipboard", threads[m.selectedRow].ID)
+		}
 	case "=":
 		m.topH = 10
 		m.botH = 9
@@ -1125,6 +1143,8 @@ func (m Model) renderModal() string {
 			"  Mouse Wheel         Scroll inside whichever window you hover over",
 			"  ↑/↓ or j/k, PgUp/Dn Scroll inside the currently focused window",
 			"  z / =               Zoom focused window full-screen / Reset layout sizes",
+			"  m                   Toggle mouse capture (for free text selection, or hold Shift+Drag)",
+			"  y                   Copy selected thread's SQL query to clipboard (OSC 52)",
 			"",
 			"Inspecting & Managing Queries",
 			"  f                   View full SQL query and details for selected thread",
@@ -1265,6 +1285,21 @@ func (m Model) filteredThreads() []engine.Thread {
 		return less
 	})
 	return out
+}
+
+func (m Model) toggleMouse() (tea.Model, tea.Cmd) {
+	m.mouseEnabled = !m.mouseEnabled
+	if m.mouseEnabled {
+		m.status = "Mouse capture ON (border drag & wheel scroll)"
+		return m, tea.EnableMouseCellMotion
+	}
+	m.status = "Mouse capture OFF (drag to select text; press 'm' to re-enable)"
+	return m, tea.DisableMouse
+}
+
+func copyOSC52(text string) {
+	b64 := base64.StdEncoding.EncodeToString([]byte(text))
+	fmt.Fprintf(os.Stdout, "\x1b]52;c;%s\x07", b64)
 }
 
 func appendHist(hist []float64, v float64) []float64 {
