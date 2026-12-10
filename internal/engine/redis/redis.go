@@ -1,6 +1,7 @@
 package redis
 
 import (
+	"bufio"
 	"context"
 	"fmt"
 	"os"
@@ -22,6 +23,7 @@ type Driver struct {
 	flavor   string
 	version  string
 	hostname string
+	logfile  string
 }
 
 // Connect opens a Redis/Valkey connection and verifies it with PING.
@@ -66,6 +68,9 @@ func Connect(ctx context.Context, cfg config.Config) (*Driver, error) {
 	}
 	if h, err := os.Hostname(); err == nil {
 		d.hostname = h
+	}
+	if lf, err := client.ConfigGet(ctx, "logfile").Result(); err == nil {
+		d.logfile = lf["logfile"]
 	}
 	if infoStr, err := client.Info(ctx, "server").Result(); err == nil {
 		kv := parseInfo(infoStr)
@@ -158,8 +163,42 @@ func (d *Driver) Sample(ctx context.Context) (engine.Snapshot, error) {
 		snap.Server.SlowQueriesTotal = uint64(len(slowEntries))
 	}
 
-	snap.ErrorSource = "unavailable"
+	snap.ErrorLogs, snap.ErrorSource = d.readLogs()
 	return snap, nil
+}
+
+func (d *Driver) readLogs() ([]engine.ErrorLogEntry, string) {
+	path := d.logfile
+	if path == "" {
+		// Check common distro default log paths if logfile is empty (stdout/journald)
+		for _, candidate := range []string{"/var/log/redis/redis-server.log", "/var/log/valkey/valkey-server.log"} {
+			if _, err := os.Stat(candidate); err == nil {
+				path = candidate
+				break
+			}
+		}
+	}
+	if path == "" {
+		return nil, "Redis/Valkey logs to stdout/syslog (no logfile configured)"
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, "unavailable"
+	}
+	defer f.Close()
+
+	if info, err := f.Stat(); err == nil && info.Size() > 32*1024 {
+		_, _ = f.Seek(info.Size()-32*1024, 0)
+	}
+	scanner := bufio.NewScanner(f)
+	var out []engine.ErrorLogEntry
+	for scanner.Scan() {
+		out = append(out, engine.ErrorLogEntry{Message: scanner.Text()})
+	}
+	if len(out) > 30 {
+		out = out[len(out)-30:]
+	}
+	return out, path
 }
 
 func (d *Driver) Explain(ctx context.Context, threadID uint64) (engine.ExplainResult, error) {

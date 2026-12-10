@@ -1039,7 +1039,14 @@ func (m Model) renderSlowContent(w, maxRows int) string {
 func (m Model) renderLogsContent(w, maxRows int) string {
 	logs := m.dbSnap.ErrorLogs
 	if len(logs) == 0 {
-		msg := "Error log unavailable (check permissions or performance_schema.error_log)"
+		msg := "Log unavailable (check file permissions or logging config)"
+		if m.dbSnap.ErrorSource != "" && m.dbSnap.ErrorSource != "unavailable" {
+			msg = m.dbSnap.ErrorSource
+		} else if m.dbSnap.Server.Flavor == "MySQL" || m.dbSnap.Server.Flavor == "MariaDB" || m.dbSnap.Server.Flavor == "Percona" {
+			msg = "Error log unavailable (check permissions or performance_schema.error_log)"
+		} else if m.dbSnap.Server.Flavor == "SQLite" {
+			msg = "SQLite has no server error log"
+		}
 		return lipgloss.NewStyle().Foreground(lipgloss.Color("244")).Render(Truncate(msg, w))
 	}
 	end := max(1, len(logs)-min(m.logsScroll, max(0, len(logs)-1)))
