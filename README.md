@@ -1,0 +1,177 @@
+# dbtop
+
+A modern, responsive, zero-dependency database and system monitor for Linux—inspired by `mytop` and `btop`.
+
+**dbtop** ships as a single static binary with native pure-Go drivers for **MySQL**, **MariaDB**, **Percona**, **PostgreSQL**, **Redis / Valkey**, and **SQLite**.
+
+![dbtop MySQL](docs/screenshots/dbtop-mysql.png)
+
+---
+
+## Quick Install (Linux)
+
+Download the prebuilt static binary for your architecture (`amd64` / `x86_64` or `arm64` / `aarch64`) directly into `/usr/local/bin/dbtop`:
+
+### Intel / AMD (`x86_64`)
+```bash
+curl -fsSL -o /usr/local/bin/dbtop https://github.com/fevangelou/dbtop/releases/latest/download/dbtop-linux-amd64 && chmod +x /usr/local/bin/dbtop
+```
+
+### ARM (`aarch64` / `arm64`)
+```bash
+curl -fsSL -o /usr/local/bin/dbtop https://github.com/fevangelou/dbtop/releases/latest/download/dbtop-linux-arm64 && chmod +x /usr/local/bin/dbtop
+```
+
+Run anywhere:
+```bash
+dbtop
+```
+
+*(If you prefer building from source with Go 1.24+: `git clone https://github.com/fevangelou/dbtop && cd dbtop && go build -o dbtop ./cmd/dbtop`.)*
+
+---
+
+## Why dbtop?
+
+As a sysadmin, monitoring databases on production Linux servers usually means juggling fragmented tools (`mytop`, `innotop`, `pg_top`, `redis-cli --stat`) or fighting distro package conflicts (`DBD::mysql` vs `DBD::MariaDB`, `libmysqlclient` vs `MariaDB-common`, PEP 668 Python restrictions, or missing C compilers).
+
+**dbtop** solves this with:
+- **Zero runtime dependencies:** A single static Go binary—drop it onto Debian, Ubuntu, RHEL, AlmaLinux, Rocky, or Alpine and run it immediately.
+- **One tool for multiple engines:** Automatically detects locally running **MySQL / MariaDB / Percona**, **PostgreSQL**, and **Redis / Valkey** instances, and greets you with an interactive picker when multiple engines run on the same host (or launch directly with `--mysql`, `--postgres`, `--redis`, `--sqlite`).
+- **System vs. DB resource comparison:** Reads Linux `/proc` directly to show system-wide CPU/RAM/Swap/Load side-by-side with the database's own CPU, RSS memory, OS threads, and disk I/O.
+- **Responsive desktop & mobile portrait TUI:** Multi-pane `btop`-style grid on wide screens, tabbed card layout on narrow mobile SSH screens (`<80` columns)—no more switching to landscape just to read a query.
+- **Mouse-friendly:** Drag horizontal window borders to resize panes, click to focus, and scroll independently inside any window.
+
+---
+
+## Screenshots
+
+### Multi-Engine Auto-Discovery Picker
+![dbtop Engine Picker](docs/screenshots/dbtop-picker.png)
+
+### PostgreSQL
+![dbtop PostgreSQL](docs/screenshots/dbtop-postgres.png)
+
+### Redis / Valkey
+![dbtop Redis](docs/screenshots/dbtop-redis.png)
+
+### SQLite File & Process Inspector
+![dbtop SQLite](docs/screenshots/dbtop-sqlite.png)
+
+### Mobile Portrait Mode (`<80` columns)
+![dbtop Mobile Portrait](docs/screenshots/dbtop-mobile.png)
+
+---
+
+## Features
+
+### Supported Engines
+| Engine | Flag | What's Monitored |
+| :--- | :--- | :--- |
+| **MySQL** (5.x, 8.x, 9.x) | `--mysql` | `SHOW FULL PROCESSLIST`, QPS/Net/KeyCache, Braille history graph, `EXPLAIN`, `KILL`, InnoDB status, `GLOBAL VARIABLES`, `Com_*` summary, replication lag, per-user stats (`performance_schema`), slow digests, `performance_schema.error_log` / `log_error` |
+| **MariaDB** (10.3+, 11.x) | `--mysql` | Full support including `USER_STATISTICS` (`userstat=ON`), `SHOW SLAVE STATUS`, and `log_error` tailing |
+| **Percona Server** | `--mysql` | Automatic Percona flavor detection, `USER_STATISTICS`, and full MySQL-compatible monitoring |
+| **PostgreSQL** | `--postgres` | `pg_stat_activity`, `pg_stat_database` (TPS & buffer hit %), `EXPLAIN`, `pg_terminate_backend`, `pg_stat_statements`, `pg_settings`, recovery/replica lag, `pg_current_logfile()`, multi-PID CPU/RAM aggregation |
+| **Redis / Valkey** | `--redis` | `INFO ALL` (ops/sec, hit %, net I/O, replication), `CLIENT LIST`, `CLIENT KILL ID`, `SLOWLOG GET`, `CONFIG GET *`, `cmdstat_*` summary |
+| **SQLite** | `--sqlite <path>` | Read-only file & WAL size/growth tracking, `/proc/*/fd` scan showing OS PIDs holding the `.db`/`-wal`/`-shm` files open, table/index row counts, and `PRAGMA` inspection |
+
+### TUI & Controls
+- **Braille Line Graph:** 2×4 Unicode Braille dot-matrix throughput history graph.
+- **Mouse Border Resizing:** Drag the border between **Active Threads** and the bottom row (or between the top row and **Active Threads**) to resize windows live. Press `=` to reset.
+- **Independent Per-Panel Scrolling:** Mouse wheel scrolls whichever panel you hover over; `↑`/`↓`/`j`/`k`/`PgUp`/`PgDn` scroll whichever panel is focused.
+- **Batch Mode (`-b`):** Print a single clean snapshot to stdout and exit (great for scripts/cron).
+
+---
+
+## Requirements
+
+- **OS:** Linux (uses `/proc` for system and database process metrics).
+- **Runtime dependencies:** None.
+- **Optional DB settings for richer metrics:**
+  - *MySQL / MariaDB:* `performance_schema=ON` (or `userstat=ON` on MariaDB/Percona) for per-user memory/CPU and slow query digests.
+  - *PostgreSQL:* `pg_stat_statements` extension for historical slow query digests.
+
+---
+
+## Usage Guide
+
+### Command Line Options
+
+```bash
+# Auto-detect local databases (opens picker if multiple are running)
+dbtop
+
+# Target a specific engine directly
+dbtop --mysql
+dbtop --postgres
+dbtop --redis
+dbtop --sqlite /var/lib/app/production.db
+
+# Connect to a remote server
+dbtop --mysql -h db.example.com -P 3306 -u admin --prompt -d myapp
+
+# Batch mode (non-interactive snapshot)
+dbtop --mysql -b
+```
+
+| Flag | Description |
+| :--- | :--- |
+| `--mysql` | Connect to MySQL / MariaDB / Percona |
+| `--postgres` | Connect to PostgreSQL |
+| `--redis` | Connect to Redis / Valkey |
+| `--sqlite <path>` | Inspect an SQLite database file (read-only) |
+| `-u`, `--user <user>` | Database username |
+| `-p`, `--password <pass>` | Database password |
+| `--prompt` | Prompt interactively for password |
+| `-h`, `--host <host>` | Database host (default: `localhost`) |
+| `-P`, `--port <port>` | Database port |
+| `-S`, `--socket <path>` | Unix socket path |
+| `-d`, `--db <name>` | Database name |
+| `-s`, `--delay <sec>` | Refresh interval in seconds (default: `1`) |
+| `-b`, `--batch` | Batch mode (print once and exit) |
+| `-i`, `--idle` | Hide idle (`Sleep`) threads |
+| `-o`, `--sort <field>` | Sort by `time`, `user`, `db`, `host`, `id`, `state`, `cmd` |
+| `-r` | Reverse sort order |
+| `--slow <sec>` | Slow query highlight threshold (default: `10`s) |
+| `--long <sec>` | Long query highlight threshold (default: `120`s) |
+| `--version` | Print version and exit |
+
+### Configuration Files
+For MySQL/MariaDB, `dbtop` automatically reads `[client]`, `[mytop]`, and `[dbtop]` from `~/.my.cnf` as well as `~/.mytop`.
+For general or engine-specific settings, you can also use `~/.dbtop.conf` or `~/.config/dbtop/config`:
+
+```ini
+[dbtop]
+delay=1
+
+[postgres]
+user=postgres
+host=localhost
+port=5432
+```
+
+### Interactive Keys
+| Key | Action |
+| :--- | :--- |
+| `Tab` / `1`–`6` | Focus panel (or switch tabs in mobile portrait mode) |
+| `z` / `=` | Zoom focused panel full-screen / Reset layout sizes |
+| `↑`/`↓` or `j`/`k` | Select thread or scroll inside focused panel |
+| `f` | Show full SQL query & details for selected thread |
+| `e` | Run `EXPLAIN` on selected thread's query |
+| `K` / `x` | Kill selected thread (with confirmation) |
+| `I` | Show engine status (`INNODB STATUS` / Redis `INFO` / SQLite `PRAGMA`s) |
+| `V` | Browse server variables / settings |
+| `c` | Show command summary (`Com_*` / `cmdstat_*`) |
+| `r` | Reset status counters (`FLUSH STATUS` / `pg_stat_reset()` / `CONFIG RESETSTAT`) |
+| `u` / `d` / `h` / `F` | Filter threads by user, database, host / Clear all filters |
+| `i` | Toggle hiding idle (`Sleep`) threads |
+| `o` / `O` | Cycle sort column / Reverse sort order |
+| `s` / `p` | Change refresh interval / Pause live updates |
+| `?` | Open Help |
+| `q` / `Ctrl+C` | Quit |
+
+---
+
+## License
+
+GNU General Public License v3.0 (GPL-3.0)

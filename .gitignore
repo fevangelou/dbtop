@@ -1,0 +1,18 @@
+# Binaries
+/dbtop
+/bin/
+/dist/
+
+# Local test artifacts, raw screenshots, and helper scripts (kept off Git)
+/tests/
+
+# Go build/test artifacts
+*.exe
+*.test
+*.out
+coverage.txt
+
+# Editor / OS
+.DS_Store
+*.swp
+*~

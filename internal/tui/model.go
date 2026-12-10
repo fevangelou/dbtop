@@ -1,0 +1,1299 @@
+package tui
+
+import (
+	"context"
+	"fmt"
+	"sort"
+	"strconv"
+	"strings"
+	"time"
+
+	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
+	"github.com/fevangelou/dbtop/internal/config"
+	"github.com/fevangelou/dbtop/internal/engine"
+	"github.com/fevangelou/dbtop/internal/sysmon"
+)
+
+const maxHistory = 180
+
+type tickMsg time.Time
+
+type sampleMsg struct {
+	dbSnap  engine.Snapshot
+	sysSnap sysmon.Snapshot
+	err     error
+}
+
+type actionResultMsg struct {
+	title   string
+	content string
+	status  string
+	err     error
+}
+
+type panelID int
+
+const (
+	panelThreads panelID = iota
+	panelSysDB
+	panelGraph
+	panelAbout
+	panelUsers
+	panelSlow
+	panelLogs
+)
+
+type inputMode int
+
+const (
+	inputNone inputMode = iota
+	inputFilterUser
+	inputFilterDB
+	inputFilterHost
+	inputSetDelay
+	inputConfirmKill
+)
+
+type modalKind int
+
+const (
+	modalNone modalKind = iota
+	modalHelp
+	modalText
+)
+
+type dragTarget int
+
+const (
+	dragNone dragTarget = iota
+	dragTopBorder
+	dragBotBorder
+)
+
+// Model is the main Bubble Tea TUI state for dbtop.
+type Model struct {
+	eng       engine.Engine
+	cfg       config.Config
+	collector *sysmon.Collector
+
+	width  int
+	height int
+
+	dbSnap   engine.Snapshot
+	sysSnap  sysmon.Snapshot
+	lastErr  string
+	status   string
+	paused   bool
+	sampling bool
+
+	qpsHist    []float64
+	sysCPUHist []float64
+	dbCPUHist  []float64
+
+	// Navigation & layout
+	activePanel panelID
+	zoomed      bool
+	medTab      panelID // bottom tab in medium mode (Users/Slow/Logs)
+	selectedRow int
+	usersScroll int
+	slowScroll  int
+	logsScroll  int
+	topH        int
+	botH        int
+	dragging    dragTarget
+
+	// Filtering & sorting
+	userFilter string
+	dbFilter   string
+	hostFilter string
+	hideIdle   bool
+	sortBy     string
+	reverse    bool
+
+	// Interactive prompt & modal
+	inMode     inputMode
+	inBuf      string
+	killTarget uint64
+	modal      modalKind
+	modalTitle string
+	modalLines []string
+	modalScroll int
+}
+
+// NewModel creates the main TUI model.
+func NewModel(eng engine.Engine, cfg config.Config) Model {
+	return Model{
+		eng:         eng,
+		cfg:         cfg,
+		collector:   sysmon.NewCollector(),
+		width:       120,
+		height:      36,
+		activePanel: panelThreads,
+		medTab:      panelUsers,
+		topH:        10,
+		botH:        9,
+		hideIdle:    cfg.HideIdle,
+		sortBy:      cfg.SortBy,
+		reverse:     cfg.Reverse,
+	}
+}
+
+// SetSnapshot populates snapshot and history data (useful for previews and tests).
+func (m *Model) SetSnapshot(db engine.Snapshot, sys sysmon.Snapshot, qps []float64) {
+	m.dbSnap = db
+	m.sysSnap = sys
+	m.qpsHist = qps
+}
+
+// SetSize updates the TUI viewport dimensions.
+func (m *Model) SetSize(w, h int) {
+	m.width = w
+	m.height = h
+}
+
+func (m Model) Init() tea.Cmd {
+	return tea.Batch(m.doSampleCmd(), tickAfter(m.cfg.Delay))
+}
+
+func tickAfter(d time.Duration) tea.Cmd {
+	return tea.Tick(d, func(t time.Time) tea.Msg {
+		return tickMsg(t)
+	})
+}
+
+func (m Model) doSampleCmd() tea.Cmd {
+	return func() tea.Msg {
+		ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+		defer cancel()
+		dbSnap, err := m.eng.Sample(ctx)
+		sysSnap := m.collector.SamplePIDs(m.eng.ServerPIDs())
+		return sampleMsg{dbSnap: dbSnap, sysSnap: sysSnap, err: err}
+	}
+}
+
+func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	switch msg := msg.(type) {
+	case tea.WindowSizeMsg:
+		m.width = msg.Width
+		m.height = msg.Height
+		return m, nil
+
+	case tickMsg:
+		if !m.paused && !m.sampling {
+			m.sampling = true
+			return m, tea.Batch(m.doSampleCmd(), tickAfter(m.cfg.Delay))
+		}
+		return m, tickAfter(m.cfg.Delay)
+
+	case sampleMsg:
+		m.sampling = false
+		if msg.err != nil {
+			m.lastErr = msg.err.Error()
+		} else {
+			m.lastErr = ""
+			m.dbSnap = msg.dbSnap
+			m.sysSnap = msg.sysSnap
+			m.qpsHist = appendHist(m.qpsHist, msg.dbSnap.Server.QPS)
+			m.sysCPUHist = appendHist(m.sysCPUHist, msg.sysSnap.System.CPUPercent)
+			m.dbCPUHist = appendHist(m.dbCPUHist, msg.sysSnap.Process.CPUPercent)
+		}
+		return m, nil
+
+	case actionResultMsg:
+		if msg.err != nil {
+			m.status = "Error: " + msg.err.Error()
+			return m, nil
+		}
+		if msg.status != "" {
+			m.status = msg.status
+		}
+		if msg.content != "" {
+			m.modal = modalText
+			m.modalTitle = msg.title
+			m.modalLines = strings.Split(msg.content, "\n")
+			m.modalScroll = 0
+		}
+		return m, nil
+
+	case tea.KeyMsg:
+		if m.modal != modalNone {
+			return m.handleModalKey(msg)
+		}
+		if m.inMode != inputNone {
+			return m.handleInputKey(msg)
+		}
+		return m.handleNormalKey(msg)
+
+	case tea.MouseMsg:
+		return m.handleMouse(msg)
+	}
+	return m, nil
+}
+
+func (m Model) handleModalKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	switch msg.String() {
+	case "esc", "q", "enter", " ":
+		m.modal = modalNone
+	case "ctrl+c":
+		return m, tea.Quit
+	case "up", "k":
+		if m.modalScroll > 0 {
+			m.modalScroll--
+		}
+	case "down", "j":
+		if m.modalScroll < len(m.modalLines)-1 {
+			m.modalScroll++
+		}
+	case "pgup":
+		m.modalScroll -= 10
+		if m.modalScroll < 0 {
+			m.modalScroll = 0
+		}
+	case "pgdown":
+		m.modalScroll += 10
+		if m.modalScroll >= len(m.modalLines) {
+			m.modalScroll = max(0, len(m.modalLines)-1)
+		}
+	}
+	return m, nil
+}
+
+func (m Model) handleInputKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	switch msg.String() {
+	case "esc":
+		m.inMode = inputNone
+		m.inBuf = ""
+		m.status = ""
+		return m, nil
+	case "enter":
+		val := strings.TrimSpace(m.inBuf)
+		mode := m.inMode
+		m.inMode = inputNone
+		m.inBuf = ""
+		switch mode {
+		case inputFilterUser:
+			m.userFilter = val
+			m.selectedRow = 0
+		case inputFilterDB:
+			m.dbFilter = val
+			m.selectedRow = 0
+		case inputFilterHost:
+			m.hostFilter = val
+			m.selectedRow = 0
+		case inputSetDelay:
+			if sec, err := strconv.ParseFloat(val, 64); err == nil && sec >= 0.2 {
+				m.cfg.Delay = time.Duration(sec * float64(time.Second))
+				m.status = fmt.Sprintf("Refresh delay set to %.1fs", sec)
+			} else {
+				m.status = "Invalid delay (min 0.2s)"
+			}
+		case inputConfirmKill:
+			if strings.EqualFold(val, "y") || strings.EqualFold(val, "yes") {
+				id := m.killTarget
+				return m, func() tea.Msg {
+					ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+					defer cancel()
+					err := m.eng.KillThread(ctx, id)
+					return actionResultMsg{status: fmt.Sprintf("Killed thread %d", id), err: err}
+				}
+			}
+			m.status = "Kill cancelled"
+		}
+		return m, nil
+	case "backspace":
+		if len(m.inBuf) > 0 {
+			m.inBuf = m.inBuf[:len(m.inBuf)-1]
+		}
+	default:
+		if len(msg.Runes) > 0 {
+			m.inBuf += string(msg.Runes)
+		}
+	}
+	return m, nil
+}
+
+func (m Model) handleNormalKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	threads := m.filteredThreads()
+	if m.selectedRow >= len(threads) && len(threads) > 0 {
+		m.selectedRow = len(threads) - 1
+	}
+
+	switch msg.String() {
+	case "ctrl+c", "q":
+		return m, tea.Quit
+	case "?":
+		m.modal = modalHelp
+		m.modalTitle = "dbtop Help"
+		m.modalScroll = 0
+	case "p":
+		m.paused = !m.paused
+		if m.paused {
+			m.status = "Paused"
+		} else {
+			m.status = "Resumed"
+		}
+	case "z":
+		m.zoomed = !m.zoomed
+	case "=":
+		m.topH = 10
+		m.botH = 9
+		m.status = "Layout reset"
+	case "tab":
+		m.activePanel = (m.activePanel + 1) % 7
+	case "1":
+		m.activePanel = panelThreads
+	case "2":
+		m.activePanel = panelSysDB
+	case "3":
+		m.activePanel = panelGraph
+	case "4":
+		m.activePanel = panelUsers
+		m.medTab = panelUsers
+	case "5":
+		m.activePanel = panelSlow
+		m.medTab = panelSlow
+	case "6":
+		m.activePanel = panelLogs
+		m.medTab = panelLogs
+	case "up", "k":
+		m.scrollPanel(m.activePanel, -1)
+	case "down", "j":
+		m.scrollPanel(m.activePanel, 1)
+	case "pgup":
+		m.scrollPanel(m.activePanel, -5)
+	case "pgdown":
+		m.scrollPanel(m.activePanel, 5)
+	case "i":
+		m.hideIdle = !m.hideIdle
+		m.selectedRow = 0
+		m.status = fmt.Sprintf("Hide idle: %v", m.hideIdle)
+	case "o":
+		orders := []string{"time", "user", "db", "host", "id", "state", "cmd"}
+		idx := 0
+		for i, o := range orders {
+			if o == m.sortBy {
+				idx = (i + 1) % len(orders)
+				break
+			}
+		}
+		m.sortBy = orders[idx]
+		m.status = "Sort by: " + m.sortBy
+	case "O":
+		m.reverse = !m.reverse
+	case "u":
+		m.inMode = inputFilterUser
+		m.inBuf = m.userFilter
+	case "d":
+		m.inMode = inputFilterDB
+		m.inBuf = m.dbFilter
+	case "h":
+		m.inMode = inputFilterHost
+		m.inBuf = m.hostFilter
+	case "F":
+		m.userFilter, m.dbFilter, m.hostFilter = "", "", ""
+		m.status = "Filters cleared"
+	case "s":
+		m.inMode = inputSetDelay
+		m.inBuf = ""
+	case "r":
+		return m, func() tea.Msg {
+			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+			defer cancel()
+			err := m.eng.FlushStatus(ctx)
+			return actionResultMsg{status: "FLUSH STATUS executed", err: err}
+		}
+	case "f":
+		if len(threads) > 0 && m.selectedRow < len(threads) {
+			t := threads[m.selectedRow]
+			content := fmt.Sprintf("Thread ID: %d\nUser:      %s@%s\nDatabase:  %s\nCommand:   %s\nTime:      %ds\nState:     %s\n\nQuery:\n%s",
+				t.ID, t.User, t.Host, t.DB, t.Command, t.TimeSec, t.State, t.Query)
+			m.modal = modalText
+			m.modalTitle = fmt.Sprintf("Full Query — Thread %d", t.ID)
+			m.modalLines = strings.Split(content, "\n")
+			m.modalScroll = 0
+		}
+	case "e":
+		if len(threads) > 0 && m.selectedRow < len(threads) {
+			id := threads[m.selectedRow].ID
+			return m, func() tea.Msg {
+				ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+				defer cancel()
+				res, err := m.eng.Explain(ctx, id)
+				if err != nil {
+					return actionResultMsg{err: err}
+				}
+				return actionResultMsg{
+					title:   fmt.Sprintf("EXPLAIN — Thread %d", id),
+					content: formatExplain(res),
+				}
+			}
+		}
+	case "K", "x":
+		if len(threads) > 0 && m.selectedRow < len(threads) {
+			t := threads[m.selectedRow]
+			m.killTarget = t.ID
+			m.inMode = inputConfirmKill
+			m.inBuf = ""
+		}
+	case "I":
+		return m, func() tea.Msg {
+			ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+			defer cancel()
+			txt, err := m.eng.InnoDBStatus(ctx)
+			return actionResultMsg{title: "SHOW ENGINE INNODB STATUS", content: txt, err: err}
+		}
+	case "V":
+		return m, func() tea.Msg {
+			ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+			defer cancel()
+			vars, err := m.eng.Variables(ctx)
+			if err != nil {
+				return actionResultMsg{err: err}
+			}
+			var sb strings.Builder
+			for _, kv := range vars {
+				sb.WriteString(fmt.Sprintf("%-42s = %s\n", kv.Key, kv.Value))
+			}
+			return actionResultMsg{title: "SHOW GLOBAL VARIABLES", content: sb.String()}
+		}
+	case "c":
+		var sb strings.Builder
+		sb.WriteString(fmt.Sprintf("%-28s %12s %10s %8s\n", "Command", "Total", "Per/s", "Pct"))
+		sb.WriteString(strings.Repeat("─", 62) + "\n")
+		for i, c := range m.dbSnap.Commands {
+			if i >= 40 {
+				break
+			}
+			sb.WriteString(fmt.Sprintf("%-28s %12s %10.1f %7.1f%%\n", c.Name, FormatShort(c.Count), c.PerSec, c.Pct))
+		}
+		m.modal = modalText
+		m.modalTitle = "Command Summary (Com_*)"
+		m.modalLines = strings.Split(sb.String(), "\n")
+		m.modalScroll = 0
+	}
+	return m, nil
+}
+
+func (m Model) effectiveHeights() (topH, midH, botH int) {
+	avail := max(15, m.height-2) // leave 1-2 lines for footer
+	topH = m.topH
+	if topH < 5 {
+		topH = 5
+	}
+	botH = m.botH
+	if botH < 5 {
+		botH = 5
+	}
+	const minMid = 5
+	if topH+botH+minMid > avail {
+		excess := (topH + botH + minMid) - avail
+		trimBot := min(excess, max(0, botH-5))
+		botH -= trimBot
+		excess -= trimBot
+		trimTop := min(excess, max(0, topH-5))
+		topH -= trimTop
+	}
+	midH = max(minMid, avail-topH-botH)
+	return topH, midH, botH
+}
+
+func (m *Model) scrollPanel(p panelID, delta int) {
+	switch p {
+	case panelThreads:
+		threads := m.filteredThreads()
+		if len(threads) == 0 {
+			m.selectedRow = 0
+			return
+		}
+		m.selectedRow = max(0, min(len(threads)-1, m.selectedRow+delta))
+	case panelUsers:
+		n := len(m.dbSnap.Users)
+		if n == 0 {
+			m.usersScroll = 0
+			return
+		}
+		m.usersScroll = max(0, min(n-1, m.usersScroll+delta))
+	case panelSlow:
+		n := len(m.dbSnap.SlowQueries)
+		if n == 0 {
+			m.slowScroll = 0
+			return
+		}
+		m.slowScroll = max(0, min(n-1, m.slowScroll+delta))
+	case panelLogs:
+		n := len(m.dbSnap.ErrorLogs)
+		if n == 0 {
+			m.logsScroll = 0
+			return
+		}
+		// logsScroll is offset from the bottom (0 = newest, >0 = older)
+		m.logsScroll = max(0, min(n-1, m.logsScroll-delta))
+	}
+}
+
+func (m Model) panelAt(x, y int) panelID {
+	if m.zoomed || m.width < 80 {
+		return m.activePanel
+	}
+	topH, midH, _ := m.effectiveHeights()
+	botStart := topH + midH
+	if y < topH {
+		if m.width >= 115 {
+			aboutW := max(20, m.width*2/12)
+			rem := m.width - aboutW
+			sysW := rem / 2
+			if x < sysW {
+				return panelSysDB
+			}
+			if x < sysW+aboutW {
+				return panelAbout
+			}
+			return panelGraph
+		}
+		if x < m.width/2 {
+			return panelSysDB
+		}
+		return panelGraph
+	}
+	if y < botStart {
+		return panelThreads
+	}
+	if m.width >= 115 {
+		uW := m.width / 3
+		if x < uW {
+			return panelUsers
+		}
+		if x < 2*uW {
+			return panelSlow
+		}
+		return panelLogs
+	}
+	return m.medTab
+}
+
+func (m Model) handleMouse(msg tea.MouseMsg) (tea.Model, tea.Cmd) {
+	// Mouse wheel scrolling works anywhere (scrolls hovered panel, or modal)
+	switch msg.Button {
+	case tea.MouseButtonWheelUp:
+		if m.modal != modalNone {
+			if m.modalScroll > 0 {
+				m.modalScroll--
+			}
+			return m, nil
+		}
+		m.scrollPanel(m.panelAt(msg.X, msg.Y), -1)
+		return m, nil
+	case tea.MouseButtonWheelDown:
+		if m.modal != modalNone {
+			if m.modalScroll < len(m.modalLines)-1 {
+				m.modalScroll++
+			}
+			return m, nil
+		}
+		m.scrollPanel(m.panelAt(msg.X, msg.Y), 1)
+		return m, nil
+	}
+
+	if m.modal != modalNone || m.inMode != inputNone || m.zoomed || m.width < 80 {
+		return m, nil
+	}
+
+	topH, midH, _ := m.effectiveHeights()
+	avail := max(15, m.height-2)
+
+	switch msg.Action {
+	case tea.MouseActionRelease:
+		if m.dragging != dragNone {
+			m.dragging = dragNone
+			m.status = ""
+		}
+		return m, nil
+
+	case tea.MouseActionMotion:
+		if m.dragging == dragTopBorder {
+			newTop := max(5, min(msg.Y+1, avail-m.botH-5))
+			m.topH = newTop
+			m.status = fmt.Sprintf("Top height: %d (press '=' to reset)", m.topH)
+		} else if m.dragging == dragBotBorder {
+			newBot := max(5, min(avail-msg.Y, avail-m.topH-5))
+			m.botH = newBot
+			m.status = fmt.Sprintf("Bottom height: %d (press '=' to reset)", m.botH)
+		}
+		return m, nil
+
+	case tea.MouseActionPress:
+		if msg.Button != tea.MouseButtonLeft {
+			return m, nil
+		}
+		// Check if press is on the border between Top and Threads
+		if msg.Y == topH-1 || msg.Y == topH {
+			m.dragging = dragTopBorder
+			m.status = "Dragging top border..."
+			return m, nil
+		}
+		// Check if press is on the border between Threads and Bottom
+		botStart := topH + midH
+		if msg.Y == botStart-1 || msg.Y == botStart {
+			m.dragging = dragBotBorder
+			m.status = "Dragging bottom border..."
+			return m, nil
+		}
+
+		m.activePanel = m.panelAt(msg.X, msg.Y)
+	}
+	return m, nil
+}
+
+func (m Model) View() string {
+	if m.width < 20 || m.height < 10 {
+		return "Terminal too small"
+	}
+
+	if m.modal != modalNone {
+		return m.renderModal()
+	}
+
+	var body string
+	switch {
+	case m.zoomed:
+		body = m.renderZoomed()
+	case m.width < 80:
+		body = m.renderMobile()
+	case m.width < 115:
+		body = m.renderMedium()
+	default:
+		body = m.renderWide()
+	}
+
+	footer := m.renderFooter()
+	return body + "\n" + footer
+}
+
+// --- Layouts ---
+
+func (m Model) renderWide() string {
+	topH, midH, botH := m.effectiveHeights()
+
+	// Top row: System vs. DB (5/12) + dbtop About (2/12) + Throughput & History (5/12)
+	aboutW := max(20, m.width*2/12)
+	rem := m.width - aboutW
+	sysW := rem / 2
+	graphW := rem - sysW
+
+	// Subtract border(2) + hdr(1) + topInfo(1) + topMargin(1) + botMargin(1) + botInfo(1) = 7
+	graphH := max(2, topH-7)
+
+	sysBox := m.box("System vs. DB", panelSysDB, sysW, topH, m.renderSysDBContent(sysW-4))
+	aboutBox := m.box("dbtop", panelAbout, aboutW, topH, m.renderAboutContent(aboutW-4))
+	graphBox := m.box("Throughput & History", panelGraph, graphW, topH, m.renderGraphContent(graphW-4, graphH))
+	topRow := lipgloss.JoinHorizontal(lipgloss.Top, sysBox, aboutBox, graphBox)
+
+	// Bottom row: Users | Slow Queries | Error Log
+	uW := m.width / 3
+	sW := m.width / 3
+	lW := m.width - uW - sW
+
+	usersBox := m.box("DB Users", panelUsers, uW, botH, m.renderUsersContent(uW-4, botH-3))
+	slowBox := m.box("Slow / Heavy Queries", panelSlow, sW, botH, m.renderSlowContent(sW-4, botH-3))
+	logBox := m.box("Error Log", panelLogs, lW, botH, m.renderLogsContent(lW-4, botH-3))
+	botRow := lipgloss.JoinHorizontal(lipgloss.Top, usersBox, slowBox, logBox)
+
+	// Middle: Active Threads gets remaining height
+	threadsBox := m.box(m.threadsTitle(), panelThreads, m.width, midH, m.renderThreadsTable(m.width-4, midH-3))
+
+	return lipgloss.JoinVertical(lipgloss.Left, topRow, threadsBox, botRow)
+}
+
+func (m Model) renderMedium() string {
+	topH, midH, botH := m.effectiveHeights()
+	leftW := m.width / 2
+	rightW := m.width - leftW
+
+	sysBox := m.box("System vs. DB", panelSysDB, leftW, topH, m.renderSysDBContent(leftW-4))
+	graphBox := m.box("QPS & History", panelGraph, rightW, topH, m.renderGraphContent(rightW-4, max(2, topH-7)))
+	topRow := lipgloss.JoinHorizontal(lipgloss.Top, sysBox, graphBox)
+
+	var botContent, botTitle string
+	switch m.medTab {
+	case panelSlow:
+		botTitle = "Slow Queries [4:Users 5:Slow 6:Log]"
+		botContent = m.renderSlowContent(m.width-4, botH-3)
+	case panelLogs:
+		botTitle = "Error Log [4:Users 5:Slow 6:Log]"
+		botContent = m.renderLogsContent(m.width-4, botH-3)
+	default:
+		botTitle = "DB Users [4:Users 5:Slow 6:Log]"
+		botContent = m.renderUsersContent(m.width-4, botH-3)
+	}
+	botBox := m.box(botTitle, m.medTab, m.width, botH, botContent)
+
+	threadsBox := m.box(m.threadsTitle(), panelThreads, m.width, midH, m.renderThreadsTable(m.width-4, midH-3))
+
+	return lipgloss.JoinVertical(lipgloss.Left, topRow, threadsBox, botBox)
+}
+
+func (m Model) renderMobile() string {
+	srv := m.dbSnap.Server
+	hdrStyle := lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("86"))
+	subStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("245"))
+
+	header := hdrStyle.Render(fmt.Sprintf("%s %s", srv.Flavor, srv.Version)) +
+		subStyle.Render(fmt.Sprintf(" • %.0f QPS • DB %.0f%% CPU %s",
+			srv.QPS, m.sysSnap.Process.CPUPercent, FormatBytes(m.sysSnap.Process.RSSBytes)))
+
+	tabs := []struct {
+		id    panelID
+		label string
+	}{
+		{panelThreads, "1:Thr"},
+		{panelSysDB, "2:Sys"},
+		{panelGraph, "3:QPS"},
+		{panelUsers, "4:Usr"},
+		{panelSlow, "5:Slw"},
+		{panelLogs, "6:Log"},
+	}
+	var tabParts []string
+	for _, t := range tabs {
+		st := lipgloss.NewStyle().Foreground(lipgloss.Color("244"))
+		if t.id == m.activePanel {
+			st = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("229")).Background(lipgloss.Color("57"))
+		}
+		tabParts = append(tabParts, st.Render(t.label))
+	}
+	tabBar := strings.Join(tabParts, " ")
+
+	paneH := max(8, m.height-4)
+	var content string
+	var title string
+	switch m.activePanel {
+	case panelSysDB:
+		title = "System vs. DB"
+		content = m.renderSysDBContent(m.width - 4)
+	case panelGraph:
+		title = "QPS & History"
+		content = m.renderGraphContent(m.width-4, max(4, paneH-7))
+	case panelUsers:
+		title = "DB Users"
+		content = m.renderUsersContent(m.width-4, paneH-3)
+	case panelSlow:
+		title = "Slow Queries"
+		content = m.renderSlowContent(m.width-4, paneH-3)
+	case panelLogs:
+		title = "Error Log"
+		content = m.renderLogsContent(m.width-4, paneH-3)
+	default:
+		title = m.threadsTitle()
+		content = m.renderThreadsMobile(m.width-4, paneH-3)
+	}
+
+	box := m.box(title, m.activePanel, m.width, paneH, content)
+	return lipgloss.JoinVertical(lipgloss.Left, Truncate(header, m.width), Truncate(tabBar, m.width), box)
+}
+
+func (m Model) renderZoomed() string {
+	h := max(8, m.height-2)
+	var content, title string
+	switch m.activePanel {
+	case panelSysDB:
+		title = "System vs. DB (Zoomed — z to unzoom)"
+		content = m.renderSysDBContent(m.width - 4)
+	case panelGraph:
+		title = "Throughput & History (Zoomed)"
+		content = m.renderGraphContent(m.width-4, max(5, h-8))
+	case panelUsers:
+		title = "DB Users (Zoomed)"
+		content = m.renderUsersContent(m.width-4, h-3)
+	case panelSlow:
+		title = "Slow Queries (Zoomed)"
+		content = m.renderSlowContent(m.width-4, h-3)
+	case panelLogs:
+		title = "Error Log (Zoomed)"
+		content = m.renderLogsContent(m.width-4, h-3)
+	default:
+		title = m.threadsTitle() + " (Zoomed)"
+		if m.width < 80 {
+			content = m.renderThreadsMobile(m.width-4, h-3)
+		} else {
+			content = m.renderThreadsTable(m.width-4, h-3)
+		}
+	}
+	return m.box(title, m.activePanel, m.width, h, content)
+}
+
+// --- Panel Renderers ---
+
+func (m Model) renderSysDBContent(w int) string {
+	sys := m.sysSnap.System
+	proc := m.sysSnap.Process
+	barW := max(6, min(14, w-38))
+
+	lines := []string{
+		fmt.Sprintf("Sys CPU %s %5.1f%%  Load %.2f %.2f %.2f",
+			RenderBar(sys.CPUPercent, barW, "39"), sys.CPUPercent, sys.Load1, sys.Load5, sys.Load15),
+		fmt.Sprintf("Sys RAM %s %5.1f%%  %s/%s",
+			RenderBar(sys.MemPercent, barW, "42"), sys.MemPercent, FormatBytes(sys.MemUsed), FormatBytes(sys.MemTotal)),
+	}
+	if sys.SwapTotal > 0 {
+		lines = append(lines, fmt.Sprintf("Swap    %s %5.1f%%  %s/%s",
+			RenderBar(sys.SwapPercent, barW, "214"), sys.SwapPercent, FormatBytes(sys.SwapUsed), FormatBytes(sys.SwapTotal)))
+	}
+
+	if proc.Available {
+		lines = append(lines,
+			fmt.Sprintf("DB  CPU %s %5.1f%%  PID %d (%d thr)",
+				RenderBar(proc.CPUPercent, barW, "205"), proc.CPUPercent, proc.PID, proc.Threads),
+			fmt.Sprintf("DB  RAM %s %5.1f%%  RSS %s",
+				RenderBar(proc.MemPercent, barW, "141"), proc.MemPercent, FormatBytes(proc.RSSBytes)),
+		)
+		if proc.HasIO {
+			lines = append(lines, fmt.Sprintf("DB Disk I/O: R %s  W %s",
+				FormatRate(proc.ReadBytesPS), FormatRate(proc.WriteBytesPS)))
+		}
+	} else {
+		lines = append(lines, lipgloss.NewStyle().Foreground(lipgloss.Color("244")).Render("DB Process: remote host (no local /proc PID)"))
+	}
+
+	lines = append(lines, fmt.Sprintf("Up: Sys %s | DB %s", FormatDuration(sys.Uptime), FormatDuration(m.dbSnap.Server.Uptime)))
+	return strings.Join(lines, "\n")
+}
+
+func (m Model) renderGraphContent(w, sparkH int) string {
+	srv := m.dbSnap.Server
+	sparkW := max(10, w-4)
+	rows := RenderBrailleLineGraph(m.qpsHist, sparkW, sparkH, "86")
+
+	roStr := ""
+	if srv.ReadOnly {
+		roStr = " [RO]"
+	}
+	repStr := ""
+	if srv.HasReplication {
+		if srv.ReplicaLagSec != nil {
+			repStr = fmt.Sprintf(" | Rep:%ds", *srv.ReplicaLagSec)
+		} else if !srv.ReplicaRunning {
+			repStr = " | Rep:STOPPED"
+		}
+	}
+
+	hdr := fmt.Sprintf("%s %s (%s)%s | QPS: %.1f (avg %.1f) | Thr: %d/%d%s",
+		srv.Flavor, srv.Version, Truncate(srv.Hostname, 18), roStr,
+		srv.QPS, srv.AvgQPS, srv.ThreadsRunning, srv.ThreadsConnected, repStr)
+	netLine := fmt.Sprintf("Net: In %s Out %s | KeyHit: %.1f%% | Slow: %s",
+		FormatRate(srv.BytesInPS), FormatRate(srv.BytesOutPS), srv.KeyCacheHitPct, FormatShort(srv.SlowQueriesTotal))
+
+	out := []string{Truncate(hdr, w), ""}
+	out = append(out, rows...)
+	out = append(out, "", Truncate(netLine, w))
+	return strings.Join(out, "\n")
+}
+
+func (m Model) renderAboutContent(w int) string {
+	nameStyle := lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("86"))
+	dimStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("245"))
+	stateStr := lipgloss.NewStyle().Foreground(lipgloss.Color("42")).Render("LIVE")
+	if m.paused {
+		stateStr = lipgloss.NewStyle().Foreground(lipgloss.Color("214")).Render("PAUSED")
+	}
+
+	lines := []string{
+		nameStyle.Render(config.AppName) + " " + dimStyle.Render("v"+config.AppVersion),
+		dimStyle.Render("Rel: " + config.AppReleaseDate),
+		"",
+		Truncate(strings.TrimPrefix(config.AppRepo, "https://"), w),
+		"",
+		fmt.Sprintf("%s (%.1fs)", stateStr, m.cfg.Delay.Seconds()),
+	}
+	return strings.Join(lines, "\n")
+}
+
+func (m Model) renderThreadsTable(w, maxRows int) string {
+	threads := m.filteredThreads()
+	// Columns: ID(8) User(12) Host(15) DB(12) Cmd(8) Time(6) State(14) Query(rest)
+	fixed := 8 + 12 + 15 + 12 + 8 + 6 + 14 + 7
+	qW := max(12, w-fixed)
+
+	hdrStyle := lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("111"))
+	hdr := fmt.Sprintf("%-8s %-12s %-15s %-12s %-8s %6s %-14s %-*s",
+		"Id", "User", "Host", "DB", "Cmd", "Time", "State", qW, "Query")
+
+	lines := []string{hdrStyle.Render(Truncate(hdr, w))}
+	if len(threads) == 0 {
+		lines = append(lines, lipgloss.NewStyle().Foreground(lipgloss.Color("244")).Render("No matching threads."))
+		return strings.Join(lines, "\n")
+	}
+
+	start := 0
+	visible := max(1, maxRows-1)
+	if m.selectedRow >= visible {
+		start = m.selectedRow - visible + 1
+	}
+
+	for i := start; i < len(threads) && len(lines) < maxRows; i++ {
+		t := threads[i]
+		row := fmt.Sprintf("%-8d %-12s %-15s %-12s %-8s %5ds %-14s %-*s",
+			t.ID,
+			Truncate(t.User, 12),
+			Truncate(t.Host, 15),
+			Truncate(t.DB, 12),
+			Truncate(t.Command, 8),
+			t.TimeSec,
+			Truncate(t.State, 14),
+			qW, Truncate(t.Query, qW))
+
+		st := lipgloss.NewStyle()
+		if i == m.selectedRow {
+			st = st.Background(lipgloss.Color("237")).Bold(true)
+		} else if t.TimeSec >= int64(m.cfg.LongThresh) {
+			st = st.Foreground(lipgloss.Color("201"))
+		} else if t.TimeSec >= int64(m.cfg.SlowThresh) {
+			st = st.Foreground(lipgloss.Color("214"))
+		} else if strings.EqualFold(t.Command, "Sleep") {
+			st = st.Foreground(lipgloss.Color("244"))
+		}
+		lines = append(lines, st.Render(Truncate(row, w)))
+	}
+	return strings.Join(lines, "\n")
+}
+
+func (m Model) renderThreadsMobile(w, maxRows int) string {
+	threads := m.filteredThreads()
+	if len(threads) == 0 {
+		return lipgloss.NewStyle().Foreground(lipgloss.Color("244")).Render("No matching threads.")
+	}
+
+	// Each thread is rendered as a 2-line card so portrait phones don't truncate everything.
+	cardsPerScreen := max(1, maxRows/2)
+	start := 0
+	if m.selectedRow >= cardsPerScreen {
+		start = m.selectedRow - cardsPerScreen + 1
+	}
+
+	var lines []string
+	for i := start; i < len(threads) && len(lines)+2 <= maxRows; i++ {
+		t := threads[i]
+		meta := fmt.Sprintf("#%d %s@%s (%s) %ds [%s]",
+			t.ID, t.User, Truncate(t.Host, 12), t.DB, t.TimeSec, t.Command)
+		q := t.Query
+		if q == "" {
+			q = t.State
+		}
+		st1 := lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("117"))
+		st2 := lipgloss.NewStyle().Foreground(lipgloss.Color("252"))
+		if i == m.selectedRow {
+			st1 = st1.Background(lipgloss.Color("237"))
+			st2 = st2.Background(lipgloss.Color("237"))
+		} else if t.TimeSec >= int64(m.cfg.SlowThresh) {
+			st1 = st1.Foreground(lipgloss.Color("214"))
+		}
+		lines = append(lines, st1.Render(Truncate(meta, w)))
+		lines = append(lines, st2.Render("  "+Truncate(q, max(4, w-2))))
+	}
+	return strings.Join(lines, "\n")
+}
+
+func (m Model) renderUsersContent(w, maxRows int) string {
+	users := m.dbSnap.Users
+	if len(users) == 0 {
+		return lipgloss.NewStyle().Foreground(lipgloss.Color("244")).Render("No user stats available.")
+	}
+	hdrStyle := lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("111"))
+	hdr := fmt.Sprintf("%-12s %5s %6s %8s", "User", "Act/T", "QPS", "RAM/CPU")
+	lines := []string{hdrStyle.Render(Truncate(hdr, w))}
+
+	start := min(m.usersScroll, max(0, len(users)-1))
+	for i := start; i < len(users) && len(lines) < maxRows; i++ {
+		u := users[i]
+		extra := "-"
+		if u.MemoryBytes > 0 {
+			extra = FormatBytes(u.MemoryBytes)
+		} else if u.CPUTimeSec > 0 {
+			extra = fmt.Sprintf("%.1fs", u.CPUTimeSec)
+		}
+		row := fmt.Sprintf("%-12s %2d/%-2d %6.1f %8s",
+			Truncate(u.User, 12), u.ActiveThreads, u.TotalThreads, u.QPS, extra)
+		lines = append(lines, Truncate(row, w))
+	}
+	return strings.Join(lines, "\n")
+}
+
+func (m Model) renderSlowContent(w, maxRows int) string {
+	slow := m.dbSnap.SlowQueries
+	if len(slow) == 0 {
+		return lipgloss.NewStyle().Foreground(lipgloss.Color("244")).Render("No slow queries recorded.")
+	}
+	hdrStyle := lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("111"))
+	qW := max(8, w-22)
+	hdr := fmt.Sprintf("%6s %7s %-*s", "Count", "AvgMs", qW, "Digest")
+	lines := []string{hdrStyle.Render(Truncate(hdr, w))}
+
+	start := min(m.slowScroll, max(0, len(slow)-1))
+	for i := start; i < len(slow) && len(lines) < maxRows; i++ {
+		sq := slow[i]
+		row := fmt.Sprintf("%6s %7.1f %-*s", FormatShort(sq.Count), sq.AvgLatencyMs, qW, Truncate(sq.Digest, qW))
+		lines = append(lines, Truncate(row, w))
+	}
+	return strings.Join(lines, "\n")
+}
+
+func (m Model) renderLogsContent(w, maxRows int) string {
+	logs := m.dbSnap.ErrorLogs
+	if len(logs) == 0 {
+		msg := "Error log unavailable (check permissions or performance_schema.error_log)"
+		return lipgloss.NewStyle().Foreground(lipgloss.Color("244")).Render(Truncate(msg, w))
+	}
+	end := max(1, len(logs)-min(m.logsScroll, max(0, len(logs)-1)))
+	start := max(0, end-maxRows)
+	var lines []string
+	for i := start; i < end; i++ {
+		e := logs[i]
+		line := e.Message
+		if e.Timestamp != "" {
+			line = e.Timestamp[11:] + " " + e.Message
+		}
+		st := lipgloss.NewStyle()
+		if strings.EqualFold(e.Priority, "Error") {
+			st = st.Foreground(lipgloss.Color("203"))
+		} else if strings.EqualFold(e.Priority, "Warning") {
+			st = st.Foreground(lipgloss.Color("214"))
+		}
+		lines = append(lines, st.Render(Truncate(line, w)))
+	}
+	return strings.Join(lines, "\n")
+}
+
+func (m Model) renderFooter() string {
+	if m.inMode != inputNone {
+		prompt := ""
+		switch m.inMode {
+		case inputFilterUser:
+			prompt = "Filter user: "
+		case inputFilterDB:
+			prompt = "Filter db: "
+		case inputFilterHost:
+			prompt = "Filter host: "
+		case inputSetDelay:
+			prompt = "Delay (sec): "
+		case inputConfirmKill:
+			prompt = fmt.Sprintf("Kill thread %d? (y/N): ", m.killTarget)
+		}
+		return lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("229")).Render(prompt + m.inBuf + "█")
+	}
+
+	if m.lastErr != "" {
+		return lipgloss.NewStyle().Foreground(lipgloss.Color("203")).Render(Truncate("DB Error: "+m.lastErr, m.width))
+	}
+	if m.status != "" {
+		return lipgloss.NewStyle().Foreground(lipgloss.Color("86")).Render(Truncate(m.status, m.width))
+	}
+	left := "Tip: Drag horizontal borders to resize • '=' reset"
+	if m.width < 80 {
+		left = "Tap tabs 1-6 • Drag/wheel scroll"
+	}
+	right := "?:Help  p:Pause  z:Zoom  q:Quit"
+	if len([]rune(left))+len([]rune(right))+2 > m.width {
+		return lipgloss.NewStyle().Foreground(lipgloss.Color("244")).Render(Truncate(right, m.width))
+	}
+	gap := m.width - len([]rune(left)) - len([]rune(right))
+	leftStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("244"))
+	rightStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("250"))
+	return leftStyle.Render(left) + strings.Repeat(" ", gap) + rightStyle.Render(right)
+}
+
+func (m Model) renderModal() string {
+	boxW := max(30, m.width-4)
+	boxH := max(10, m.height-3)
+	contentH := boxH - 4
+
+	var lines []string
+	if m.modal == modalHelp {
+		lines = []string{
+			fmt.Sprintf("%s v%s (released %s)", config.AppName, config.AppVersion, config.AppReleaseDate),
+			config.AppRepo,
+			"A modern, responsive database & system monitor for Linux.",
+			"",
+			"Layout, Mouse & Navigation",
+			"  Click / Tab / 1-6   Focus a window (or switch tabs on mobile)",
+			"  Drag Borders        Drag top/bottom borders up or down to resize windows",
+			"  Mouse Wheel         Scroll inside whichever window you hover over",
+			"  ↑/↓ or j/k, PgUp/Dn Scroll inside the currently focused window",
+			"  z / =               Zoom focused window full-screen / Reset layout sizes",
+			"",
+			"Inspecting & Managing Queries",
+			"  f                   View full SQL query and details for selected thread",
+			"  e                   Run EXPLAIN on the selected thread's query",
+			"  K / x               Kill the selected thread (asks for confirmation)",
+			"  I                   Show InnoDB engine status (SHOW ENGINE INNODB STATUS)",
+			"  V                   Browse server variables (SHOW GLOBAL VARIABLES)",
+			"  c                   View command summary counters (Com_*)",
+			"  r                   Reset status counters (FLUSH STATUS)",
+			"",
+			"Filtering, Sorting & Refresh",
+			"  u / d / h           Filter threads by user, database, or host",
+			"  F                   Clear all active thread filters",
+			"  i                   Toggle hiding idle (Sleep) threads",
+			"  o / O               Cycle sort column / Reverse sort order",
+			"  s / p               Change refresh interval / Pause live updates",
+			"  q / Ctrl+C          Quit dbtop",
+		}
+	} else {
+		lines = m.modalLines
+	}
+
+	start := min(m.modalScroll, max(0, len(lines)-1))
+	end := min(len(lines), start+contentH)
+	var body []string
+	for _, ln := range lines[start:end] {
+		body = append(body, Truncate(ln, boxW-4))
+	}
+
+	box := lipgloss.NewStyle().
+		Border(lipgloss.RoundedBorder()).
+		BorderForeground(lipgloss.Color("86")).
+		Width(boxW - 2).
+		Height(boxH - 2).
+		Padding(0, 1).
+		Render(lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("86")).Render(m.modalTitle) + "\n\n" + strings.Join(body, "\n"))
+
+	hint := lipgloss.NewStyle().Foreground(lipgloss.Color("244")).Render("Esc/q: close • ↑/↓/PgUp/PgDn: scroll")
+	return box + "\n" + hint
+}
+
+// --- Helpers ---
+
+func (m Model) box(title string, id panelID, w, h int, content string) string {
+	borderColor := lipgloss.Color("240")
+	titleColor := lipgloss.Color("248")
+	if m.activePanel == id {
+		borderColor = lipgloss.Color("86")
+		titleColor = lipgloss.Color("86")
+	}
+
+	innerW := max(4, w-2)
+	innerH := max(2, h-2)
+	bodyH := max(1, innerH-1)
+
+	// Normalize content to exact bodyH lines so horizontal neighbor boxes always align
+	rawLines := strings.Split(content, "\n")
+	if len(rawLines) > bodyH {
+		rawLines = rawLines[:bodyH]
+	}
+	for len(rawLines) < bodyH {
+		rawLines = append(rawLines, "")
+	}
+
+	hdr := lipgloss.NewStyle().Bold(true).Foreground(titleColor).Render("# " + Truncate(title, innerW-3) + " ")
+	style := lipgloss.NewStyle().
+		Border(lipgloss.RoundedBorder()).
+		BorderForeground(borderColor).
+		Width(innerW).
+		Height(innerH).
+		MaxHeight(h).
+		Padding(0, 1)
+
+	return style.Render(hdr + "\n" + strings.Join(rawLines, "\n"))
+}
+
+func (m Model) threadsTitle() string {
+	var filters []string
+	if m.userFilter != "" {
+		filters = append(filters, "u="+m.userFilter)
+	}
+	if m.dbFilter != "" {
+		filters = append(filters, "d="+m.dbFilter)
+	}
+	if m.hostFilter != "" {
+		filters = append(filters, "h="+m.hostFilter)
+	}
+	if m.hideIdle {
+		filters = append(filters, "no-idle")
+	}
+	fStr := ""
+	if len(filters) > 0 {
+		fStr = " [" + strings.Join(filters, ",") + "]"
+	}
+	return fmt.Sprintf("Active Threads (%d) sort:%s%s", len(m.filteredThreads()), m.sortBy, fStr)
+}
+
+func (m Model) filteredThreads() []engine.Thread {
+	out := make([]engine.Thread, 0, len(m.dbSnap.Threads))
+	for _, t := range m.dbSnap.Threads {
+		if m.hideIdle && (strings.EqualFold(t.Command, "Sleep") || strings.EqualFold(t.Command, "Daemon")) {
+			continue
+		}
+		if m.userFilter != "" && !strings.Contains(strings.ToLower(t.User), strings.ToLower(m.userFilter)) {
+			continue
+		}
+		if m.dbFilter != "" && !strings.Contains(strings.ToLower(t.DB), strings.ToLower(m.dbFilter)) {
+			continue
+		}
+		if m.hostFilter != "" && !strings.Contains(strings.ToLower(t.Host), strings.ToLower(m.hostFilter)) {
+			continue
+		}
+		out = append(out, t)
+	}
+
+	sort.SliceStable(out, func(i, j int) bool {
+		a, b := out[i], out[j]
+		var less bool
+		switch m.sortBy {
+		case "user":
+			less = a.User < b.User
+		case "db":
+			less = a.DB < b.DB
+		case "host":
+			less = a.Host < b.Host
+		case "id":
+			less = a.ID < b.ID
+		case "state":
+			less = a.State < b.State
+		case "cmd":
+			less = a.Command < b.Command
+		default: // time
+			less = a.TimeSec < b.TimeSec
+		}
+		if m.reverse {
+			return !less
+		}
+		return less
+	})
+	return out
+}
+
+func appendHist(hist []float64, v float64) []float64 {
+	hist = append(hist, v)
+	if len(hist) > maxHistory {
+		hist = hist[len(hist)-maxHistory:]
+	}
+	return hist
+}
+
+func formatExplain(res engine.ExplainResult) string {
+	var sb strings.Builder
+	sb.WriteString("Query: " + res.Query + "\n\n")
+	if len(res.Columns) == 0 {
+		return sb.String() + "(no rows)"
+	}
+	widths := make([]int, len(res.Columns))
+	for i, c := range res.Columns {
+		widths[i] = len(c)
+	}
+	for _, row := range res.Rows {
+		for i, v := range row {
+			if len(v) > widths[i] {
+				widths[i] = min(len(v), 32)
+			}
+		}
+	}
+	for i, c := range res.Columns {
+		sb.WriteString(PadRight(c, widths[i]) + "  ")
+	}
+	sb.WriteString("\n" + strings.Repeat("─", 60) + "\n")
+	for _, row := range res.Rows {
+		for i, v := range row {
+			sb.WriteString(PadRight(v, widths[i]) + "  ")
+		}
+		sb.WriteString("\n")
+	}
+	return sb.String()
+}

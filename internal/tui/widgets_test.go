@@ -1,0 +1,99 @@
+package tui
+
+import (
+	"testing"
+	"time"
+
+	tea "github.com/charmbracelet/bubbletea"
+	"github.com/fevangelou/dbtop/internal/config"
+	"github.com/fevangelou/dbtop/internal/engine"
+	"github.com/fevangelou/dbtop/internal/sysmon"
+)
+
+func TestBrailleLineGraphAndFormatters(t *testing.T) {
+	rows := RenderBrailleLineGraph([]float64{1, 5, 10, 2, 8}, 5, 3, "86")
+	if len(rows) != 3 {
+		t.Fatalf("expected 3 braille graph rows, got %d", len(rows))
+	}
+	if got := FormatBytes(1536 * 1024); got != "1.5M" {
+		t.Errorf("FormatBytes = %q, want 1.5M", got)
+	}
+	if got := FormatShort(12500); got != "12.5k" {
+		t.Errorf("FormatShort = %q, want 12.5k", got)
+	}
+	if got := FormatDuration(26*time.Hour + 5*time.Minute); got != "1d 02:05" {
+		t.Errorf("FormatDuration = %q, want 1d 02:05", got)
+	}
+}
+
+func TestSysmonSample(t *testing.T) {
+	col := sysmon.NewCollector()
+	snap := col.Sample(0)
+	if snap.System.MemTotal == 0 {
+		t.Errorf("expected non-zero MemTotal on Linux")
+	}
+	if snap.System.NumCPU <= 0 {
+		t.Errorf("expected NumCPU > 0")
+	}
+}
+
+func TestMouseBorderResize(t *testing.T) {
+	m := NewModel(nil, config.DefaultConfig())
+	m.width = 140
+	m.height = 40 // avail = 38; topH=10, botH=9 => midH=19 => botStart=29
+
+	// Press on bottom border of query list (Y = 29)
+	next, _ := m.handleMouse(tea.MouseMsg{X: 20, Y: 29, Action: tea.MouseActionPress, Button: tea.MouseButtonLeft})
+	m = next.(Model)
+	if m.dragging != dragBotBorder {
+		t.Fatalf("expected dragBotBorder, got %v", m.dragging)
+	}
+
+	// Drag up to Y = 22 => botH should grow to 38 - 22 = 16
+	next, _ = m.handleMouse(tea.MouseMsg{X: 20, Y: 22, Action: tea.MouseActionMotion, Button: tea.MouseButtonLeft})
+	m = next.(Model)
+	if m.botH != 16 {
+		t.Fatalf("expected botH=16 after dragging up, got %d", m.botH)
+	}
+
+	// Release
+	next, _ = m.handleMouse(tea.MouseMsg{X: 20, Y: 22, Action: tea.MouseActionRelease, Button: tea.MouseButtonLeft})
+	m = next.(Model)
+	if m.dragging != dragNone {
+		t.Fatalf("expected dragNone after release, got %v", m.dragging)
+	}
+}
+
+func TestPerPanelScrolling(t *testing.T) {
+	m := NewModel(nil, config.DefaultConfig())
+	m.width = 140
+	m.height = 40
+	m.dbSnap = engine.Snapshot{
+		Users:       make([]engine.UserStat, 10),
+		SlowQueries: make([]engine.SlowQuery, 10),
+		ErrorLogs:   make([]engine.ErrorLogEntry, 10),
+	}
+
+	// Wheel down over DB Users (bottom-left: X=10, Y=32) should scroll usersScroll, NOT selectedRow
+	next, _ := m.handleMouse(tea.MouseMsg{X: 10, Y: 32, Button: tea.MouseButtonWheelDown})
+	m = next.(Model)
+	if m.usersScroll != 1 || m.selectedRow != 0 {
+		t.Fatalf("expected usersScroll=1 selectedRow=0, got usersScroll=%d selectedRow=%d", m.usersScroll, m.selectedRow)
+	}
+
+	// Focus Slow Queries and press 'j' -> should scroll slowScroll
+	m.activePanel = panelSlow
+	next, _ = m.handleNormalKey(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'j'}})
+	m = next.(Model)
+	if m.slowScroll != 1 || m.selectedRow != 0 {
+		t.Fatalf("expected slowScroll=1 selectedRow=0, got slowScroll=%d selectedRow=%d", m.slowScroll, m.selectedRow)
+	}
+
+	// Focus Error Log and press 'k' (scroll up into older logs) -> should increment logsScroll
+	m.activePanel = panelLogs
+	next, _ = m.handleNormalKey(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'k'}})
+	m = next.(Model)
+	if m.logsScroll != 1 {
+		t.Fatalf("expected logsScroll=1, got %d", m.logsScroll)
+	}
+}
