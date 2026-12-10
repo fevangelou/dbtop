@@ -347,15 +347,31 @@ func (d *Driver) readSlowQueries(ctx context.Context, threads []engine.Thread) [
 func (d *Driver) readErrorLogs(ctx context.Context) ([]engine.ErrorLogEntry, string) {
 	var logFile string
 	_ = d.db.QueryRowContext(ctx, "SELECT COALESCE(pg_current_logfile(), '')").Scan(&logFile)
-	if logFile == "" {
-		return nil, "unavailable"
-	}
-	if !filepath.IsAbs(logFile) {
+	if logFile != "" && !filepath.IsAbs(logFile) {
 		var dataDir string
 		_ = d.db.QueryRowContext(ctx, "SHOW data_directory").Scan(&dataDir)
 		if dataDir != "" {
 			logFile = filepath.Join(dataDir, logFile)
 		}
+	}
+
+	// Fallback when logging_collector = off (default on Debian/Ubuntu, which logs to /var/log/postgresql/)
+	if logFile == "" {
+		var logDir string
+		_ = d.db.QueryRowContext(ctx, "SHOW log_directory").Scan(&logDir)
+		if logDir != "" && !filepath.IsAbs(logDir) {
+			var dataDir string
+			_ = d.db.QueryRowContext(ctx, "SHOW data_directory").Scan(&dataDir)
+			if dataDir != "" {
+				logDir = filepath.Join(dataDir, logDir)
+			}
+		}
+		candidates := []string{logDir, "/var/log/postgresql", "/var/log/pgsql"}
+		logFile = newestLogFile(candidates)
+	}
+
+	if logFile == "" {
+		return nil, "unavailable"
 	}
 	f, err := os.Open(logFile)
 	if err != nil {
@@ -375,6 +391,34 @@ func (d *Driver) readErrorLogs(ctx context.Context) ([]engine.ErrorLogEntry, str
 		lines = lines[len(lines)-30:]
 	}
 	return lines, logFile
+}
+
+func newestLogFile(dirs []string) string {
+	var newest string
+	var newestMod time.Time
+	for _, dir := range dirs {
+		if dir == "" {
+			continue
+		}
+		entries, err := os.ReadDir(dir)
+		if err != nil {
+			continue
+		}
+		for _, e := range entries {
+			if e.IsDir() || !strings.HasSuffix(e.Name(), ".log") {
+				continue
+			}
+			info, err := e.Info()
+			if err != nil {
+				continue
+			}
+			if newest == "" || info.ModTime().After(newestMod) {
+				newest = filepath.Join(dir, e.Name())
+				newestMod = info.ModTime()
+			}
+		}
+	}
+	return newest
 }
 
 func buildStateSummary(threads []engine.Thread) []engine.CommandStat {
