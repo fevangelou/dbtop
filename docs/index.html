@@ -136,6 +136,7 @@
                 "https://dbtop.nuevvo.com/screenshots/dbtop-redis.png",
                 "https://dbtop.nuevvo.com/screenshots/dbtop-sqlite.png",
                 "https://dbtop.nuevvo.com/screenshots/dbtop-picker.png",
+                "https://dbtop.nuevvo.com/screenshots/dbtop-tablet.png",
                 "https://dbtop.nuevvo.com/screenshots/dbtop-mobile.png"
               ],
               "image": "https://dbtop.nuevvo.com/assets/img/og-image.jpg",
@@ -157,7 +158,8 @@
         <link rel="preload" href="assets/fonts/chakra-petch-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="preload" href="assets/fonts/chakra-petch-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="preload" href="assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-        <link rel="stylesheet" href="assets/css/site.css?t=20261210_2100" />
+        <link rel="stylesheet" href="https://supermodal.nuevvo.com/dist/1.1.1/supermodal.min.css" />
+        <link rel="stylesheet" href="assets/css/site.css?t=20261210_2200" />
         <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
     </head>
@@ -211,7 +213,7 @@
                     </div>
 
                     <figure class="shot shot-hero">
-                        <img src="screenshots/dbtop-mysql.png?v=20261210b" alt="dbtop monitoring MySQL: System vs. DB, dbtop info and Throughput & History along the top, Active Threads in the middle, and DB Users, Slow / Heavy Queries and Error Log along the bottom" width="1196" height="761" fetchpriority="high" />
+                        <a class="zoom" href="screenshots/dbtop-mysql.png?v=20261210c" data-zoom-gallery="screens"><img src="screenshots/dbtop-mysql.png?v=20261210c" alt="dbtop monitoring MySQL: System vs. DB, dbtop info and Throughput & History along the top, Active Threads in the middle, and DB Users, Slow / Heavy Queries and Error Log along the bottom" width="1196" height="761" fetchpriority="high" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a>
                     </figure>
                 </div>
             </section>
@@ -341,31 +343,36 @@
                                 <button role="tab" id="tab-s-pg" aria-controls="s-pg" aria-selected="false" tabindex="-1">PostgreSQL</button>
                                 <button role="tab" id="tab-s-redis" aria-controls="s-redis" aria-selected="false" tabindex="-1">Redis / Valkey</button>
                                 <button role="tab" id="tab-s-sqlite" aria-controls="s-sqlite" aria-selected="false" tabindex="-1">SQLite</button>
+                                <button role="tab" id="tab-s-tablet" aria-controls="s-tablet" aria-selected="false" tabindex="-1">Tablet</button>
                                 <button role="tab" id="tab-s-mobile" aria-controls="s-mobile" aria-selected="false" tabindex="-1">Mobile portrait</button>
                             </div>
                             <div role="tabpanel" id="s-picker" aria-labelledby="tab-s-picker">
                                 <p class="screen-caption">Multi-engine auto-discovery: when several databases run on the same host, dbtop asks which one to open.</p>
-                                <figure class="shot shot-narrow"><img src="screenshots/dbtop-picker.png?v=20261210b" alt="The dbtop engine picker listing the databases it found running locally" width="686" height="274" loading="lazy" /></figure>
+                                <figure class="shot shot-narrow"><a class="zoom" href="screenshots/dbtop-picker.png?v=20261210c" data-supermodal="screens" data-title="Engine picker" data-caption="Multi-engine auto-discovery: when several databases run on the same host, dbtop asks which one to open."><img src="screenshots/dbtop-picker.png?v=20261210c" alt="The dbtop engine picker listing the databases it found running locally" width="686" height="274" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
                             </div>
                             <div role="tabpanel" id="s-mysql" aria-labelledby="tab-s-mysql" hidden>
                                 <p class="screen-caption">MySQL / MariaDB / Percona: <code>SHOW FULL PROCESSLIST</code>, QPS and the Braille history graph, per-user stats, slow query digests and the error log.</p>
-                                <figure class="shot"><img src="screenshots/dbtop-mysql.png?v=20261210b" alt="dbtop monitoring MySQL" width="1196" height="761" loading="lazy" /></figure>
+                                <figure class="shot"><a class="zoom" href="screenshots/dbtop-mysql.png?v=20261210c" data-supermodal="screens" data-title="MySQL / MariaDB / Percona" data-caption="MySQL / MariaDB / Percona: &lt;code&gt;SHOW FULL PROCESSLIST&lt;/code&gt;, QPS and the Braille history graph, per-user stats, slow query digests and the error log."><img src="screenshots/dbtop-mysql.png?v=20261210c" alt="dbtop monitoring MySQL" width="1196" height="761" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
                             </div>
                             <div role="tabpanel" id="s-pg" aria-labelledby="tab-s-pg" hidden>
                                 <p class="screen-caption">PostgreSQL: <code>pg_stat_activity</code>, TPS and buffer hit %, with CPU and RAM aggregated across every worker PID.</p>
-                                <figure class="shot"><img src="screenshots/dbtop-postgres.png?v=20261210b" alt="dbtop monitoring PostgreSQL" width="1196" height="761" loading="lazy" /></figure>
+                                <figure class="shot"><a class="zoom" href="screenshots/dbtop-postgres.png?v=20261210c" data-supermodal="screens" data-title="PostgreSQL" data-caption="PostgreSQL: &lt;code&gt;pg_stat_activity&lt;/code&gt;, TPS and buffer hit %, with CPU and RAM aggregated across every worker PID."><img src="screenshots/dbtop-postgres.png?v=20261210c" alt="dbtop monitoring PostgreSQL" width="1196" height="761" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
                             </div>
                             <div role="tabpanel" id="s-redis" aria-labelledby="tab-s-redis" hidden>
                                 <p class="screen-caption">Redis / Valkey: ops/sec, hit %, network I/O, <code>CLIENT LIST</code> and <code>SLOWLOG GET</code>.</p>
-                                <figure class="shot"><img src="screenshots/dbtop-redis.png?v=20261210b" alt="dbtop monitoring Redis" width="1196" height="761" loading="lazy" /></figure>
+                                <figure class="shot"><a class="zoom" href="screenshots/dbtop-redis.png?v=20261210c" data-supermodal="screens" data-title="Redis / Valkey" data-caption="Redis / Valkey: ops/sec, hit %, network I/O, &lt;code&gt;CLIENT LIST&lt;/code&gt; and &lt;code&gt;SLOWLOG GET&lt;/code&gt;."><img src="screenshots/dbtop-redis.png?v=20261210c" alt="dbtop monitoring Redis" width="1196" height="761" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
                             </div>
                             <div role="tabpanel" id="s-sqlite" aria-labelledby="tab-s-sqlite" hidden>
                                 <p class="screen-caption">SQLite: file and WAL growth, the processes holding the database open, and table / index row counts.</p>
-                                <figure class="shot"><img src="screenshots/dbtop-sqlite.png?v=20261210b" alt="dbtop inspecting an SQLite database file" width="1196" height="761" loading="lazy" /></figure>
+                                <figure class="shot"><a class="zoom" href="screenshots/dbtop-sqlite.png?v=20261210c" data-supermodal="screens" data-title="SQLite" data-caption="SQLite: file and WAL growth, the processes holding the database open, and table / index row counts."><img src="screenshots/dbtop-sqlite.png?v=20261210c" alt="dbtop inspecting an SQLite database file" width="1196" height="761" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
+                            </div>
+                            <div role="tabpanel" id="s-tablet" aria-labelledby="tab-s-tablet" hidden>
+                                <p class="screen-caption">Tablet / medium mode at 80–114 columns: the top row and <b>Active Threads</b> stay, and the bottom windows share one tabbed pane (<kbd>4</kbd> Users, <kbd>5</kbd> Slow, <kbd>6</kbd> Log).</p>
+                                <figure class="shot shot-tablet"><a class="zoom" href="screenshots/dbtop-tablet.png?v=20261210c" data-supermodal="screens" data-title="Tablet / medium mode" data-caption="Tablet / medium mode at 80–114 columns: the top row and &lt;b&gt;Active Threads&lt;/b&gt; stay, and the bottom windows share one tabbed pane (&lt;kbd&gt;4&lt;/kbd&gt; Users, &lt;kbd&gt;5&lt;/kbd&gt; Slow, &lt;kbd&gt;6&lt;/kbd&gt; Log)."><img src="screenshots/dbtop-tablet.png?v=20261210c" alt="dbtop in tablet / medium mode, with DB Users, Slow and Log sharing one tabbed pane at the bottom" width="856" height="683" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
                             </div>
                             <div role="tabpanel" id="s-mobile" aria-labelledby="tab-s-mobile" hidden>
-                                <p class="screen-caption">Mobile portrait mode under 80 columns: tabbed panels and 2-line thread cards. In mobile terminals such as Termius, tap or double-tap to switch windows.</p>
-                                <figure class="shot shot-phone"><img src="screenshots/dbtop-mobile.png?v=20261210b" alt="dbtop in mobile portrait mode, showing tabs and thread cards" width="482" height="605" loading="lazy" /></figure>
+                                <p class="screen-caption">Mobile portrait mode under 80 columns: tabbed panels and 2-line thread cards. Press <kbd>Tab</kbd>, or tap or double-tap in mobile terminals such as Termius, to switch windows.</p>
+                                <figure class="shot shot-phone"><a class="zoom" href="screenshots/dbtop-mobile.png?v=20261210c" data-supermodal="screens" data-title="Mobile portrait mode" data-caption="Mobile portrait mode under 80 columns: tabbed panels and 2-line thread cards. Press &lt;kbd&gt;Tab&lt;/kbd&gt;, or tap or double-tap in mobile terminals such as Termius, to switch windows."><img src="screenshots/dbtop-mobile.png?v=20261210c" alt="dbtop in mobile portrait mode, showing tabs and thread cards" width="482" height="605" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
                             </div>
                         </div>
                     </div>
@@ -454,9 +461,9 @@ y:Copy (OSC 52)</pre>
                             <li class="wide">
                                 <pre class="glyph" aria-hidden="true">f:Full query  e:Explain
 y:Copy  K:Kill  ?:Help
-2x-tap:Switch</pre>
+Tab or 2x-tap: Switch…</pre>
                                 <h4>Contextual action hints</h4>
-                                <p><b>Active Threads</b> lists its actions at the bottom right, and the footer keeps the global shortcuts in view. In portrait mode under 80 columns, a <code>2x-tap:Switch</code> hint shows that tapping twice switches windows in mobile terminals such as Termius on Android and iOS.</p>
+                                <p><b>Active Threads</b> lists its actions at the bottom right, and the footer keeps the global shortcuts in view. In portrait mode under 80 columns, a <code>Tab or 2x-tap: Switch Window</code> hint shows that <kbd>Tab</kbd>, or tapping twice, switches windows in mobile terminals such as Termius on Android and iOS.</p>
                             </li>
                             <li>
                                 <pre class="glyph" aria-hidden="true">$ dbtop -b
@@ -768,12 +775,13 @@ port=6379
                 </div>
                 <div class="colophon">
                     <span>© 2026 Nuevvo Webware P.C. Released under the <a href="https://github.com/fevangelou/dbtop/blob/main/LICENSE">GNU General Public License v3.0</a>.</span>
-                    <span>Fonts: Chakra Petch, JetBrains Mono (OFL). Icons: <a href="https://icons.getbootstrap.com/">Bootstrap Icons</a> (MIT), database logos mostly from <a href="https://simpleicons.org/">Simple Icons</a> (CC0). Database names and logos are trademarks of their respective owners.</span>
+                    <span>Fonts: Chakra Petch, JetBrains Mono (OFL). Lightbox: <a href="https://supermodal.nuevvo.com/">SuperModal.js</a> (MIT). Icons: <a href="https://icons.getbootstrap.com/">Bootstrap Icons</a> (MIT), database logos mostly from <a href="https://simpleicons.org/">Simple Icons</a> (CC0). Database names and logos are trademarks of their respective owners.</span>
                 </div>
             </div>
         </footer>
 
-        <script src="assets/js/site.js?t=20261210_2100" defer></script>
+        <script src="https://supermodal.nuevvo.com/dist/1.1.1/supermodal.min.js" defer></script>
+        <script src="assets/js/site.js?t=20261210_2200" defer></script>
 
         <!-- Google Analytics -->
         <script async src="https://www.googletagmanager.com/gtm.js?id=G-ZS46YJGYRB"></script>

@@ -185,6 +185,22 @@ h1 {margin:0 0 1.25rem;font-size:clamp(2.35rem, 4.6vw, 4rem);font-weight:700;lin
 
 .shot-narrow {max-width:686px;}
 
+.shot-tablet {max-width:856px;}
+
+/* Screenshots open in SuperModal.js; the badge sits in the uncut bottom-right corner */
+.zoom {position:relative;display:block;cursor:zoom-in;}
+
+.zoom-badge {position:absolute;right:0.75rem;bottom:0.75rem;display:inline-flex;align-items:center;gap:0.4rem;padding:0.3rem 0.6rem;font-family:var(--mono);font-size:0.75rem;font-weight:700;color:var(--ink);background:var(--pale);border-radius:2px;opacity:0;transition:opacity 0.15s;}
+
+.zoom:hover .zoom-badge,
+.zoom:focus-visible .zoom-badge {opacity:1;}
+
+.zoom:focus-visible {outline-offset:-3px;}
+
+@media (hover: none) {
+    .zoom-badge {opacity:0.9;}
+}
+
 .shot-phone {--c:16px;max-width:482px;}
 
 @media (max-width: 860px) {
@@ -579,6 +595,11 @@ h1 {margin:0 0 1.25rem;font-size:clamp(2.35rem, 4.6vw, 4rem);font-weight:700;lin
 
     .footer-grid > :first-child {grid-column:1 / -1;}
 }
+
+/* --- Lightbox (SuperModal.js) --- */
+.supermodal {--sm-bg:var(--ink);--sm-fg:var(--white);--sm-muted:var(--muted);--sm-accent:var(--cyan);--sm-btn-bg:rgba(140, 239, 246, 0.08);--sm-btn-bg-hover:rgba(140, 239, 246, 0.2);--sm-font:var(--sans);--sm-font-size:15px;--sm-radius:2px;}
+
+.supermodal code {font-size:0.85em;}
 
 /* --- Motion preferences --- */
 

@@ -21,6 +21,17 @@
         });
     });
 
+    /* ---------- Lightbox: links outside a gallery that open it (SuperModal.js) ---------- */
+    document.addEventListener('click', (e) => {
+        const link = e.target.closest('a[data-zoom-gallery]');
+        if (!link || !window.SuperModal || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        const items = [...document.querySelectorAll(`a[data-supermodal="${link.dataset.zoomGallery}"]`)];
+        const index = items.findIndex((a) => a.href === link.href);
+        if (!items.length) return;
+        e.preventDefault();
+        window.SuperModal.open(items, Math.max(0, index));
+    });
+
     /* ---------- Tabs (WAI-ARIA tabs pattern) ---------- */
     const select = (tabs, tab, focus) => {
         tabs.forEach((t) => {
