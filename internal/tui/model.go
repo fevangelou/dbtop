@@ -1138,11 +1138,7 @@ func (m Model) renderFooter() string {
 
 	right := "?:Help  m:Mouse  p:Pause  z:Zoom  q:Quit"
 	if m.width < 80 {
-		if m.width >= 54 {
-			right = "?:Help  p:Pause  q:Quit"
-		} else {
-			right = "?:Help  q:Quit"
-		}
+		right = "?:Help  p:Pause  q:Quit"
 	}
 
 	left := "Tip: Drag horizontal borders to resize • '=' reset"
