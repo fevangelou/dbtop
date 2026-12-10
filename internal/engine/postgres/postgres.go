@@ -18,6 +18,8 @@ import (
 	"github.com/fevangelou/dbtop/internal/discovery"
 	"github.com/fevangelou/dbtop/internal/engine"
 	_ "github.com/jackc/pgx/v5/stdlib"
+	"golang.org/x/sys/unix"
+	"os/user"
 )
 
 // Driver implements engine.Engine for PostgreSQL.
@@ -34,9 +36,9 @@ type Driver struct {
 
 // Connect opens a PostgreSQL connection using pgx/stdlib.
 func Connect(ctx context.Context, cfg config.Config) (*Driver, error) {
-	user := cfg.User
-	if user == "root" || user == "" {
-		user = "postgres"
+	pgUser := cfg.User
+	if pgUser == "root" || pgUser == "" {
+		pgUser = "postgres"
 	}
 	dbName := cfg.Database
 	if dbName == "mysql" || dbName == "" {
@@ -70,9 +72,9 @@ func Connect(ctx context.Context, cfg config.Config) (*Driver, error) {
 		u.RawQuery = q.Encode()
 	}
 	if cfg.HasPassword {
-		u.User = url.UserPassword(user, cfg.Password)
+		u.User = url.UserPassword(pgUser, cfg.Password)
 	} else {
-		u.User = url.User(user)
+		u.User = url.User(pgUser)
 	}
 
 	db, err := sql.Open("pgx", u.String())
@@ -84,6 +86,54 @@ func Connect(ctx context.Context, cfg config.Config) (*Driver, error) {
 
 	if err := db.PingContext(ctx); err != nil {
 		_ = db.Close()
+
+		// If running as root over Unix socket and peer auth failed, temporarily switch euid
+		// to the target OS user (e.g. "postgres") to establish the socket connection, then restore root.
+		if strings.Contains(err.Error(), "Peer authentication failed") && os.Geteuid() == 0 && strings.HasPrefix(host, "/") {
+			if targetOSUser, uErr := user.Lookup(pgUser); uErr == nil {
+				if uid, pErr := strconv.Atoi(targetOSUser.Uid); pErr == nil && uid > 0 {
+					if rErr := unix.Setresuid(-1, uid, 0); rErr == nil {
+						db2, oErr := sql.Open("pgx", u.String())
+						if oErr == nil {
+							db2.SetMaxOpenConns(1)
+							db2.SetMaxIdleConns(1)
+							db2.SetConnMaxLifetime(0)
+							pingErr := db2.PingContext(ctx)
+							_ = unix.Setresuid(-1, 0, 0)
+							if pingErr == nil {
+								d := &Driver{db: db2, cfg: cfg}
+								d.detectCapabilities(ctx)
+								return d, nil
+							}
+							_ = db2.Close()
+						} else {
+							_ = unix.Setresuid(-1, 0, 0)
+						}
+					}
+				}
+			}
+		}
+
+		// Fallback to TCP 127.0.0.1 if Unix socket failed and user didn't force -S
+		if strings.HasPrefix(host, "/") && cfg.Socket == "" {
+			tcpURL := &url.URL{
+				Scheme: "postgres",
+				Host:   fmt.Sprintf("127.0.0.1:%d", port),
+				Path:   "/" + dbName,
+				User:   u.User,
+			}
+			if db3, oErr := sql.Open("pgx", tcpURL.String()); oErr == nil {
+				db3.SetMaxOpenConns(2)
+				db3.SetMaxIdleConns(2)
+				if pErr := db3.PingContext(ctx); pErr == nil {
+					d := &Driver{db: db3, cfg: cfg}
+					d.detectCapabilities(ctx)
+					return d, nil
+				}
+				_ = db3.Close()
+			}
+		}
+
 		return nil, err
 	}
 
