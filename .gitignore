@@ -1,6 +1,5 @@
 # Binaries
 /dbtop
-/bin/
 /dist/
 
 # Local test artifacts, raw screenshots, and helper scripts (kept off Git)
@@ -8,6 +7,8 @@
 
 # Local agent working notes (kept off Git)
 /AGENTS-DESIGN.md
+/AGENTS.md
+/TODO.md
 
 # Go build/test artifacts
 *.exe
