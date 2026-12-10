@@ -129,6 +129,9 @@ As a sysadmin, monitoring databases on production Linux servers usually means ju
 - **Braille Line Graph:** 2×4 Unicode Braille dot-matrix throughput history graph.
 - **Mouse Border Resizing:** Drag the border between **Active Threads** and the bottom row (or between the top row and **Active Threads**) to resize windows live. Press `=` to reset.
 - **Independent Per-Panel Scrolling:** Mouse wheel scrolls whichever panel you hover over; `↑`/`↓`/`j`/`k`/`PgUp`/`PgDn` scroll whichever panel is focused.
+- **Wrapped Full Query & Unclamped `EXPLAIN`:** Long SQL queries wrap cleanly in the `f` Full Query modal, and `e` (`EXPLAIN`) automatically switches to vertical `\G`-style rows with comma/space wrapping when columns exceed the terminal width.
+- **Text Selection & Clipboard Copy:** Press `y` to copy the selected query via OSC 52, press `m` to toggle mouse capture off/on for normal mouse selection, or hold `Shift`+Drag anytime.
+- **Contextual Action Hints:** Displays `f:Full query  e:Explain  y:Copy  K:Kill` at the bottom-right of `# Active Threads` and keeps global shortcuts visible in the bottom-right footer.
 - **Batch Mode (`-b`):** Print a single clean snapshot to stdout and exit (great for scripts/cron).
 
 ---
@@ -312,8 +315,8 @@ port=6379
 | `m` | Toggle mouse capture (for free text selection, or hold `Shift`+Drag) |
 | `y` | Copy selected thread's SQL query to clipboard (OSC 52) |
 | `↑`/`↓` or `j`/`k` | Select thread or scroll inside focused panel |
-| `f` | Show full SQL query & details for selected thread |
-| `e` | Run `EXPLAIN` on selected thread's query |
+| `f` | Show full wrapped SQL query & details for selected thread |
+| `e` | Run `EXPLAIN` on selected thread's query (unclamped / `\G` vertical wrap) |
 | `K` / `x` | Kill selected thread (with confirmation) |
 | `I` | Show engine status (`INNODB STATUS` / Redis `INFO` / SQLite `PRAGMA`s) |
 | `V` | Browse server variables / settings |
