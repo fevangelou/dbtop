@@ -108,6 +108,9 @@ As a sysadmin, monitoring databases on production Linux servers usually means ju
 ### SQLite File & Process Inspector
 ![dbtop SQLite](docs/screenshots/dbtop-sqlite.png)
 
+### Tablet / Medium Mode (`80–114` columns)
+![dbtop Tablet](docs/screenshots/dbtop-tablet.png)
+
 ### Mobile Portrait Mode (`<80` columns)
 ![dbtop Mobile Portrait](docs/screenshots/dbtop-mobile.png)
 
@@ -131,7 +134,7 @@ As a sysadmin, monitoring databases on production Linux servers usually means ju
 - **Independent Per-Panel Scrolling:** Mouse wheel scrolls whichever panel you hover over; `↑`/`↓`/`j`/`k`/`PgUp`/`PgDn` scroll whichever panel is focused.
 - **Wrapped Full Query & Unclamped `EXPLAIN`:** Long SQL queries wrap cleanly in the `f` Full Query modal, and `e` (`EXPLAIN`) automatically switches to vertical `\G`-style rows with comma/space wrapping when columns exceed the terminal width.
 - **Text Selection & Clipboard Copy:** Press `y` to copy the selected query via OSC 52, press `m` to toggle mouse capture off/on for normal mouse selection, or hold `Shift`+Drag anytime.
-- **Contextual Action Hints:** Displays `f:Full query  e:Explain  y:Copy  K:Kill` at the bottom-right of `# Active Threads`, keeps global shortcuts visible in the bottom-right footer, and shows a mobile-only `2x-tap:Switch` hint in portrait mode (`<80` columns) where tapping/double-tapping in mobile terminals (e.g., Termius on Android/iOS) switches between windows.
+- **Contextual Action Hints:** Displays `f:Full query  e:Explain  y:Copy  K:Kill` at the bottom-right of `# Active Threads`, keeps global shortcuts visible in the bottom-right footer, and shows a mobile-only `Tab or 2x-tap: Switch Window` hint in portrait mode (`<80` columns) where tapping/double-tapping in mobile terminals (e.g., Termius on Android/iOS) switches between windows.
 - **Batch Mode (`-b`):** Print a single clean snapshot to stdout and exit (great for scripts/cron).
 
 ---

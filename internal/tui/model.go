@@ -12,6 +12,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/fevangelou/dbtop/internal/config"
 	"github.com/fevangelou/dbtop/internal/engine"
 	"github.com/fevangelou/dbtop/internal/sysmon"
@@ -817,7 +818,7 @@ func (m Model) renderMobile() string {
 	}
 
 	box := m.box(title, m.activePanel, m.width, paneH, content)
-	return lipgloss.JoinVertical(lipgloss.Left, Truncate(header, m.width), Truncate(tabBar, m.width), box)
+	return lipgloss.JoinVertical(lipgloss.Left, ansi.Truncate(header, m.width, "…"), ansi.Truncate(tabBar, m.width, "…"), box)
 }
 
 func (m Model) renderZoomed() string {
@@ -1137,17 +1138,18 @@ func (m Model) renderFooter() string {
 
 	right := "?:Help  m:Mouse  p:Pause  z:Zoom  q:Quit"
 	if m.width < 80 {
-		if m.width >= 52 {
-			right = "2x-tap:Switch  ?:Help  p:Pause  q:Quit"
+		if m.width >= 54 {
+			right = "?:Help  p:Pause  q:Quit"
 		} else {
-			right = "2x-tap:Switch  ?:Help  q:Quit"
+			right = "?:Help  q:Quit"
 		}
 	}
 
 	left := "Tip: Drag horizontal borders to resize • '=' reset"
 	leftStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("244"))
 	if m.width < 80 {
-		left = "Tap tabs 1-6 • Drag/wheel scroll"
+		left = "Tab or 2x-tap: Switch Window"
+		leftStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("248"))
 	}
 	if m.lastErr != "" {
 		left = "DB Error: " + m.lastErr
