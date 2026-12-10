@@ -3,12 +3,12 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>dbtop: a database and system monitor for the Linux terminal</title>
-        <meta name="description" content="dbtop monitors MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite from one terminal, side by side with the server's CPU, RAM and disk I/O. A single static binary for Linux with no runtime dependencies. Free and open source (GPL-3.0)." />
+        <title>dbtop: a multi-database monitoring TUI for MySQL, PostgreSQL, Redis and SQLite</title>
+        <meta name="description" content="dbtop is a modern take on database monitoring: MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite in one htop-like terminal UI (TUI), with each database's own CPU, RAM and disk I/O alongside. A single static binary for Linux with no runtime dependencies. Free and open source (GPL-3.0)." />
         <meta name="theme-color" content="#07060D" />
         <meta name="color-scheme" content="dark" />
         <meta name="author" content="Nuevvo Webware P.C." />
-        <meta name="keywords" content="dbtop, database monitor, mytop, btop, MySQL monitor, MariaDB, Percona, PostgreSQL monitor, Redis monitor, Valkey, SQLite, TUI, terminal, Linux, Go, sysadmin" />
+        <meta name="keywords" content="dbtop, database monitor, database monitoring TUI, mytop, htop, btop, MySQL monitor, MariaDB, Percona, PostgreSQL monitor, Redis monitor, Valkey, SQLite, TUI, terminal, Linux, Go, sysadmin" />
         <meta name="robots" content="index, follow, max-image-preview:large" />
         <meta name="application-name" content="dbtop" />
         <link rel="canonical" href="https://dbtop.nuevvo.com/" />
@@ -18,8 +18,8 @@
         <meta property="og:site_name" content="dbtop" />
         <meta property="og:locale" content="en_US" />
         <meta property="og:url" content="https://dbtop.nuevvo.com/" />
-        <meta property="og:title" content="dbtop: a database and system monitor for the Linux terminal" />
-        <meta property="og:description" content="Monitor MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite from one terminal. One static binary, no runtime dependencies, GPL-3.0." />
+        <meta property="og:title" content="dbtop: a multi-database monitoring TUI for MySQL, PostgreSQL, Redis and SQLite" />
+        <meta property="og:description" content="Multi-database monitoring in an htop-like terminal UI: MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite. One static binary, no runtime dependencies, GPL-3.0." />
         <meta property="og:image" content="https://dbtop.nuevvo.com/assets/img/og-image.jpg?v=20261210e" />
         <meta property="og:image:secure_url" content="https://dbtop.nuevvo.com/assets/img/og-image.jpg?v=20261210e" />
         <meta property="og:image:width" content="1200" />
@@ -31,8 +31,8 @@
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@nuevvo" />
         <meta name="twitter:creator" content="@nuevvo" />
-        <meta name="twitter:title" content="dbtop: a database and system monitor for the Linux terminal" />
-        <meta name="twitter:description" content="Monitor MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite from one terminal. One static binary, no runtime dependencies, GPL-3.0." />
+        <meta name="twitter:title" content="dbtop: a multi-database monitoring TUI for MySQL, PostgreSQL, Redis and SQLite" />
+        <meta name="twitter:description" content="Multi-database monitoring in an htop-like terminal UI: MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite. One static binary, no runtime dependencies, GPL-3.0." />
         <meta name="twitter:image" content="https://dbtop.nuevvo.com/assets/img/og-image.jpg?v=20261210e" />
         <meta name="twitter:image:alt" content="The dbtop logo on a dark CRT-style panel beside the dbtop dashboard in a desktop terminal and in portrait mode on a phone" />
 
@@ -67,8 +67,8 @@
               "@type": "WebPage",
               "@id": "https://dbtop.nuevvo.com/#webpage",
               "url": "https://dbtop.nuevvo.com/",
-              "name": "dbtop: a database and system monitor for the Linux terminal",
-              "description": "dbtop monitors MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite from one terminal, side by side with the server's CPU, RAM and disk I/O. A single static binary for Linux with no runtime dependencies.",
+              "name": "dbtop: a multi-database monitoring TUI for MySQL, PostgreSQL, Redis and SQLite",
+              "description": "dbtop is a modern take on database monitoring: MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite in one htop-like terminal UI (TUI), with each database's own CPU, RAM and disk I/O alongside. A single static binary for Linux with no runtime dependencies.",
               "inLanguage": "en",
               "isPartOf": {
                 "@id": "https://dbtop.nuevvo.com/#website"
@@ -136,7 +136,7 @@
               "@type": "SoftwareApplication",
               "@id": "https://dbtop.nuevvo.com/#software",
               "name": "dbtop",
-              "description": "A modern, responsive, zero-dependency database and system monitor for Linux, inspired by mytop and btop. Monitors MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite.",
+              "description": "A modern take on database monitoring, in an htop/btop-like terminal UI (TUI) for Linux, inspired by mytop and btop. Monitors MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite from one zero-dependency static binary.",
               "url": "https://dbtop.nuevvo.com/",
               "applicationCategory": "DeveloperApplication",
               "applicationSubCategory": "Database monitoring",
@@ -163,7 +163,7 @@
                 "Batch mode for scripts and cron",
                 "Reads ~/.my.cnf, ~/.mytop and ~/.dbtop.conf"
               ],
-              "keywords": "database monitor, mytop, btop, MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey, SQLite, TUI, Linux",
+              "keywords": "database monitor, database monitoring TUI, mytop, htop, btop, MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey, SQLite, TUI, Linux",
               "datePublished": "2026-12-10",
               "downloadUrl": "https://github.com/fevangelou/dbtop/releases/latest",
               "releaseNotes": "https://github.com/fevangelou/dbtop/blob/main/CHANGELOG.md",
@@ -244,7 +244,7 @@
                     <div class="hero-copy">
                         <p class="release"><a href="#changelog">v1.0</a> released December 10, 2026</p>
                         <h1 id="hero-title">Watch every database on the box from one terminal.</h1>
-                        <p class="lead">A modern, responsive, zero-dependency database and system monitor for Linux, inspired by <a href="https://github.com/fevangelou/mytop">mytop</a> and <a href="https://github.com/aristocratos/bpytop">btop/bpytop</a>. One static binary with native pure-Go drivers for MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite.</p>
+                        <p class="lead">A modern take on database monitoring, in a responsive htop/btop-like terminal UI (TUI) for Linux, inspired by <a href="https://github.com/fevangelou/mytop">mytop</a> and <a href="https://github.com/aristocratos/bpytop">btop/bpytop</a>. One zero-dependency static binary with native pure-Go drivers for MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite.</p>
                         <div class="hero-actions">
                             <a class="btn btn-primary" href="#install"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-download"></use></svg>Install dbtop</a>
                             <a class="btn" href="https://github.com/fevangelou/dbtop"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-github"></use></svg>Source on GitHub</a>
@@ -899,7 +899,7 @@ port=6379
                 <div class="footer-grid">
                     <div>
                         <a class="brand" href="#top" aria-label="dbtop, back to top"><img src="images/logo/dbtop-logo-color-dark.svg" alt="dbtop" width="174" height="48" /></a>
-                        <p class="footer-about">A database and system monitor for the Linux terminal. Made by <a href="https://nuevvo.com">Nuevvo</a> for sysadmins who'd rather run one binary than install four tools.</p>
+                        <p class="footer-about">Multi-database monitoring in an htop-like terminal UI. Made by <a href="https://nuevvo.com">Nuevvo</a> for sysadmins who'd rather run one binary than install four tools.</p>
                     </div>
                     <div>
                         <h2>Project</h2>

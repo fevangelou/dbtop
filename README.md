@@ -6,7 +6,7 @@
 
 **Latest Version:** **v1.0** — released on December 10, 2026 ([CHANGELOG](CHANGELOG.md))
 
-A modern, responsive, zero-dependency database and system monitor for Linux—inspired by [mytop](https://github.com/fevangelou/mytop) and [btop/bpytop](https://github.com/aristocratos/bpytop).
+A modern take on database monitoring, in a responsive `htop`/`btop`-like terminal UI (TUI) for Linux—inspired by [mytop](https://github.com/fevangelou/mytop) and [btop/bpytop](https://github.com/aristocratos/bpytop).
 
 **dbtop** ships as a single static binary with native pure-Go drivers for **MySQL**, **MariaDB**, **Percona**, **PostgreSQL**, **Redis / Valkey**, and **SQLite**.
 

@@ -2,7 +2,7 @@
 
 ## v1.0 — 2026-12-10
 
-Initial public release of **dbtop**, a modern, zero-dependency Linux database and system monitor written in Go.
+Initial public release of **dbtop**, a modern, zero-dependency multi-database monitoring TUI for Linux, written in Go.
 
 ### Highlights
 - **Multi-Engine Support (Pure Go, Single Static Binary):**
