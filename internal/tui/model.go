@@ -443,7 +443,7 @@ func (m Model) handleNormalKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				}
 				return actionResultMsg{
 					title:   fmt.Sprintf("EXPLAIN — Thread %d", id),
-					content: formatExplain(res),
+					content: formatExplain(res, max(40, m.width-8)),
 				}
 			}
 		}
@@ -1340,10 +1340,10 @@ func wrapLines(lines []string, width int) []string {
 			continue
 		}
 		for len(runes) > width {
-			// Try breaking at last space within width
+			// Try breaking at last space or comma within width
 			cut := width
 			for i := width; i > width/2; i-- {
-				if runes[i-1] == ' ' {
+				if runes[i-1] == ' ' || runes[i-1] == ',' {
 					cut = i
 					break
 				}
@@ -1369,32 +1369,63 @@ func appendHist(hist []float64, v float64) []float64 {
 	return hist
 }
 
-func formatExplain(res engine.ExplainResult) string {
+func formatExplain(res engine.ExplainResult, maxWidth int) string {
 	var sb strings.Builder
 	sb.WriteString("Query: " + res.Query + "\n\n")
 	if len(res.Columns) == 0 {
 		return sb.String() + "(no rows)"
 	}
+
 	widths := make([]int, len(res.Columns))
 	for i, c := range res.Columns {
-		widths[i] = len(c)
+		widths[i] = len([]rune(c))
 	}
 	for _, row := range res.Rows {
 		for i, v := range row {
-			if len(v) > widths[i] {
-				widths[i] = min(len(v), 32)
+			if l := len([]rune(v)); l > widths[i] {
+				widths[i] = l
 			}
 		}
 	}
-	for i, c := range res.Columns {
-		sb.WriteString(PadRight(c, widths[i]) + "  ")
+
+	totalW := 0
+	for _, w := range widths {
+		totalW += w + 2
 	}
-	sb.WriteString("\n" + strings.Repeat("─", 60) + "\n")
-	for _, row := range res.Rows {
-		for i, v := range row {
-			sb.WriteString(PadRight(v, widths[i]) + "  ")
+
+	if totalW <= maxWidth {
+		for i, c := range res.Columns {
+			sb.WriteString(PadRight(c, widths[i]) + "  ")
 		}
-		sb.WriteString("\n")
+		sb.WriteString("\n" + strings.Repeat("─", min(maxWidth, totalW)) + "\n")
+		for _, row := range res.Rows {
+			for i, v := range row {
+				sb.WriteString(PadRight(v, widths[i]) + "  ")
+			}
+			sb.WriteString("\n")
+		}
+		return sb.String()
+	}
+
+	// Vertical \G format when horizontal columns exceed terminal width (prevents any clamping)
+	colW := 0
+	for _, c := range res.Columns {
+		if l := len([]rune(c)); l > colW {
+			colW = l
+		}
+	}
+	for rIdx, row := range res.Rows {
+		sb.WriteString(fmt.Sprintf("── Row %d ──────────────────────────────────────────\n", rIdx+1))
+		for i, c := range res.Columns {
+			val := ""
+			if i < len(row) {
+				val = row[i]
+			}
+			sb.WriteString(fmt.Sprintf("%*s: %s\n", colW, c, val))
+		}
+		if rIdx < len(res.Rows)-1 {
+			sb.WriteString("\n")
+		}
 	}
 	return sb.String()
 }
