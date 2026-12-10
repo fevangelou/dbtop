@@ -1,5 +1,7 @@
 # dbtop
 
+**Latest Version:** **v1.0** — released on December 10, 2026 ([CHANGELOG](CHANGELOG.md))
+
 A modern, responsive, zero-dependency database and system monitor for Linux—inspired by `mytop` and `btop`.
 
 **dbtop** ships as a single static binary with native pure-Go drivers for **MySQL**, **MariaDB**, **Percona**, **PostgreSQL**, **Redis / Valkey**, and **SQLite**.
@@ -137,17 +139,75 @@ dbtop --mysql -b
 | `--version` | Print version and exit |
 
 ### Configuration Files
-For MySQL/MariaDB, `dbtop` automatically reads `[client]`, `[mytop]`, and `[dbtop]` from `~/.my.cnf` as well as `~/.mytop`.
-For general or engine-specific settings, you can also use `~/.dbtop.conf` or `~/.config/dbtop/config`:
+
+You don't need a configuration file to run `dbtop`—if you're running as `root` on a local server (or already have `~/.my.cnf`), the defaults work out of the box.
+
+When you want to save connection details or customize defaults, `dbtop` reads these files in order (later files override earlier ones, and CLI flags override everything):
+
+#### 1. `~/.my.cnf` (MySQL / MariaDB / Percona standard config)
+If you already use the `mysql` CLI without typing a password, `dbtop --mysql` will automatically reuse your `[client]` credentials:
 
 ```ini
+# Standard section shared with the mysql/mariadb CLI
+[client]
+user=root
+password=mysecretpassword
+host=localhost
+socket=/var/run/mysqld/mysqld.sock
+
+# Optional: override settings specifically for dbtop (or mytop)
 [dbtop]
 delay=1
+idle=false
+```
 
+#### 2. `~/.mytop` (Classic mytop format, MySQL / MariaDB / Percona)
+If you're migrating from `mytop`, your existing `~/.mytop` file works without any changes:
+
+```ini
+# Flat key=value format (no [section] headers needed)
+host=localhost
+port=3306
+db=mysql
+user=myuser
+pass=mypassword
+delay=1
+socket=/var/run/mysqld/mysqld.sock
+```
+
+#### 3. `~/.dbtop.conf` or `~/.config/dbtop/config` (All engines)
+Use this file for global `dbtop` preferences or per-engine connection defaults across **MySQL**, **PostgreSQL**, and **Redis / Valkey**:
+
+```ini
+# Global settings applied to every database engine
+[dbtop]
+delay=1          # Refresh interval in seconds (default: 1)
+idle=false       # Set to true to hide sleeping/idle threads on startup
+sort=time        # Default sort column: time, user, db, host, id, state, cmd
+
+# Settings used only when connecting to MySQL / MariaDB / Percona
+[mysql]
+host=localhost
+port=3306
+user=root
+password=mysecretpassword
+db=mysql
+socket=/var/run/mysqld/mysqld.sock
+
+# Settings used only when connecting to PostgreSQL (--postgres)
 [postgres]
-user=postgres
 host=localhost
 port=5432
+user=postgres
+password=pgsecret
+db=postgres
+
+# Settings used only when connecting to Redis / Valkey (--redis)
+[redis]
+host=127.0.0.1
+port=6379
+# user=default   # Optional ACL username (Redis 6+)
+# password=      # Optional AUTH password
 ```
 
 ### Interactive Keys
