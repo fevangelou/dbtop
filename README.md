@@ -46,6 +46,50 @@ As a sysadmin, monitoring databases on production Linux servers usually means ju
 
 ---
 
+## Supported Databases
+
+<table>
+  <tr>
+    <td align="center" width="130">
+      <img src="docs/images/databases/mysql.svg" width="48" height="48" alt="MySQL" /><br />
+      <strong>MySQL</strong><br />
+      <sub>5.x, 8.x, 9.x</sub>
+    </td>
+    <td align="center" width="130">
+      <img src="docs/images/databases/mariadb.svg" width="48" height="48" alt="MariaDB" /><br />
+      <strong>MariaDB</strong><br />
+      <sub>10.3+, 11.x</sub>
+    </td>
+    <td align="center" width="130">
+      <img src="docs/images/databases/percona.svg" width="96" height="48" alt="Percona Server" /><br />
+      <strong>Percona</strong><br />
+      <sub>Server / XtraDB</sub>
+    </td>
+    <td align="center" width="130">
+      <img src="docs/images/databases/postgresql.svg" width="48" height="48" alt="PostgreSQL" /><br />
+      <strong>PostgreSQL</strong><br />
+      <sub>12+</sub>
+    </td>
+    <td align="center" width="130">
+      <img src="docs/images/databases/redis.svg" width="48" height="48" alt="Redis" /><br />
+      <strong>Redis</strong><br />
+      <sub>6.x, 7.x, 8.x</sub>
+    </td>
+    <td align="center" width="130">
+      <img src="docs/images/databases/valkey.svg" width="48" height="48" alt="Valkey" /><br />
+      <strong>Valkey</strong><br />
+      <sub>7.2+, 8.x</sub>
+    </td>
+    <td align="center" width="130">
+      <img src="docs/images/databases/sqlite.svg" width="48" height="48" alt="SQLite" /><br />
+      <strong>SQLite</strong><br />
+      <sub>3.x (File &amp; WAL)</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## Screenshots
 
 ### Multi-Engine Auto-Discovery Picker
