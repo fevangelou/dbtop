@@ -1,5 +1,6 @@
 dbtop logo — SVG package
-All text is converted to outlines (Chakra Petch), so no fonts are needed.
+All text in every file is converted to vector shapes (Chakra Petch, Noto Sans JP,
+JetBrains Mono). No <text> elements, no font references: no fonts are needed.
 "dark" = for dark backgrounds, "light" = for light backgrounds.
 
 FULL LOGO (icon + wordmark)
@@ -11,6 +12,13 @@ FULL LOGO (icon + wordmark)
 
   Construction: the "d" ascender spans the icon's full height (top dot to bottom server
   edge), and the icon-to-"d" gap equals the d-to-b gap.
+
+HERO / FULL (self-contained dark panel, 835x386; works on dark and light pages)
+  dbtop-logo-full.svg            tiled icon, glitch wordmark, データベース監視 ("database
+                                 monitoring") line with 0x07, tagline, scanlines, HUD corners
+  dbtop-logo-full-animated.svg   same, with blinking server LEDs and a jittering glitch
+                                 slice (CSS animation inside the SVG; plays in browsers,
+                                 including when used via <img> or in a GitHub README)
 
 MARK (icon only, no tile)
   dbtop-mark-color-dark.svg / dbtop-mark-color-light.svg

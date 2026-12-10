@@ -1,9 +1,5 @@
 <p>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo/dbtop-logo-color-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/images/logo/dbtop-logo-color-light.svg" />
-    <img alt="dbtop" src="docs/images/logo/dbtop-logo-color-light.svg" height="64" />
-  </picture>
+  <img alt="dbtop" src="docs/images/logo/dbtop-logo-full-animated.svg" height="72" />
 </p>
 
 # dbtop
