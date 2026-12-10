@@ -6,6 +6,9 @@
 # Local test artifacts, raw screenshots, and helper scripts (kept off Git)
 /tests/
 
+# Local agent working notes (kept off Git)
+/AGENTS-DESIGN.md
+
 # Go build/test artifacts
 *.exe
 *.test
