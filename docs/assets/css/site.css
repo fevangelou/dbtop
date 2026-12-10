@@ -1491,7 +1491,11 @@ h1 {
     border-radius: 3px;
 }
 
-.social a:hover {
+.site-footer .social a {
+    color: var(--white);
+}
+
+.site-footer .social a:hover {
     color: var(--ink);
     background: var(--cyan);
     border-color: var(--cyan);

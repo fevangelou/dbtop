@@ -154,7 +154,7 @@
         <link rel="preload" href="assets/fonts/chakra-petch-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="preload" href="assets/fonts/chakra-petch-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="preload" href="assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-        <link rel="stylesheet" href="assets/css/site.css?t=20261210_1800" />
+        <link rel="stylesheet" href="assets/css/site.css?t=20261210_1830" />
         <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
     </head>
@@ -334,6 +334,7 @@
                         <div class="tabs screens" data-tabs>
                             <div class="tablist" role="tablist" aria-label="Screenshots">
                                 <button role="tab" id="tab-s-picker" aria-controls="s-picker" aria-selected="true">Engine picker</button>
+                                <button role="tab" id="tab-s-mysql" aria-controls="s-mysql" aria-selected="false" tabindex="-1">MySQL / MariaDB / Percona</button>
                                 <button role="tab" id="tab-s-pg" aria-controls="s-pg" aria-selected="false" tabindex="-1">PostgreSQL</button>
                                 <button role="tab" id="tab-s-redis" aria-controls="s-redis" aria-selected="false" tabindex="-1">Redis / Valkey</button>
                                 <button role="tab" id="tab-s-sqlite" aria-controls="s-sqlite" aria-selected="false" tabindex="-1">SQLite</button>
@@ -342,6 +343,10 @@
                             <div role="tabpanel" id="s-picker" aria-labelledby="tab-s-picker">
                                 <p class="screen-caption">Multi-engine auto-discovery: when several databases run on the same host, dbtop asks which one to open.</p>
                                 <figure class="shot shot-narrow"><img src="screenshots/dbtop-picker.png" alt="The dbtop engine picker listing the databases it found running locally" width="686" height="274" loading="lazy" /></figure>
+                            </div>
+                            <div role="tabpanel" id="s-mysql" aria-labelledby="tab-s-mysql" hidden>
+                                <p class="screen-caption">MySQL / MariaDB / Percona: <code>SHOW FULL PROCESSLIST</code>, QPS and the Braille history graph, per-user stats, slow query digests and the error log.</p>
+                                <figure class="shot"><img src="screenshots/dbtop-mysql.png" alt="dbtop monitoring MySQL" width="1196" height="761" loading="lazy" /></figure>
                             </div>
                             <div role="tabpanel" id="s-pg" aria-labelledby="tab-s-pg" hidden>
                                 <p class="screen-caption">PostgreSQL: <code>pg_stat_activity</code>, TPS and buffer hit %, with CPU and RAM aggregated across every worker PID.</p>
@@ -743,7 +748,7 @@ port=6379
             </div>
         </footer>
 
-        <script src="assets/js/site.js?t=20261210_1800" defer></script>
+        <script src="assets/js/site.js?t=20261210_1830" defer></script>
 
         <!-- Google Analytics -->
         <script async src="https://www.googletagmanager.com/gtm.js?id=G-ZS46YJGYRB"></script>
