@@ -32,6 +32,15 @@
         window.SuperModal.open(items, Math.max(0, index));
     });
 
+    /* ---------- Logo links: back to the very top, without "#top" (or an earlier anchor) in the address bar ---------- */
+    document.querySelectorAll('a[href="#top"]').forEach((a) => {
+        a.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+            if (location.hash && history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+        });
+    });
+
     /* ---------- Tabs (WAI-ARIA tabs pattern) ---------- */
     const select = (tabs, tab, focus) => {
         tabs.forEach((t) => {
