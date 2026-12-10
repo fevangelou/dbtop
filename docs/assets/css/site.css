@@ -524,7 +524,7 @@ h1 {
 
 @media (max-width: 860px) {
     .hero-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .crt {
@@ -721,7 +721,7 @@ h1 {
 
 @media (max-width: 760px) {
     .install-after {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -807,7 +807,7 @@ h1 {
 
 @media (max-width: 860px) {
     .why-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -833,7 +833,7 @@ h1 {
     clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, var(--c) 100%, 0 calc(100% - var(--c)));
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1100px) {
     .engines {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
@@ -1015,7 +1015,7 @@ h1 {
 
 @media (max-width: 560px) {
     .controls {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -1154,7 +1154,7 @@ h1 {
 
 @media (max-width: 960px) {
     .winmap {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .wdetail {
@@ -1245,7 +1245,7 @@ h1 {
 
 @media (max-width: 760px) {
     .reqs {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .reqs dd {
@@ -1302,13 +1302,13 @@ h1 {
 @media (max-width: 960px) {
     .flags,
     .keys {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
 @media (max-width: 480px) {
     .flags > div {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 0.15rem;
     }
 
@@ -1369,8 +1369,33 @@ h1 {
     color: var(--muted);
 }
 
-.chain li + li {
-    margin-left: 0.75rem;
+.chain code {
+    white-space: nowrap;
+    overflow-wrap: normal;
+}
+
+/* on phones the precedence chain reads top to bottom */
+@media (max-width: 600px) {
+    .chain {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.35rem;
+    }
+
+    .chain li {
+        flex-wrap: wrap;
+    }
+
+
+    .chain li:not(:last-child)::after {
+        content: none;
+    }
+}
+
+@media (min-width: 601px) {
+    .chain li + li {
+        margin-left: 0.75rem;
+    }
 }
 
 /* ---------- Changelog ---------- */
@@ -1518,7 +1543,7 @@ h1 {
 
 @media (max-width: 760px) {
     .footer-grid {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .footer-grid > :first-child {
