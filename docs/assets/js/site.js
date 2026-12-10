@@ -66,6 +66,93 @@
         });
     });
 
+    /* ---------- Screencasts: loop while in view, play/pause, chapters ---------- */
+    document.querySelectorAll('[data-cast]').forEach((cast) => {
+        const video = cast.querySelector('video');
+        const toggle = cast.querySelector('.cast-toggle');
+        const bar = cast.querySelector('.cast-progress span');
+        const steps = [...cast.querySelectorAll('.chapters button')];
+        const time = cast.querySelector('.cast-time');
+        const fmt = (x) => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0');
+        if (!video || !toggle) return;
+
+        // our own controls replace the native ones (kept in the HTML for no-JS visitors)
+        video.removeAttribute('controls');
+        toggle.hidden = false;
+        const name = (video.getAttribute('aria-label') || 'screencast').replace(/^Screencast: /, '');
+        let userPaused = reduceMotion; // never start moving on its own under reduced motion
+        let raf = 0;
+
+        const play = () => {
+            const p = video.play();
+            if (p && p.catch) p.catch(() => {});
+        };
+
+        const setUI = () => {
+            const playing = !video.paused;
+            toggle.querySelector('use').setAttribute('href', 'assets/img/icons.svg#i-' + (playing ? 'pause' : 'play'));
+            toggle.querySelector('span').textContent = playing ? 'Pause' : 'Play';
+            toggle.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' the screencast: ' + name);
+        };
+
+        const tick = () => {
+            const t = video.currentTime;
+            if (bar && video.duration) bar.style.transform = 'scaleX(' + Math.min(1, t / video.duration) + ')';
+            if (time && video.duration) time.textContent = fmt(t) + ' / ' + fmt(video.duration);
+            let cur = -1;
+            steps.forEach((b, i) => {
+                if (t + 0.01 >= parseFloat(b.dataset.t)) cur = i;
+            });
+            steps.forEach((b, i) => {
+                if (i === cur) b.setAttribute('aria-current', 'step');
+                else b.removeAttribute('aria-current');
+            });
+            if (!video.paused) raf = requestAnimationFrame(tick);
+        };
+
+        video.addEventListener('play', () => {
+            setUI();
+            cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(tick);
+        });
+        video.addEventListener('pause', () => {
+            setUI();
+            tick();
+        });
+        video.addEventListener('seeked', tick);
+
+        toggle.addEventListener('click', () => {
+            if (video.paused) {
+                userPaused = false;
+                play();
+            } else {
+                userPaused = true;
+                video.pause();
+            }
+        });
+        video.addEventListener('click', () => toggle.click());
+
+        steps.forEach((b) => b.addEventListener('click', () => {
+            video.currentTime = parseFloat(b.dataset.t) + 0.05;
+            userPaused = false;
+            play();
+        }));
+
+        // loop only while on screen; a pause from the visitor sticks
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver((entries) => {
+                if (entries[0].isIntersecting) {
+                    if (!userPaused) play();
+                } else if (!video.paused) {
+                    video.pause();
+                }
+            }, { threshold: 0.35 }).observe(video);
+        } else if (!userPaused) {
+            play();
+        }
+        setUI();
+    });
+
     /* ---------- Syntax colours for bash / ini blocks ---------- */
     const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const span = (cls, s) => `<span class="${cls}">${esc(s)}</span>`;

@@ -89,6 +89,50 @@
               "dateModified": "2026-12-10"
             },
             {
+              "@type": "VideoObject",
+              "@id": "https://dbtop.nuevvo.com/#screencast-desktop",
+              "name": "dbtop in a desktop terminal",
+              "description": "A 10-second tour of dbtop monitoring MySQL in a 134x38 terminal: the engine picker, the wide dashboard, the full query view, resizing windows by dragging a border, and the help screen.",
+              "thumbnailUrl": "https://dbtop.nuevvo.com/assets/img/screencast-desktop.jpg",
+              "contentUrl": "https://dbtop.nuevvo.com/screenshots/dbtop-desktop-preview.mp4",
+              "embedUrl": "https://dbtop.nuevvo.com/#screencasts",
+              "uploadDate": "2026-12-10T19:07:00+02:00",
+              "duration": "PT10S",
+              "width": 1200,
+              "height": 800,
+              "encodingFormat": "video/mp4",
+              "inLanguage": "en",
+              "isFamilyFriendly": true,
+              "about": {
+                "@id": "https://dbtop.nuevvo.com/#software"
+              },
+              "publisher": {
+                "@id": "https://dbtop.nuevvo.com/#nuevvo"
+              }
+            },
+            {
+              "@type": "VideoObject",
+              "@id": "https://dbtop.nuevvo.com/#screencast-mobile",
+              "name": "dbtop on a phone over SSH (Pixel 10)",
+              "description": "A 15-second tour of dbtop in mobile portrait mode on a Pixel 10 in Termius over SSH: the engine picker, then double-tapping through Active Threads, System vs. DB, QPS & History, DB Users, Slow Queries and Error Log.",
+              "thumbnailUrl": "https://dbtop.nuevvo.com/assets/img/screencast-mobile.jpg",
+              "contentUrl": "https://dbtop.nuevvo.com/screenshots/dbtop-mobile-preview.mp4",
+              "embedUrl": "https://dbtop.nuevvo.com/#screencasts",
+              "uploadDate": "2026-12-10T19:07:00+02:00",
+              "duration": "PT15S",
+              "width": 412,
+              "height": 916,
+              "encodingFormat": "video/mp4",
+              "inLanguage": "en",
+              "isFamilyFriendly": true,
+              "about": {
+                "@id": "https://dbtop.nuevvo.com/#software"
+              },
+              "publisher": {
+                "@id": "https://dbtop.nuevvo.com/#nuevvo"
+              }
+            },
+            {
               "@type": "SoftwareApplication",
               "@id": "https://dbtop.nuevvo.com/#software",
               "name": "dbtop",
@@ -147,6 +191,14 @@
                 "@id": "https://dbtop.nuevvo.com/#nuevvo"
               },
               "codeRepository": "https://github.com/fevangelou/dbtop",
+              "video": [
+                {
+                  "@id": "https://dbtop.nuevvo.com/#screencast-desktop"
+                },
+                {
+                  "@id": "https://dbtop.nuevvo.com/#screencast-mobile"
+                }
+              ],
               "sameAs": [
                 "https://github.com/fevangelou/dbtop"
               ]
@@ -159,7 +211,7 @@
         <link rel="preload" href="assets/fonts/chakra-petch-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="preload" href="assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="stylesheet" href="https://supermodal.nuevvo.com/dist/1.1.1/supermodal.min.css" />
-        <link rel="stylesheet" href="assets/css/site.css?t=20261210_2200" />
+        <link rel="stylesheet" href="assets/css/site.css?t=20261210_2330" />
         <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
     </head>
@@ -175,6 +227,7 @@
                         <li><a href="#why">Why</a></li>
                         <li><a href="#engines">Engines</a></li>
                         <li><a href="#screens">Screens</a></li>
+                        <li><a href="#screencasts">Screencasts</a></li>
                         <li><a href="#windows">Windows</a></li>
                         <li><a href="#usage">Usage</a></li>
                         <li><a href="#changelog">Changelog</a></li>
@@ -374,6 +427,71 @@
                                 <p class="screen-caption">Mobile portrait mode under 80 columns: tabbed panels and 2-line thread cards. Press <kbd>Tab</kbd>, or tap or double-tap in mobile terminals such as Termius, to switch windows.</p>
                                 <figure class="shot shot-phone"><a class="zoom" href="screenshots/dbtop-mobile.png?v=20261210c" data-supermodal="screens" data-title="Mobile portrait mode" data-caption="Mobile portrait mode under 80 columns: tabbed panels and 2-line thread cards. Press &lt;kbd&gt;Tab&lt;/kbd&gt;, or tap or double-tap in mobile terminals such as Termius, to switch windows."><img src="screenshots/dbtop-mobile.png?v=20261210c" alt="dbtop in mobile portrait mode, showing tabs and thread cards" width="482" height="605" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Screencasts -->
+            <section id="screencasts" class="section">
+                <div class="wrap">
+                    <div class="pane">
+                        <h2 class="pane-title">Screencasts</h2>
+                        <p class="pane-lead">Two short, silent tours of dbtop monitoring MySQL: the wide dashboard in a desktop terminal, and portrait mode on a phone. Pick a step to jump to it.</p>
+
+                        <div class="cast cast-desktop" data-cast>
+                            <h3 class="cast-title">In a desktop terminal</h3>
+                            <p class="cast-intro">A 134×38 terminal: pick MySQL, read a full query, drag a border to resize the windows, and open the help.</p>
+                            <div class="cast-screen">
+                                <video controls muted loop playsinline preload="none" width="1200" height="800" poster="assets/img/screencast-desktop.jpg" aria-label="Screencast: dbtop in a desktop terminal">
+                                    <source src="screenshots/dbtop-desktop-preview.mp4?v=20261210d" type="video/mp4" />
+                                    <a href="screenshots/dbtop-desktop-preview.gif?v=20261210d">Watch the desktop tour as a GIF</a>
+                                </video>
+                            </div>
+                            <div class="cast-bar">
+                                <button class="cast-toggle" type="button" hidden><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-play"></use></svg><span>Play</span></button>
+                                <span class="cast-progress" aria-hidden="true"><span></span></span>
+                                <span class="cast-time" aria-hidden="true">0:00 / 0:10</span>
+                            </div>
+                            <ol class="chapters" aria-label="Desktop tour steps">
+                                <li><button type="button" data-t="0"><span class="ch-time">0:00</span><span class="ch-label">Pick MySQL in the engine picker</span></button></li>
+                                <li><button type="button" data-t="1.8"><span class="ch-time">0:01</span><span class="ch-label">The wide dashboard, 134×38</span></button></li>
+                                <li><button type="button" data-t="4.0"><span class="ch-time">0:04</span><span class="ch-label">Read a full query (<kbd>f</kbd>)</span></button></li>
+                                <li><button type="button" data-t="6.2"><span class="ch-time">0:06</span><span class="ch-label">Drag a border to resize</span></button></li>
+                                <li><button type="button" data-t="8.2"><span class="ch-time">0:08</span><span class="ch-label">Open the help (<kbd>?</kbd>)</span></button></li>
+                            </ol>
+                        </div>
+
+                        <div class="cast cast-mobile" data-cast>
+                            <div class="cast-text">
+                                <h3 class="cast-title">On a Pixel 10, over SSH</h3>
+                                <p class="cast-intro">Recorded on a Pixel 10 in Termius, connected over SSH to <code>prod-db-01</code>. Under 80 columns dbtop switches to mobile portrait mode: one window at a time, with numbered tabs along the top. Here's what happens in the tour:</p>
+                            </div>
+                            <div class="phone-wrap">
+                                <div class="phone">
+                                    <div class="cast-screen">
+                                        <video controls muted loop playsinline preload="none" width="412" height="916" poster="assets/img/screencast-mobile.jpg" aria-label="Screencast: dbtop in portrait mode on a Pixel 10">
+                                            <source src="screenshots/dbtop-mobile-preview.mp4?v=20261210d" type="video/mp4" />
+                                            <a href="screenshots/dbtop-mobile-preview.gif?v=20261210d">Watch the mobile tour as a GIF</a>
+                                        </video>
+                                    </div>
+                                </div>
+                                <div class="cast-bar">
+                                    <button class="cast-toggle" type="button" hidden><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-play"></use></svg><span>Play</span></button>
+                                    <span class="cast-progress" aria-hidden="true"><span></span></span>
+                                    <span class="cast-time" aria-hidden="true">0:00 / 0:14</span>
+                                </div>
+                            </div>
+                            <ol class="chapters chapters-steps" aria-label="Mobile tour steps">
+                                <li><button type="button" data-t="0"><span class="ch-time">0:00</span><span class="ch-label"><b>Start</b> <span class="ch-desc">Run <code>dbtop</code> over SSH. It finds MySQL, PostgreSQL and Redis running on the server and asks which one to open.</span></span></button></li>
+                                <li><button type="button" data-t="1.4"><span class="ch-time">0:01</span><span class="ch-label"><b>Enter</b> <span class="ch-desc">Tap MySQL (or pick it with <kbd>↑</kbd> <kbd>↓</kbd> and <kbd>Enter</kbd>) to connect.</span></span></button></li>
+                                <li><button type="button" data-t="2.12"><span class="ch-time">0:02</span><span class="ch-label"><b>Active Threads</b> <span class="ch-desc">dbtop opens on <code>1:Thr</code>: every running query as a 2-line card with its user, host, database and time.</span></span></button></li>
+                                <li><button type="button" data-t="4.12"><span class="ch-time">0:04</span><span class="ch-label"><b>Navigate</b> <span class="ch-desc">Double-tap <code>2:Sys</code> in the tab bar, or press <kbd>Tab</kbd>, to move to the next window: System vs. DB.</span></span></button></li>
+                                <li><button type="button" data-t="6.2"><span class="ch-time">0:06</span><span class="ch-label"><b>QPS &amp; History</b> <span class="ch-desc"><code>3:QPS</code>: live throughput and the Braille graph, at full height.</span></span></button></li>
+                                <li><button type="button" data-t="8.32"><span class="ch-time">0:08</span><span class="ch-label"><b>DB Users</b> <span class="ch-desc"><code>4:Usr</code>: connections, QPS and memory per database user.</span></span></button></li>
+                                <li><button type="button" data-t="10.4"><span class="ch-time">0:10</span><span class="ch-label"><b>Slow Queries</b> <span class="ch-desc"><code>5:Slw</code>: the heaviest query digests, ranked.</span></span></button></li>
+                                <li><button type="button" data-t="12.52"><span class="ch-time">0:12</span><span class="ch-label"><b>Error Log</b> <span class="ch-desc"><code>6:Log</code>: the latest server warnings and errors. The footer keeps <code>?:Help</code>, <code>p:Pause</code> and <code>q:Quit</code> within reach.</span></span></button></li>
+                            </ol>
                         </div>
                     </div>
                 </div>
@@ -781,7 +899,7 @@ port=6379
         </footer>
 
         <script src="https://supermodal.nuevvo.com/dist/1.1.1/supermodal.min.js" defer></script>
-        <script src="assets/js/site.js?t=20261210_2200" defer></script>
+        <script src="assets/js/site.js?t=20261210_2330" defer></script>
 
         <!-- Google Analytics -->
         <script async src="https://www.googletagmanager.com/gtm.js?id=G-ZS46YJGYRB"></script>

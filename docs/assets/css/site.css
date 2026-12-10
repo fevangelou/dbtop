@@ -328,6 +328,79 @@ h1 {margin:0 0 1.25rem;font-size:clamp(2.35rem, 4.6vw, 4rem);font-weight:700;lin
 
 .engines span {font-family:var(--mono);font-size:0.78rem;color:var(--muted);}
 
+/* --- Screencasts --- */
+.cast + .cast {margin-top:clamp(2.5rem, 5vw, 4rem);padding-top:clamp(2.5rem, 5vw, 4rem);border-top:1px dashed var(--line);}
+
+.cast-title {margin:0 0 0.4rem;font-size:1.35rem;font-weight:600;line-height:1.3;color:var(--pale);}
+
+.cast-intro {max-width:44em;color:#CFCBE0;}
+
+.cast-screen {position:relative;}
+
+.cast-screen video {display:block;width:100%;height:auto;background:#0D0A1A;cursor:pointer;}
+
+.cast-desktop .cast-screen {--c:var(--cut);margin-top:1.25rem;padding:1px;background:linear-gradient(160deg, var(--line-strong), rgba(255, 42, 109, 0.4));clip-path:polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, var(--c) 100%, 0 calc(100% - var(--c)));}
+
+.cast-desktop video {clip-path:polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, var(--c) 100%, 0 calc(100% - var(--c)));}
+
+/* Play / pause, progress and time sit under each video, never over it */
+.cast-bar {display:flex;align-items:center;gap:0.9rem;margin-top:0.75rem;}
+
+.cast-toggle {flex:none;display:inline-flex;align-items:center;gap:0.4rem;padding:0.35rem 0.7rem;font-family:var(--mono);font-size:0.75rem;font-weight:700;color:var(--ink);background:var(--pale);border:0;border-radius:2px;cursor:pointer;}
+
+.cast-toggle:hover {background:var(--yellow);}
+
+.cast-progress {flex:1;display:block;height:2px;background:var(--dim);}
+
+.cast-time {flex:none;font-family:var(--mono);font-size:0.75rem;color:var(--muted);font-variant-numeric:tabular-nums;}
+
+.cast-progress span {display:block;height:100%;background:var(--cyan);box-shadow:0 0 8px rgba(5, 217, 232, 0.6);transform:scaleX(0);transform-origin:left;}
+
+/* Desktop tour steps run in a row under the video */
+.cast-desktop .chapters {display:grid;grid-template-columns:repeat(auto-fit, minmax(10rem, 1fr));gap:0.5rem;margin-top:1rem;}
+
+.cast-desktop .chapters button {flex-direction:column;gap:0.15rem;height:100%;border-left:0;border-top:2px solid var(--dim);}
+
+.cast-desktop .chapters button[aria-current="step"] {border-top-color:var(--cyan);}
+
+/* Mobile: what happens, step by step, beside the phone */
+.cast-mobile {display:grid;grid-template-columns:minmax(0, 1fr) auto;grid-template-areas:"text phone" "steps phone";column-gap:clamp(2rem, 5vw, 4.5rem);align-items:start;}
+
+.cast-mobile .cast-text {grid-area:text;}
+
+.cast-mobile .phone-wrap {grid-area:phone;width:min(100%, 320px);}
+
+.cast-mobile .chapters {grid-area:steps;}
+
+.phone {padding:12px 12px 14px;background:#0D0A1A;border-radius:42px;box-shadow:inset 0 0 0 1px var(--line-strong), 0 0 0 6px #0A0814, 0 0 0 7px var(--dim), 0 24px 60px rgba(5, 217, 232, 0.12);}
+
+.phone video {border-radius:30px;}
+
+.phone-wrap .cast-bar {margin-top:1.1rem;}
+
+.chapters {margin:0;padding:0;list-style:none;}
+
+.chapters button {display:flex;align-items:baseline;gap:0.75rem;width:100%;padding:0.55rem 0.75rem;font:inherit;text-align:left;color:#CFCBE0;background:none;border:0;border-left:2px solid var(--dim);cursor:pointer;}
+
+.chapters button:hover {color:var(--white);background:rgba(140, 239, 246, 0.05);}
+
+.chapters button[aria-current="step"] {color:var(--white);background:rgba(5, 217, 232, 0.08);border-left-color:var(--cyan);}
+
+.ch-time {flex:none;font-family:var(--mono);font-size:0.78rem;color:var(--muted);}
+
+.chapters button[aria-current="step"] .ch-time {color:var(--cyan);}
+
+.ch-label {font-size:1rem;line-height:1.45;}
+
+.ch-label b {color:var(--white);}
+
+.chapters-steps li + li {margin-top:0.15rem;}
+
+@media (max-width: 860px) {
+    .cast-mobile {grid-template-columns:minmax(0, 1fr);grid-template-areas:"text" "phone" "steps";}
+    .cast-mobile .phone-wrap {justify-self:center;margin:0.5rem 0 1.75rem;}
+}
+
 /* --- Engine table --- */
 
 .engine-table {border-top:1px solid var(--line);}
