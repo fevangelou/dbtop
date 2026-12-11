@@ -37,22 +37,6 @@ jobs:
           sudo apt-get install -y dpkg-dev apt-utils createrepo-c rpm gnupg
           go install github.com/goreleaser/nfpm/v2/cmd/nfpm@latest
 
-      - name: Package .deb, .rpm, and Arch .pkg.tar.zst
-        run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          if [ "${GITHUB_REF_NAME}" = "main" ]; then
-            VERSION="$(grep -E 'AppVersion\s*=' internal/config/config.go | cut -d'"' -f2)"
-          fi
-          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-
-          for ARCH in amd64 arm64; do
-            sed "s/\${GOARCH}/${ARCH}/g; s/\${VERSION}/${VERSION}/g" .nfpm.yaml > "dist/nfpm-${ARCH}.yaml"
-            "$(go env GOPATH)/bin/nfpm" package -f "dist/nfpm-${ARCH}.yaml" -p deb -t dist/
-            "$(go env GOPATH)/bin/nfpm" package -f "dist/nfpm-${ARCH}.yaml" -p rpm -t dist/
-            "$(go env GOPATH)/bin/nfpm" package -f "dist/nfpm-${ARCH}.yaml" -p archlinux -t dist/
-          done
-          (cd dist && sha256sum dbtop-linux-amd64 dbtop-linux-arm64 *.deb *.rpm *.pkg.tar.zst > SHA256SUMS)
-
       - name: Import GPG key (if configured)
         id: gpg
         env:
@@ -62,11 +46,38 @@ jobs:
           if [ -n "$GPG_PRIVATE_KEY" ]; then
             echo "$GPG_PRIVATE_KEY" | gpg --batch --import
             KEY_ID="$(gpg --list-secret-keys --with-colons | awk -F: '/^sec/{print $5; exit}')"
+            printf '%s\n' "$GPG_PRIVATE_KEY" > dist/gpg-signing.key
+            chmod 600 dist/gpg-signing.key
             echo "enabled=true" >> "$GITHUB_OUTPUT"
             echo "key_id=$KEY_ID" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Package .deb, .rpm, and Arch .pkg.tar.zst
+        env:
+          NFPM_RPM_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then
+            VERSION="$(grep -E 'AppVersion\s*=' internal/config/config.go | cut -d'"' -f2)"
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+          for ARCH in amd64 arm64; do
+            sed "s/\${GOARCH}/${ARCH}/g; s/\${VERSION}/${VERSION}/g" .nfpm.yaml > "dist/nfpm-${ARCH}.yaml"
+            if [ "${{ steps.gpg.outputs.enabled }}" = "true" ]; then
+              cat >> "dist/nfpm-${ARCH}.yaml" <<'SIGEOF'
+            signature:
+              key_file: ./dist/gpg-signing.key
+          SIGEOF
+            fi
+            "$(go env GOPATH)/bin/nfpm" package -f "dist/nfpm-${ARCH}.yaml" -p deb -t dist/
+            "$(go env GOPATH)/bin/nfpm" package -f "dist/nfpm-${ARCH}.yaml" -p rpm -t dist/
+            "$(go env GOPATH)/bin/nfpm" package -f "dist/nfpm-${ARCH}.yaml" -p archlinux -t dist/
+          done
+          rm -f dist/gpg-signing.key
+          (cd dist && sha256sum dbtop-linux-amd64 dbtop-linux-arm64 *.deb *.rpm *.pkg.tar.zst > SHA256SUMS)
 
       - name: Build universal APT & RPM repositories under docs/repos/
         env:
