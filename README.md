@@ -37,14 +37,14 @@ dbtop
 
 ---
 
-## Package Repositories (Automatic OS Updates)
+## Package Repositories (Automatic OS Updates — 64-bit `x86_64` / `arm64`)
 
-Because **dbtop** is a static zero-dependency binary (`CGO_ENABLED=0`), the universal `apt` and `rpm` repositories hosted on `dbtop.nuevvo.com` support older and newer Linux releases alike:
+Because **dbtop** is a static zero-dependency binary (`CGO_ENABLED=0`), the universal `apt` and `rpm` repositories hosted on `dbtop.nuevvo.com` support older and newer 64-bit Linux releases alike:
 
 ### Debian (10–13) & Ubuntu (18.04–26.04)
 ```bash
 curl -fsSL https://dbtop.nuevvo.com/repos/gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/dbtop.gpg
-echo "deb [signed-by=/usr/share/keyrings/dbtop.gpg] https://dbtop.nuevvo.com/repos/apt stable main" | sudo tee /etc/apt/sources.list.d/dbtop.list
+echo "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/dbtop.gpg] https://dbtop.nuevvo.com/repos/apt stable main" | sudo tee /etc/apt/sources.list.d/dbtop.list
 sudo apt update && sudo apt install dbtop
 ```
 
