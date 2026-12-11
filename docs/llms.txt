@@ -7,7 +7,7 @@ Key facts:
 - Platforms: Linux only (reads `/proc`), `x86_64` (amd64) and `aarch64` (arm64). No runtime dependencies.
 - Latest version: 1.2, released 2026-12-11 (multi-database tabs; 1.1 added slow query digests to batch mode).
 - Supported engines: MySQL 5.x/8.x/9.x, MariaDB 10.3+/11.x, Percona Server (`--mysql`); PostgreSQL 12+ (`--postgres`); Redis 6.x-8.x and Valkey 7.2+ (`--redis`); SQLite 3.x files and WAL, read-only (`--sqlite <path>`).
-- Running `dbtop` with no flags auto-detects the databases running locally. With more than one, it opens a tab bar at the top, one tab per engine, connecting on demand and polling only the active tab (switch with `[`/`]`, `←`/`→`, a click, or a tap on mobile).
+- Running `dbtop` with no flags auto-detects the databases running locally. With more than one, it opens a tab bar at the top, one tab per engine, connecting on demand and polling only the active tab (switch with `[`/`]`, `←`/`→`, a click, or a tap on mobile). SQLite needs a file path, so `--sqlite <path>` opens it on its own, without tabs.
 - Install (amd64): `curl -fsSL -o /usr/local/bin/dbtop https://github.com/fevangelou/dbtop/releases/latest/download/dbtop-linux-amd64 && chmod +x /usr/local/bin/dbtop` (use `dbtop-linux-arm64` on ARM). Build from source with Go 1.24+: `go build -o dbtop ./cmd/dbtop`.
 - Windows: System vs. DB, dbtop info, Throughput & History (Braille graph), Active Threads (filter, sort, full query, EXPLAIN, KILL), DB Users, Slow / Heavy Queries, Error Log. Richer per-user stats and query digests appear when `performance_schema`, `userstat` (MariaDB/Percona) or `pg_stat_statements` are enabled.
 - Layouts: a wide multi-pane grid (115+ columns), a tabbed medium layout (80-114 columns) and a mobile portrait layout (under 80 columns) for SSH from a phone. Mouse support: resize, focus and scroll windows.
@@ -41,6 +41,6 @@ Key facts:
 
 ## Optional
 
-- [Desktop screencast (MP4)](https://dbtop.nuevvo.com/screenshots/dbtop-desktop-preview.mp4): 8-second tour in a 134x38 terminal
+- [Desktop screencast (MP4)](https://dbtop.nuevvo.com/screenshots/dbtop-desktop-preview.mp4): 11-second tour in a 134x38 terminal, switching between engine tabs
 - [Mobile screencast (MP4)](https://dbtop.nuevvo.com/screenshots/dbtop-mobile-preview.mp4): 13-second tour in portrait mode on a phone
 - [Nuevvo](https://nuevvo.com/): the maker of dbtop

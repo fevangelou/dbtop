@@ -99,14 +99,14 @@ As a sysadmin, monitoring databases on production Linux servers usually means ju
 Two short tours of **dbtop** monitoring MySQL. Watch them with step-by-step chapters on [dbtop.nuevvo.com](https://dbtop.nuevvo.com/#screencasts).
 
 ### Desktop (`134×38` terminal)
-Scan the wide dashboard, open a full query (`f`), drag a border to resize the windows, and open the help (`?`).
+Start on the MySQL tab, switch to PostgreSQL (`]`), open a full query (`f`), drag a border to resize the windows, and open the help (`?`).
 
 ![dbtop desktop screencast](docs/screenshots/dbtop-desktop-preview.gif)
 
 *Also available as [MP4](docs/screenshots/dbtop-desktop-preview.mp4).*
 
 ### Mobile Portrait (Pixel 10, Termius over SSH)
-**dbtop** opens on **Active Threads**; double-tap the tab bar (or press `Tab`) to move through **System vs. DB**, **QPS & History**, **DB Users**, **Slow Queries** and the **Error Log**, one window at a time.
+**dbtop** opens on **Active Threads**, with the engine shown in the header (`[1/3] MySQL`); double-tap the tab bar (or press `Tab`) to move through **System vs. DB**, **QPS & History**, **DB Users**, **Slow Queries** and the **Error Log**, one window at a time.
 
 <img alt="dbtop mobile screencast on a Pixel 10" src="docs/screenshots/dbtop-mobile-preview.gif" width="320" />
 
@@ -146,7 +146,7 @@ Scan the wide dashboard, open a full query (`f`), drag a border to resize the wi
 | **SQLite** | `--sqlite <path>` | Read-only file & WAL size/growth tracking, `/proc/*/fd` scan showing OS PIDs holding the `.db`/`-wal`/`-shm` files open, table/index row counts, and `PRAGMA` inspection |
 
 ### TUI & Controls
-- **Multi-Database Tabs:** When several engines run on the same host, **dbtop** opens straight into a tab bar at the top—one tab per engine—connecting to each on demand and polling only the active tab. Switch with `[`/`]`, `←`/`→`, or a mouse click on desktop, or tap the header on mobile.
+- **Multi-Database Tabs:** When several engines run on the same host, **dbtop** opens straight into a tab bar at the top—one tab per engine—connecting to each on demand and polling only the active tab. Switch with `[`/`]`, `←`/`→`, or a mouse click on desktop, or tap the header (`[1/3] MySQL`) on mobile. SQLite is the exception: since it needs a file path, `--sqlite <path>` opens it on its own, in a single view without tabs.
 - **Braille Line Graph:** 2×4 Unicode Braille dot-matrix throughput history graph.
 - **Mouse Border Resizing:** Drag the border between **Active Threads** and the bottom row (or between the top row and **Active Threads**) to resize windows live. Press `=` to reset.
 - **Independent Per-Panel Scrolling:** Mouse wheel scrolls whichever panel you hover over; `↑`/`↓`/`j`/`k`/`PgUp`/`PgDn` scroll whichever panel is focused.
