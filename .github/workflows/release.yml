@@ -67,17 +67,17 @@ jobs:
             echo "enabled=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build universal APT & RPM repositories under docs/
+      - name: Build universal APT & RPM repositories under docs/repos/
         env:
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         run: |
-          mkdir -p docs/apt/pool/main docs/apt/dists/stable/main/binary-amd64 docs/apt/dists/stable/main/binary-arm64
-          cp dist/*.deb docs/apt/pool/main/
+          mkdir -p docs/repos/apt/pool/main docs/repos/apt/dists/stable/main/binary-amd64 docs/repos/apt/dists/stable/main/binary-arm64
+          cp dist/*.deb docs/repos/apt/pool/main/
 
-          (cd docs/apt && dpkg-scanpackages -m -a amd64 pool/main > dists/stable/main/binary-amd64/Packages)
-          gzip -9c docs/apt/dists/stable/main/binary-amd64/Packages > docs/apt/dists/stable/main/binary-amd64/Packages.gz
-          (cd docs/apt && dpkg-scanpackages -m -a arm64 pool/main > dists/stable/main/binary-arm64/Packages)
-          gzip -9c docs/apt/dists/stable/main/binary-arm64/Packages > docs/apt/dists/stable/main/binary-arm64/Packages.gz
+          (cd docs/repos/apt && dpkg-scanpackages -m -a amd64 pool/main > dists/stable/main/binary-amd64/Packages)
+          gzip -9c docs/repos/apt/dists/stable/main/binary-amd64/Packages > docs/repos/apt/dists/stable/main/binary-amd64/Packages.gz
+          (cd docs/repos/apt && dpkg-scanpackages -m -a arm64 pool/main > dists/stable/main/binary-arm64/Packages)
+          gzip -9c docs/repos/apt/dists/stable/main/binary-arm64/Packages > docs/repos/apt/dists/stable/main/binary-arm64/Packages.gz
 
           apt-ftparchive \
             -o APT::FTPArchive::Release::Origin="dbtop" \
@@ -86,18 +86,18 @@ jobs:
             -o APT::FTPArchive::Release::Codename="stable" \
             -o APT::FTPArchive::Release::Architectures="amd64 arm64" \
             -o APT::FTPArchive::Release::Components="main" \
-            release docs/apt/dists/stable > docs/apt/dists/stable/Release
+            release docs/repos/apt/dists/stable > docs/repos/apt/dists/stable/Release
 
-          mkdir -p docs/rpm/packages
-          cp dist/*.rpm docs/rpm/packages/
-          createrepo_c --general-compress-type=gz docs/rpm
+          mkdir -p docs/repos/rpm/packages
+          cp dist/*.rpm docs/repos/rpm/packages/
+          createrepo_c --general-compress-type=gz docs/repos/rpm
 
           if [ "${{ steps.gpg.outputs.enabled }}" = "true" ]; then
             KEY_ID="${{ steps.gpg.outputs.key_id }}"
-            gpg --armor --export "$KEY_ID" > docs/gpg.key
-            echo "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --default-key "$KEY_ID" -abs -o docs/apt/dists/stable/Release.gpg docs/apt/dists/stable/Release
-            echo "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --default-key "$KEY_ID" --clearsign -o docs/apt/dists/stable/InRelease docs/apt/dists/stable/Release
-            echo "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --default-key "$KEY_ID" -abs -o docs/rpm/repodata/repomd.xml.asc docs/rpm/repodata/repomd.xml
+            gpg --armor --export "$KEY_ID" > docs/repos/gpg.key
+            echo "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --default-key "$KEY_ID" -abs -o docs/repos/apt/dists/stable/Release.gpg docs/repos/apt/dists/stable/Release
+            echo "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --default-key "$KEY_ID" --clearsign -o docs/repos/apt/dists/stable/InRelease docs/repos/apt/dists/stable/Release
+            echo "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --default-key "$KEY_ID" -abs -o docs/repos/rpm/repodata/repomd.xml.asc docs/repos/rpm/repodata/repomd.xml
           fi
 
       - name: Update docs/updates/latest.json
@@ -129,8 +129,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git fetch origin main
           git checkout main
-          git add docs/apt docs/rpm docs/updates/latest.json
-          [ -f docs/gpg.key ] && git add docs/gpg.key || true
+          git add docs/repos/ docs/updates/latest.json
           git diff --cached --quiet || (git commit -m "Update APT/RPM repos and latest.json for v${VERSION}" && git push origin main)
 
       - name: Publish GitHub Release

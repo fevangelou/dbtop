@@ -43,8 +43,8 @@ Because **dbtop** is a static zero-dependency binary (`CGO_ENABLED=0`), the univ
 
 ### Debian (10–13) & Ubuntu (18.04–26.04)
 ```bash
-curl -fsSL https://dbtop.nuevvo.com/gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/dbtop.gpg
-echo "deb [signed-by=/usr/share/keyrings/dbtop.gpg] https://dbtop.nuevvo.com/apt stable main" | sudo tee /etc/apt/sources.list.d/dbtop.list
+curl -fsSL https://dbtop.nuevvo.com/repos/gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/dbtop.gpg
+echo "deb [signed-by=/usr/share/keyrings/dbtop.gpg] https://dbtop.nuevvo.com/repos/apt stable main" | sudo tee /etc/apt/sources.list.d/dbtop.list
 sudo apt update && sudo apt install dbtop
 ```
 
@@ -53,17 +53,17 @@ sudo apt update && sudo apt install dbtop
 sudo tee /etc/yum.repos.d/dbtop.repo <<'EOF'
 [dbtop]
 name=dbtop repository
-baseurl=https://dbtop.nuevvo.com/rpm
+baseurl=https://dbtop.nuevvo.com/repos/rpm
 enabled=1
 gpgcheck=1
-gpgkey=https://dbtop.nuevvo.com/gpg.key
+gpgkey=https://dbtop.nuevvo.com/repos/gpg.key
 EOF
 sudo dnf install dbtop   # or: sudo yum install dbtop
 ```
 
 ### openSUSE / SLES
 ```bash
-sudo zypper addrepo -G https://dbtop.nuevvo.com/rpm dbtop
+sudo zypper addrepo -G https://dbtop.nuevvo.com/repos/rpm dbtop
 sudo zypper refresh && sudo zypper install dbtop
 ```
 
