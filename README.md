@@ -43,7 +43,7 @@ Because **dbtop** is a static zero-dependency binary (`CGO_ENABLED=0`), the univ
 
 ### Debian (10–13) & Ubuntu (18.04–26.04)
 ```bash
-curl -fsSL https://dbtop.nuevvo.com/repos/gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/dbtop.gpg
+curl -fsSL https://dbtop.nuevvo.com/repos/gpg.asc | sudo gpg --dearmor -o /usr/share/keyrings/dbtop.gpg
 echo "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/dbtop.gpg] https://dbtop.nuevvo.com/repos/apt stable main" | sudo tee /etc/apt/sources.list.d/dbtop.list
 sudo apt update && sudo apt install dbtop
 ```
@@ -56,7 +56,7 @@ name=dbtop repository
 baseurl=https://dbtop.nuevvo.com/repos/rpm
 enabled=1
 gpgcheck=1
-gpgkey=https://dbtop.nuevvo.com/repos/gpg.key
+gpgkey=https://dbtop.nuevvo.com/repos/gpg.asc
 EOF
 sudo dnf install dbtop   # or: sudo yum install dbtop
 ```

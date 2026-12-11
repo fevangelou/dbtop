@@ -123,6 +123,9 @@ func Apply(ctx context.Context, m *Manifest, exePath string) error {
 		return fmt.Errorf("no release asset for %s", archKey)
 	}
 	expectedHash := strings.ToLower(strings.TrimSpace(m.SHA256[archKey]))
+	if expectedHash == "" {
+		return fmt.Errorf("missing SHA-256 checksum for %s in update manifest", archKey)
+	}
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, dlURL, nil)
 	if err != nil {
@@ -156,7 +159,7 @@ func Apply(ctx context.Context, m *Manifest, exePath string) error {
 	}
 
 	actualHash := hex.EncodeToString(h.Sum(nil))
-	if expectedHash != "" && actualHash != expectedHash {
+	if actualHash != expectedHash {
 		return fmt.Errorf("SHA-256 mismatch: got %s, want %s", actualHash, expectedHash)
 	}
 

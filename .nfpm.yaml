@@ -5,7 +5,7 @@ version: "${VERSION}"
 section: "utils"
 priority: "optional"
 maintainer: "Fotis Evangelou <https://github.com/fevangelou/dbtop>"
-description: "Modern, zero-dependency multi-database & system monitor TUI for Linux (MySQL, MariaDB, Percona, PostgreSQL, Redis/Valkey, SQLite)"
+description: "Modern, zero-dependency multi-database monitoring TUI for Linux (MySQL, MariaDB, Percona, PostgreSQL, Redis/Valkey, SQLite)"
 homepage: "https://dbtop.nuevvo.com"
 license: "GPL-3.0"
 

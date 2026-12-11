@@ -1472,7 +1472,7 @@ func (m Model) renderModal() string {
 		lines = []string{
 			fmt.Sprintf("%s v%s (released %s)", config.AppName, config.AppVersion, config.AppReleaseDate),
 			config.AppRepo,
-			"A modern, responsive database & system monitor for Linux.",
+			"A modern, responsive multi-database monitoring TUI for Linux.",
 			"",
 			"Layout, Mouse & Navigation",
 			"  Click / Tab / 1-6   Focus a window (or switch tabs on mobile)",

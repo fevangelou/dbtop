@@ -95,7 +95,8 @@ jobs:
 
           if [ "${{ steps.gpg.outputs.enabled }}" = "true" ]; then
             KEY_ID="${{ steps.gpg.outputs.key_id }}"
-            gpg --armor --export "$KEY_ID" > docs/repos/gpg.key
+            gpg --armor --export "$KEY_ID" > docs/repos/gpg.asc
+            cp docs/repos/gpg.asc docs/repos/gpg.key
             echo "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --default-key "$KEY_ID" -abs -o docs/repos/apt/dists/stable/Release.gpg docs/repos/apt/dists/stable/Release
             echo "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --default-key "$KEY_ID" --clearsign -o docs/repos/apt/dists/stable/InRelease docs/repos/apt/dists/stable/Release
             echo "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --default-key "$KEY_ID" -abs -o docs/repos/rpm/repodata/repomd.xml.asc docs/repos/rpm/repodata/repomd.xml
