@@ -5,14 +5,14 @@
 Key facts:
 
 - Platforms: Linux only (reads `/proc`), `x86_64` (amd64) and `aarch64` (arm64). No runtime dependencies.
-- Latest version: 1.0, released 2026-12-10.
+- Latest version: 1.1, released 2026-12-11 (batch mode now includes slow query digests).
 - Supported engines: MySQL 5.x/8.x/9.x, MariaDB 10.3+/11.x, Percona Server (`--mysql`); PostgreSQL 12+ (`--postgres`); Redis 6.x-8.x and Valkey 7.2+ (`--redis`); SQLite 3.x files and WAL, read-only (`--sqlite <path>`).
 - Running `dbtop` with no flags auto-detects the databases running locally and opens a picker when there is more than one.
 - Install (amd64): `curl -fsSL -o /usr/local/bin/dbtop https://github.com/fevangelou/dbtop/releases/latest/download/dbtop-linux-amd64 && chmod +x /usr/local/bin/dbtop` (use `dbtop-linux-arm64` on ARM). Build from source with Go 1.24+: `go build -o dbtop ./cmd/dbtop`.
 - Windows: System vs. DB, dbtop info, Throughput & History (Braille graph), Active Threads (filter, sort, full query, EXPLAIN, KILL), DB Users, Slow / Heavy Queries, Error Log. Richer per-user stats and query digests appear when `performance_schema`, `userstat` (MariaDB/Percona) or `pg_stat_statements` are enabled.
 - Layouts: a wide multi-pane grid (115+ columns), a tabbed medium layout (80-114 columns) and a mobile portrait layout (under 80 columns) for SSH from a phone. Mouse support: resize, focus and scroll windows.
 - Configuration is optional: reads `~/.my.cnf`, `~/.mytop`, `~/.dbtop.conf` and `~/.config/dbtop/config`; command-line flags override them. As `root` it can authenticate locally with no setup (MySQL client credentials, PostgreSQL peer auth, Redis `requirepass`).
-- Batch mode (`-b`) prints one snapshot to stdout and exits, for scripts and cron.
+- Batch mode (`-b`) prints one snapshot to stdout and exits, for scripts and cron, ending with the Slow / Heavy Queries digests (count, average and max latency, rows examined, full digest) when there are any.
 
 ## Docs
 
