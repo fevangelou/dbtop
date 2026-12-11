@@ -124,15 +124,6 @@ jobs:
           }
           EOF
 
-      - name: Commit updated docs/ repo & manifest to main
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git fetch origin main
-          git checkout main
-          git add docs/repos/ docs/updates/latest.json
-          git diff --cached --quiet || (git commit -m "Update APT/RPM repos and latest.json for v${VERSION}" && git push origin main)
-
       - name: Extract release notes for v${{ env.VERSION }}
         run: |
           awk -v ver="## v${VERSION}" '
@@ -155,3 +146,12 @@ jobs:
             dist/*.pkg.tar.zst
             dist/SHA256SUMS
           body_path: dist/RELEASE_NOTES.md
+
+      - name: Commit updated docs/ repo & manifest to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout main
+          git add docs/repos/ docs/updates/latest.json
+          git diff --cached --quiet || (git commit -m "Update APT/RPM repos and latest.json for v${VERSION}" && git push origin main)
