@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.1 — 2026-12-11
+
+### Improvements & Fixes
+- **Batch Mode (`-b`) Slow Query Digest:** Batch output now appends the **Slow / Heavy Queries** section (`Count`, `AvgMs`, `MaxMs`, `RowsExam`, and full untruncated `Digest`) for cron/script exports.
+- **Wrapped Full Query & Unclamped `EXPLAIN`:** Long SQL queries wrap cleanly in the `f` Full Query modal, and `e` (`EXPLAIN`) switches to vertical `\G`-style rows with comma/space wrapping when columns exceed the terminal width.
+- **Clipboard & Text Selection:** Added `y` (OSC 52 query copy) and `m` (toggle mouse capture for free text selection).
+- **Mobile & Picker Polish:** Made the DB selection picker responsive to terminal width, fixed ANSI truncation on the mobile tab bar, added mobile tab-tapping with a `Tab or 2x-tap: Switch Window` hint, and kept bottom-right footer hints visible alongside status/error messages.
+- **PostgreSQL & Redis Local Auth / Logs:** Added automatic Linux `peer` auth handling (plus `127.0.0.1:5432` fallback) and `/var/log/postgresql` / `/var/log/pgsql` log discovery for PostgreSQL, plus `requirepass` auto-loading (`redis.conf`/`valkey.conf`) and `logfile` tailing for Redis/Valkey.
+
 ## v1.0 — 2026-12-10
 
 Initial public release of **dbtop**, a modern, zero-dependency multi-database monitoring TUI for Linux, written in Go.
