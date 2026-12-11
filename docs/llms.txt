@@ -4,14 +4,16 @@
 
 Key facts:
 
-- Platforms: Linux only (reads `/proc`), `x86_64` (amd64) and `aarch64` (arm64). No runtime dependencies.
-- Latest version: 1.2, released 2026-12-11 (multi-database tabs; 1.1 added slow query digests to batch mode).
+- Platforms: 64-bit Linux only (reads `/proc`), `x86_64` (amd64) and `aarch64` (arm64). No runtime dependencies. Packages for Debian 10-13, Ubuntu 18.04-26.04, RHEL / CentOS / AlmaLinux / Rocky 7+, Fedora, openSUSE / SLES and Arch Linux.
+- Latest version: 2.0, released 2026-12-11 (self-update and APT / RPM repositories; 1.2 added multi-database tabs, 1.1 slow query digests in batch mode).
 - Supported engines: MySQL 5.x/8.x/9.x, MariaDB 10.3+/11.x, Percona Server (`--mysql`); PostgreSQL 12+ (`--postgres`); Redis 6.x-8.x and Valkey 7.2+ (`--redis`); SQLite 3.x files and WAL, read-only (`--sqlite <path>`).
 - Running `dbtop` with no flags auto-detects the databases running locally. With more than one, it opens a tab bar at the top, one tab per engine, connecting on demand and polling only the active tab (switch with `[`/`]`, `←`/`→`, a click, or a tap on mobile). SQLite needs a file path, so `--sqlite <path>` opens it on its own, without tabs.
-- Install (amd64): `curl -fsSL -o /usr/local/bin/dbtop https://github.com/fevangelou/dbtop/releases/latest/download/dbtop-linux-amd64 && chmod +x /usr/local/bin/dbtop` (use `dbtop-linux-arm64` on ARM). Build from source with Go 1.24+: `go build -o dbtop ./cmd/dbtop`.
+- Install with a package manager (Debian / Ubuntu): add the key `https://dbtop.nuevvo.com/repos/gpg.key` and the source `deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/dbtop.gpg] https://dbtop.nuevvo.com/repos/apt stable main`, then `apt install dbtop`. RHEL / Fedora / openSUSE / SLES: RPM repository at `https://dbtop.nuevvo.com/repos/rpm` (gpgcheck with the same key). Arch Linux: `pacman -U` the `.pkg.tar.zst` from the latest release.
+- Install the static binary (amd64): `curl -fsSL -o /usr/local/bin/dbtop https://github.com/fevangelou/dbtop/releases/latest/download/dbtop-linux-amd64 && chmod +x /usr/local/bin/dbtop` (use `dbtop-linux-arm64` on ARM). Build from source with Go 1.24+: `go build -o dbtop ./cmd/dbtop`.
 - Windows: System vs. DB, dbtop info, Throughput & History (Braille graph), Active Threads (filter, sort, full query, EXPLAIN, KILL), DB Users, Slow / Heavy Queries, Error Log. Richer per-user stats and query digests appear when `performance_schema`, `userstat` (MariaDB/Percona) or `pg_stat_statements` are enabled.
 - Layouts: a wide multi-pane grid (115+ columns), a tabbed medium layout (80-114 columns) and a mobile portrait layout (under 80 columns) for SSH from a phone. Mouse support: resize, focus and scroll windows.
 - Configuration is optional: reads `~/.my.cnf`, `~/.mytop`, `~/.dbtop.conf` and `~/.config/dbtop/config`; command-line flags override them. As `root` it can authenticate locally with no setup (MySQL client credentials, PostgreSQL peer auth, Redis `requirepass`).
+- Updates: package installs upgrade with the system. A downloaded binary checks `https://dbtop.nuevvo.com/updates/latest.json` 5 seconds after startup, shows `Update: vX.Y [U]` in its # dbtop window, and `U` downloads, SHA-256-verifies and replaces it. Disable with `--no-update-check` or `update_check=false`.
 - Batch mode (`-b`) prints one snapshot to stdout and exits, for scripts and cron, ending with the Slow / Heavy Queries digests (count, average and max latency, rows examined, full digest) when there are any.
 
 ## Docs
@@ -22,7 +24,7 @@ Key facts:
 
 ## Website sections
 
-- [Quick install](https://dbtop.nuevvo.com/#install): download commands for amd64 and arm64, and building from source
+- [Install](https://dbtop.nuevvo.com/#install): APT / RPM repositories, Arch packages, the static binary for amd64 and arm64, building from source, and updates
 - [Supported databases](https://dbtop.nuevvo.com/#engines): engines and versions
 - [Screenshots](https://dbtop.nuevvo.com/#screens): MySQL, PostgreSQL, Redis / Valkey, SQLite, tablet and mobile layouts
 - [Screencasts](https://dbtop.nuevvo.com/#screencasts): a desktop tour and a mobile tour (Pixel 10, Termius over SSH), with chapters

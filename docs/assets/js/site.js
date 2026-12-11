@@ -168,10 +168,13 @@
 
     const bashLine = (line) => {
         if (/^\s*#/.test(line)) return span('t-c', line);
+        // a trailing "# comment" after a command
+        const hash = line.search(/\s#/);
+        if (hash > 0) return bashLine(line.slice(0, hash)) + span('t-c', line.slice(hash));
         let first = true;
         return line.split(/(\s+)/).map((tok) => {
             if (/^\s+$/.test(tok) || tok === '') return tok;
-            if (tok === '&&' || tok === '|') { first = true; return span('t-op', tok); }
+            if (tok === '&&' || tok === '|' || /^<<'?\w+'?$/.test(tok)) { first = tok !== '|' && tok !== '&&' ? first : true; return span('t-op', tok); }
             if (first) { first = false; return span('t-cmd', tok); }
             if (/^-/.test(tok)) return span('t-flag', tok);
             if (/^https?:\/\//.test(tok)) return span('t-url', tok);
@@ -192,9 +195,24 @@
         return span('t-key', key) + span('t-eq', '=') + esc(value) + (comment ? span('t-c', comment) : '');
     };
 
+    // bash blocks may hold a here-document (e.g. a .repo file): its lines are coloured as ini, up to the delimiter
+    const bashBlock = (text) => {
+        let until = null;
+        return text.split('\n').map((line) => {
+            if (until) {
+                if (line.trim() === until) { until = null; return span('t-op', line); }
+                return iniLine(line);
+            }
+            const m = line.match(/<<\s*'?(\w+)'?/);
+            if (m) until = m[1];
+            return bashLine(line);
+        }).join('\n');
+    };
+
     document.querySelectorAll('code[data-lang]').forEach((el) => {
-        const fn = el.dataset.lang === 'ini' ? iniLine : bashLine;
-        el.innerHTML = el.textContent.split('\n').map(fn).join('\n');
+        el.innerHTML = el.dataset.lang === 'ini'
+            ? el.textContent.split('\n').map(iniLine).join('\n')
+            : bashBlock(el.textContent);
     });
 
     /* ---------- Live Braille throughput graph ---------- */
