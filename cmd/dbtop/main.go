@@ -144,4 +144,15 @@ func runBatch(eng engine.Engine, cfg config.Config) {
 			tui.Truncate(t.DB, 12), tui.Truncate(t.Command, 8), t.TimeSec,
 			tui.Truncate(t.State, 14), tui.Truncate(t.Query, 60))
 	}
+
+	if len(snap.SlowQueries) > 0 {
+		fmt.Println("\nSlow / Heavy Queries:")
+		fmt.Println(strings.Repeat("-", 80))
+		fmt.Printf("%-8s %9s %9s %10s  %s\n", "Count", "AvgMs", "MaxMs", "RowsExam", "Digest")
+		for _, sq := range snap.SlowQueries {
+			fmt.Printf("%-8s %9.1f %9.1f %10s  %s\n",
+				tui.FormatShort(sq.Count), sq.AvgLatencyMs, sq.MaxLatencyMs,
+				tui.FormatShort(sq.RowsExamined), sq.Digest)
+		}
+	}
 }
