@@ -1,0 +1,15 @@
+Package: dbtop
+Version: 2.0.0
+Architecture: arm64
+Maintainer: Fotis Evangelou <https://github.com/fevangelou/dbtop>
+Installed-Size: 17792
+Filename: pool/main/dbtop_2.0.0_arm64.deb
+Size: 6563612
+MD5sum: 44be882cfe5e653d37cd80c12f9fc8d4
+SHA1: 5f38af715a1fe0d1902673ad5ead6f98e73f73ad
+SHA256: c9b8a77691d9e85f0f563cb699a759c00703b178d30eb4b51f1a80d84611eb0e
+Section: utils
+Priority: optional
+Homepage: https://dbtop.nuevvo.com
+Description: Modern, zero-dependency multi-database & system monitor TUI for Linux (MySQL, MariaDB, Percona, PostgreSQL, Redis/Valkey, SQLite)
+
