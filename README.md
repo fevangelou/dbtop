@@ -99,14 +99,14 @@ As a sysadmin, monitoring databases on production Linux servers usually means ju
 Two short tours of **dbtop** monitoring MySQL. Watch them with step-by-step chapters on [dbtop.nuevvo.com](https://dbtop.nuevvo.com/#screencasts).
 
 ### Desktop (`134×38` terminal)
-Pick MySQL in the engine picker, scan the wide dashboard, open a full query (`f`), drag a border to resize the windows, and open the help (`?`).
+Scan the wide dashboard, open a full query (`f`), drag a border to resize the windows, and open the help (`?`).
 
 ![dbtop desktop screencast](docs/screenshots/dbtop-desktop-preview.gif)
 
 *Also available as [MP4](docs/screenshots/dbtop-desktop-preview.mp4).*
 
 ### Mobile Portrait (Pixel 10, Termius over SSH)
-Run `dbtop`, tap MySQL in the picker, then double-tap the tab bar (or press `Tab`) to move through **Active Threads**, **System vs. DB**, **QPS & History**, **DB Users**, **Slow Queries** and the **Error Log**, one window at a time.
+**dbtop** opens on **Active Threads**; double-tap the tab bar (or press `Tab`) to move through **System vs. DB**, **QPS & History**, **DB Users**, **Slow Queries** and the **Error Log**, one window at a time.
 
 <img alt="dbtop mobile screencast on a Pixel 10" src="docs/screenshots/dbtop-mobile-preview.gif" width="320" />
 
@@ -146,13 +146,14 @@ Run `dbtop`, tap MySQL in the picker, then double-tap the tab bar (or press `Tab
 | **SQLite** | `--sqlite <path>` | Read-only file & WAL size/growth tracking, `/proc/*/fd` scan showing OS PIDs holding the `.db`/`-wal`/`-shm` files open, table/index row counts, and `PRAGMA` inspection |
 
 ### TUI & Controls
+- **Multi-Database Tabs:** When several engines run on the same host, **dbtop** opens straight into a tab bar at the top—one tab per engine—connecting to each on demand and polling only the active tab. Switch with `[`/`]`, `←`/`→`, or a mouse click on desktop, or tap the header on mobile.
 - **Braille Line Graph:** 2×4 Unicode Braille dot-matrix throughput history graph.
 - **Mouse Border Resizing:** Drag the border between **Active Threads** and the bottom row (or between the top row and **Active Threads**) to resize windows live. Press `=` to reset.
 - **Independent Per-Panel Scrolling:** Mouse wheel scrolls whichever panel you hover over; `↑`/`↓`/`j`/`k`/`PgUp`/`PgDn` scroll whichever panel is focused.
 - **Wrapped Full Query & Unclamped `EXPLAIN`:** Long SQL queries wrap cleanly in the `f` Full Query modal, and `e` (`EXPLAIN`) automatically switches to vertical `\G`-style rows with comma/space wrapping when columns exceed the terminal width.
 - **Text Selection & Clipboard Copy:** Press `y` to copy the selected query via OSC 52, press `m` to toggle mouse capture off/on for normal mouse selection, or hold `Shift`+Drag anytime.
 - **Contextual Action Hints:** Displays `f:Full query  e:Explain  y:Copy  K:Kill` at the bottom-right of `# Active Threads`, keeps global shortcuts visible in the bottom-right footer, and shows a mobile-only `Tab or 2x-tap: Switch Window` hint in portrait mode (`<80` columns) where tapping/double-tapping in mobile terminals (e.g., Termius on Android/iOS) switches between windows.
-- **Batch Mode (`-b`):** Print a single clean snapshot to stdout and exit (great for scripts/cron).
+- **Batch Mode (`-b`):** Print a single clean snapshot to stdout and exit (great for scripts/cron), ending with the **Slow / Heavy Queries** digests (`Count`, `AvgMs`, `MaxMs`, `RowsExam`, and the full, untruncated `Digest`) when there are any.
 
 ---
 
@@ -217,7 +218,7 @@ Run `dbtop`, tap MySQL in the picker, then double-tap the tab bar (or press `Tab
 ### Command Line Options
 
 ```bash
-# Auto-detect local databases (opens picker if multiple are running)
+# Auto-detect local databases (one tab per engine if several are running)
 dbtop
 
 # Target a specific engine directly

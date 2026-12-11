@@ -442,8 +442,6 @@ h1 {margin:0 0 1.25rem;font-size:clamp(2.35rem, 4.6vw, 4rem);font-weight:700;lin
 
 .controls li {padding:1.25rem;background:var(--tile);border-radius:4px;}
 
-.controls .wide {grid-column:span 2;}
-
 .glyph {display:flex;align-items:center;height:4.2rem;margin:0 0 1rem;overflow:hidden;font-size:0.95rem;line-height:1.15;color:var(--cyan);text-shadow:0 0 6px rgba(5, 217, 232, 0.5);}
 
 .controls h4 {margin:0 0 0.4rem;font-size:1.1rem;font-weight:600;line-height:1.3;}
@@ -452,13 +450,14 @@ h1 {margin:0 0 1.25rem;font-size:clamp(2.35rem, 4.6vw, 4rem);font-weight:700;lin
 
 .controls p {margin:0;font-size:0.98rem;color:#CFCBE0;}
 
+.controls p code {white-space:normal;}
+
 @media (max-width: 1000px) {
     .controls {grid-template-columns:repeat(2, minmax(0, 1fr));}
 }
 
 @media (max-width: 560px) {
     .controls {grid-template-columns:minmax(0, 1fr);}
-    .controls .wide {grid-column:auto;}
 }
 
 /* --- Window map --- */
