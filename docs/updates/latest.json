@@ -8,7 +8,7 @@
     "linux-arm64": "https://github.com/fevangelou/dbtop/releases/download/v2.0/dbtop-linux-arm64"
   },
   "sha256": {
-    "linux-amd64": "9b89d64ba2b0cb4d4e6735da79b58e637194d13071bf9a895440a3c386b0c965",
-    "linux-arm64": "e770bbcfb4ba7a833d7ba5991862b647c4b573622d6c3616911de4586a6ff317"
+    "linux-amd64": "0b8a3c62b4a4cf4376bd13fca9885f6abaa921fb1ba8a0c25d33c8810fc25c0b",
+    "linux-arm64": "8381a60ee154bd8ed2ebdd0a6805d498860bb72d74843c1f751a16375fad6b67"
   }
 }

@@ -4,12 +4,12 @@ Architecture: amd64
 Maintainer: Fotis Evangelou <https://github.com/fevangelou/dbtop>
 Installed-Size: 18660
 Filename: pool/main/dbtop_2.0.0_amd64.deb
-Size: 7143086
-MD5sum: d35f0c5d228a12fba93246a114a46a6d
-SHA1: fb83dbf6d610048239d8c7ac5e615cfac0408ad2
-SHA256: b1107a70fbec8797bb698badad0ab3739529ba1770570c72b7894e451e9eb790
+Size: 7143006
+MD5sum: 65718394320a312baecf6f194a21edcb
+SHA1: 559cec534604042fe934d2fae0768488feb50523
+SHA256: df3feba735ad421f55ce7b0a4f09068c565d28a07ba0f9fe42377cc2ea8cafc6
 Section: utils
 Priority: optional
 Homepage: https://dbtop.nuevvo.com
-Description: Modern, zero-dependency multi-database & system monitor TUI for Linux (MySQL, MariaDB, Percona, PostgreSQL, Redis/Valkey, SQLite)
+Description: Modern, zero-dependency multi-database monitoring TUI for Linux (MySQL, MariaDB, Percona, PostgreSQL, Redis/Valkey, SQLite)
 
