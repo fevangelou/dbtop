@@ -14,7 +14,7 @@ import (
 // Application metadata shared by CLI and TUI.
 const (
 	AppName        = "dbtop"
-	AppVersion     = "1.1"
+	AppVersion     = "1.2"
 	AppReleaseDate = "2026-12-11"
 	AppRepo        = "https://github.com/fevangelou/dbtop"
 )

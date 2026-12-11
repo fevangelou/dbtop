@@ -1,9 +1,13 @@
 # Changelog
 
+## v1.2 — 2026-12-11
+
+### Features
+- **Multi-Database Tabs (Lazy-Connect + Active-Tab Polling):** Removed the startup picker in favor of an instant top-level database tab bar (`[`/`]`, `←`/`→`, or mouse click on desktop; header tap on mobile) that connects to each detected engine on demand and polls only the active tab.
+
 ## v1.1 — 2026-12-11
 
 ### Improvements & Fixes
-- **Multi-Database Tabs (Lazy-Connect + Active-Tab Polling):** Removed the startup picker in favor of an instant top-level database tab bar (`[`/`]`, `←`/`→`, or mouse click on desktop; header tap on mobile) that connects to each detected engine on demand and polls only the active tab.
 - **Batch Mode (`-b`) Slow Query Digest:** Batch output now appends the **Slow / Heavy Queries** section (`Count`, `AvgMs`, `MaxMs`, `RowsExam`, and full untruncated `Digest`) for cron/script exports.
 - **Wrapped Full Query & Unclamped `EXPLAIN`:** Long SQL queries wrap cleanly in the `f` Full Query modal, and `e` (`EXPLAIN`) switches to vertical `\G`-style rows with comma/space wrapping when columns exceed the terminal width.
 - **Clipboard & Text Selection:** Added `y` (OSC 52 query copy) and `m` (toggle mouse capture for free text selection).
