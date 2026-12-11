@@ -23,6 +23,7 @@ const maxHistory = 180
 type tickMsg time.Time
 
 type sampleMsg struct {
+	tabIdx  int
 	dbSnap  engine.Snapshot
 	sysSnap sysmon.Snapshot
 	err     error
@@ -76,6 +77,9 @@ const (
 
 // Model is the main Bubble Tea TUI state for dbtop.
 type Model struct {
+	tabs      []engineTab
+	activeTab int
+
 	eng       engine.Engine
 	cfg       config.Config
 	collector *sysmon.Collector
@@ -125,22 +129,34 @@ type Model struct {
 	modalScroll int
 }
 
-// NewModel creates the main TUI model.
+// NewModel creates the main TUI model for a single pre-connected engine.
 func NewModel(eng engine.Engine, cfg config.Config) Model {
+	m := newBaseModel(cfg)
+	m.eng = eng
+	if eng != nil {
+		m.tabs = []engineTab{{
+			eng:       eng,
+			cfg:       cfg,
+			collector: m.collector,
+		}}
+	}
+	return m
+}
+
+func newBaseModel(cfg config.Config) Model {
 	return Model{
-		eng:         eng,
-		cfg:         cfg,
-		collector:   sysmon.NewCollector(),
-		width:       120,
-		height:      36,
+		cfg:          cfg,
+		collector:    sysmon.NewCollector(),
+		width:        120,
+		height:       36,
 		activePanel:  panelThreads,
 		mouseEnabled: true,
 		medTab:       panelUsers,
-		topH:        10,
-		botH:        9,
-		hideIdle:    cfg.HideIdle,
-		sortBy:      cfg.SortBy,
-		reverse:     cfg.Reverse,
+		topH:         10,
+		botH:         9,
+		hideIdle:     cfg.HideIdle,
+		sortBy:       cfg.SortBy,
+		reverse:      cfg.Reverse,
 	}
 }
 
@@ -158,6 +174,12 @@ func (m *Model) SetSize(w, h int) {
 }
 
 func (m Model) Init() tea.Cmd {
+	if len(m.tabs) > 0 && m.tabs[m.activeTab].eng == nil {
+		return tea.Batch(m.connectTabCmd(m.activeTab), tickAfter(m.cfg.Delay))
+	}
+	if m.eng == nil {
+		return tickAfter(m.cfg.Delay)
+	}
 	return tea.Batch(m.doSampleCmd(), tickAfter(m.cfg.Delay))
 }
 
@@ -168,13 +190,78 @@ func tickAfter(d time.Duration) tea.Cmd {
 }
 
 func (m Model) doSampleCmd() tea.Cmd {
+	eng := m.eng
+	col := m.collector
+	tabIdx := m.activeTab
+	if len(m.tabs) > 0 && tabIdx < len(m.tabs) {
+		eng = m.tabs[tabIdx].eng
+		col = m.tabs[tabIdx].collector
+	}
+	if eng == nil {
+		return nil
+	}
 	return func() tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
 		defer cancel()
-		dbSnap, err := m.eng.Sample(ctx)
-		sysSnap := m.collector.SamplePIDs(m.eng.ServerPIDs())
-		return sampleMsg{dbSnap: dbSnap, sysSnap: sysSnap, err: err}
+		dbSnap, err := eng.Sample(ctx)
+		sysSnap := col.SamplePIDs(eng.ServerPIDs())
+		return sampleMsg{tabIdx: tabIdx, dbSnap: dbSnap, sysSnap: sysSnap, err: err}
 	}
+}
+
+func (m *Model) saveActiveTabState() {
+	if m.activeTab < 0 || m.activeTab >= len(m.tabs) {
+		return
+	}
+	t := &m.tabs[m.activeTab]
+	t.dbSnap = m.dbSnap
+	t.sysSnap = m.sysSnap
+	t.qpsHist = m.qpsHist
+	t.lastErr = m.lastErr
+	t.selectedRow = m.selectedRow
+	t.usersScroll = m.usersScroll
+	t.slowScroll = m.slowScroll
+	t.logsScroll = m.logsScroll
+}
+
+func (m *Model) loadActiveTabState() {
+	if m.activeTab < 0 || m.activeTab >= len(m.tabs) {
+		return
+	}
+	t := &m.tabs[m.activeTab]
+	m.eng = t.eng
+	m.collector = t.collector
+	m.dbSnap = t.dbSnap
+	m.sysSnap = t.sysSnap
+	m.qpsHist = t.qpsHist
+	m.lastErr = t.lastErr
+	m.selectedRow = t.selectedRow
+	m.usersScroll = t.usersScroll
+	m.slowScroll = t.slowScroll
+	m.logsScroll = t.logsScroll
+}
+
+func (m Model) switchTab(idx int) (tea.Model, tea.Cmd) {
+	if len(m.tabs) <= 1 || idx == m.activeTab || idx < 0 || idx >= len(m.tabs) {
+		return m, nil
+	}
+	m.saveActiveTabState()
+	m.activeTab = idx
+	m.loadActiveTabState()
+	m.sampling = false
+	m.status = ""
+
+	t := &m.tabs[m.activeTab]
+	if t.eng == nil && !t.connecting {
+		t.connecting = true
+		m.status = "Connecting to " + t.detected.DisplayName + "..."
+		return m, m.connectTabCmd(m.activeTab)
+	}
+	if t.eng != nil {
+		m.sampling = true
+		return m, m.doSampleCmd()
+	}
+	return m, nil
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -185,13 +272,45 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case tickMsg:
-		if !m.paused && !m.sampling {
+		if !m.paused && !m.sampling && m.eng != nil {
 			m.sampling = true
 			return m, tea.Batch(m.doSampleCmd(), tickAfter(m.cfg.Delay))
 		}
 		return m, tickAfter(m.cfg.Delay)
 
+	case connectResultMsg:
+		if msg.tabIdx < 0 || msg.tabIdx >= len(m.tabs) {
+			return m, nil
+		}
+		m.tabs[msg.tabIdx].connecting = false
+		if msg.err != nil {
+			m.tabs[msg.tabIdx].lastErr = msg.err.Error()
+			if msg.tabIdx == m.activeTab {
+				m.lastErr = msg.err.Error()
+				m.status = ""
+			}
+			return m, nil
+		}
+		m.tabs[msg.tabIdx].eng = msg.eng
+		m.tabs[msg.tabIdx].lastErr = ""
+		if msg.tabIdx == m.activeTab {
+			m.eng = msg.eng
+			m.lastErr = ""
+			m.status = ""
+			m.sampling = true
+			return m, m.doSampleCmd()
+		}
+		return m, nil
+
 	case sampleMsg:
+		if msg.tabIdx != m.activeTab {
+			if msg.tabIdx >= 0 && msg.tabIdx < len(m.tabs) && msg.err == nil {
+				m.tabs[msg.tabIdx].dbSnap = msg.dbSnap
+				m.tabs[msg.tabIdx].sysSnap = msg.sysSnap
+				m.tabs[msg.tabIdx].qpsHist = appendHist(m.tabs[msg.tabIdx].qpsHist, msg.dbSnap.Server.QPS)
+			}
+			return m, nil
+		}
 		m.sampling = false
 		if msg.err != nil {
 			m.lastErr = msg.err.Error()
@@ -360,6 +479,16 @@ func (m Model) handleNormalKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.status = "Layout reset"
 	case "tab":
 		m.activePanel = (m.activePanel + 1) % 7
+	case "[", "left":
+		if len(m.tabs) > 1 {
+			prev := (m.activeTab - 1 + len(m.tabs)) % len(m.tabs)
+			return m.switchTab(prev)
+		}
+	case "]", "right":
+		if len(m.tabs) > 1 {
+			next := (m.activeTab + 1) % len(m.tabs)
+			return m.switchTab(next)
+		}
 	case "1":
 		m.activePanel = panelThreads
 	case "2":
@@ -494,8 +623,15 @@ func (m Model) handleNormalKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+func (m Model) tabBarHeight() int {
+	if len(m.tabs) > 1 && m.width >= 80 && !m.zoomed {
+		return 1
+	}
+	return 0
+}
+
 func (m Model) effectiveHeights() (topH, midH, botH int) {
-	avail := max(15, m.height-2) // leave 1-2 lines for footer
+	avail := max(15, m.height-2-m.tabBarHeight()) // leave 1-2 lines for footer + optional DB tab bar
 	topH = m.topH
 	if topH < 5 {
 		topH = 5
@@ -553,6 +689,10 @@ func (m *Model) scrollPanel(p panelID, delta int) {
 
 func (m Model) panelAt(x, y int) panelID {
 	if m.zoomed || m.width < 80 {
+		return m.activePanel
+	}
+	y -= m.tabBarHeight()
+	if y < 0 {
 		return m.activePanel
 	}
 	topH, midH, _ := m.effectiveHeights()
@@ -619,18 +759,26 @@ func (m Model) handleMouse(msg tea.MouseMsg) (tea.Model, tea.Cmd) {
 	}
 
 	if m.width < 80 {
-		if msg.Action == tea.MouseActionPress && msg.Button == tea.MouseButtonLeft && msg.Y == 1 {
-			tabOrder := []panelID{panelThreads, panelSysDB, panelGraph, panelUsers, panelSlow, panelLogs}
-			idx := msg.X / 6
-			if idx >= 0 && idx < len(tabOrder) {
-				m.activePanel = tabOrder[idx]
+		if msg.Action == tea.MouseActionPress && msg.Button == tea.MouseButtonLeft {
+			if msg.Y == 0 && len(m.tabs) > 1 {
+				next := (m.activeTab + 1) % len(m.tabs)
+				return m.switchTab(next)
+			}
+			if msg.Y == 1 {
+				tabOrder := []panelID{panelThreads, panelSysDB, panelGraph, panelUsers, panelSlow, panelLogs}
+				idx := msg.X / 6
+				if idx >= 0 && idx < len(tabOrder) {
+					m.activePanel = tabOrder[idx]
+				}
 			}
 		}
 		return m, nil
 	}
 
+	topOffset := m.tabBarHeight()
 	topH, midH, _ := m.effectiveHeights()
-	avail := max(15, m.height-2)
+	avail := max(15, m.height-2-topOffset)
+	relY := msg.Y - topOffset
 
 	switch msg.Action {
 	case tea.MouseActionRelease:
@@ -642,11 +790,11 @@ func (m Model) handleMouse(msg tea.MouseMsg) (tea.Model, tea.Cmd) {
 
 	case tea.MouseActionMotion:
 		if m.dragging == dragTopBorder {
-			newTop := max(5, min(msg.Y+1, avail-m.botH-5))
+			newTop := max(5, min(relY+1, avail-m.botH-5))
 			m.topH = newTop
 			m.status = fmt.Sprintf("Top height: %d (press '=' to reset)", m.topH)
 		} else if m.dragging == dragBotBorder {
-			newBot := max(5, min(avail-msg.Y, avail-m.topH-5))
+			newBot := max(5, min(avail-relY, avail-m.topH-5))
 			m.botH = newBot
 			m.status = fmt.Sprintf("Bottom height: %d (press '=' to reset)", m.botH)
 		}
@@ -656,15 +804,21 @@ func (m Model) handleMouse(msg tea.MouseMsg) (tea.Model, tea.Cmd) {
 		if msg.Button != tea.MouseButtonLeft {
 			return m, nil
 		}
+		if topOffset == 1 && msg.Y == 0 {
+			if idx := m.tabAtX(msg.X); idx >= 0 {
+				return m.switchTab(idx)
+			}
+			return m, nil
+		}
 		// Check if press is on the border between Top and Threads
-		if msg.Y == topH-1 || msg.Y == topH {
+		if relY == topH-1 || relY == topH {
 			m.dragging = dragTopBorder
 			m.status = "Dragging top border..."
 			return m, nil
 		}
 		// Check if press is on the border between Threads and Bottom
 		botStart := topH + midH
-		if msg.Y == botStart-1 || msg.Y == botStart {
+		if relY == botStart-1 || relY == botStart {
 			m.dragging = dragBotBorder
 			m.status = "Dragging bottom border..."
 			return m, nil
@@ -732,6 +886,9 @@ func (m Model) renderWide() string {
 	// Middle: Active Threads gets remaining height
 	threadsBox := m.box(m.threadsTitle(), panelThreads, m.width, midH, m.renderThreadsTable(m.width-4, midH-3))
 
+	if len(m.tabs) > 1 {
+		return lipgloss.JoinVertical(lipgloss.Left, m.renderTabBar(), topRow, threadsBox, botRow)
+	}
 	return lipgloss.JoinVertical(lipgloss.Left, topRow, threadsBox, botRow)
 }
 
@@ -760,7 +917,44 @@ func (m Model) renderMedium() string {
 
 	threadsBox := m.box(m.threadsTitle(), panelThreads, m.width, midH, m.renderThreadsTable(m.width-4, midH-3))
 
+	if len(m.tabs) > 1 {
+		return lipgloss.JoinVertical(lipgloss.Left, m.renderTabBar(), topRow, threadsBox, botBox)
+	}
 	return lipgloss.JoinVertical(lipgloss.Left, topRow, threadsBox, botBox)
+}
+
+func (m Model) renderTabBar() string {
+	var parts []string
+	for i, t := range m.tabs {
+		label := fmt.Sprintf(" %s ", t.detected.DisplayName)
+		if i == m.activeTab {
+			st := lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("229")).Background(lipgloss.Color("57"))
+			parts = append(parts, st.Render(label))
+		} else {
+			st := lipgloss.NewStyle().Foreground(lipgloss.Color("248")).Background(lipgloss.Color("235"))
+			parts = append(parts, st.Render(label))
+		}
+	}
+	left := strings.Join(parts, " ")
+	right := lipgloss.NewStyle().Foreground(lipgloss.Color("244")).Render("[ / ] or ←/→: Switch DB")
+	leftW := lipgloss.Width(left)
+	rightW := lipgloss.Width(right)
+	if leftW+rightW+2 <= m.width {
+		return left + strings.Repeat(" ", m.width-leftW-rightW) + right
+	}
+	return ansi.Truncate(left, m.width, "…")
+}
+
+func (m Model) tabAtX(x int) int {
+	pos := 0
+	for i, t := range m.tabs {
+		w := len([]rune(t.detected.DisplayName)) + 2
+		if x >= pos && x < pos+w {
+			return i
+		}
+		pos += w + 1
+	}
+	return -1
 }
 
 func (m Model) renderMobile() string {
@@ -768,7 +962,15 @@ func (m Model) renderMobile() string {
 	hdrStyle := lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("86"))
 	subStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("245"))
 
-	header := hdrStyle.Render(fmt.Sprintf("%s %s", srv.Flavor, srv.Version)) +
+	flavorName := srv.Flavor
+	if flavorName == "" && m.activeTab < len(m.tabs) {
+		flavorName = m.tabs[m.activeTab].detected.DisplayName
+	}
+	dbSwitch := ""
+	if len(m.tabs) > 1 {
+		dbSwitch = fmt.Sprintf("[%d/%d] ", m.activeTab+1, len(m.tabs))
+	}
+	header := hdrStyle.Render(fmt.Sprintf("%s%s %s", dbSwitch, flavorName, srv.Version)) +
 		subStyle.Render(fmt.Sprintf(" • %.0f QPS • DB %.0f%% CPU %s",
 			srv.QPS, m.sysSnap.Process.CPUPercent, FormatBytes(m.sysSnap.Process.RSSBytes)))
 
@@ -1180,6 +1382,7 @@ func (m Model) renderModal() string {
 			"",
 			"Layout, Mouse & Navigation",
 			"  Click / Tab / 1-6   Focus a window (or switch tabs on mobile)",
+			"  [ / ] or ← / →      Switch database engine tab (when multiple running)",
 			"  Drag Borders        Drag top/bottom borders up or down to resize windows",
 			"  Mouse Wheel         Scroll inside whichever window you hover over",
 			"  ↑/↓ or j/k, PgUp/Dn Scroll inside the currently focused window",

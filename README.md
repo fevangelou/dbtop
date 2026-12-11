@@ -43,7 +43,7 @@ As a sysadmin, monitoring databases on production Linux servers usually means ju
 
 **dbtop** solves this with:
 - **Zero runtime dependencies:** A single static Go binary—drop it onto Debian, Ubuntu, RHEL, AlmaLinux, Rocky, or Alpine and run it immediately.
-- **One tool for multiple engines:** Automatically detects locally running **MySQL / MariaDB / Percona**, **PostgreSQL**, and **Redis / Valkey** instances, and greets you with an interactive picker when multiple engines run on the same host (or launch directly with `--mysql`, `--postgres`, `--redis`, `--sqlite`).
+- **One tool for multiple engines:** Automatically detects locally running **MySQL / MariaDB / Percona**, **PostgreSQL**, and **Redis / Valkey** instances and opens directly into a tabbed dashboard—lazy-connecting to each engine on demand and polling only the active tab (`[`/`]`, `←`/`→`, or mouse click to switch).
 - **System vs. DB resource comparison:** Reads Linux `/proc` directly to show system-wide CPU/RAM/Swap/Load side-by-side with the database's own CPU, RSS memory, OS threads, and disk I/O.
 - **Responsive desktop & mobile portrait TUI:** Multi-pane `btop`-style grid on wide screens, tabbed card layout on narrow mobile SSH screens (`<80` columns)—no more switching to landscape just to read a query.
 - **Mouse-friendly:** Drag horizontal window borders to resize panes, click to focus, and scroll independently inside any window.
@@ -115,9 +115,6 @@ Run `dbtop`, tap MySQL in the picker, then double-tap the tab bar (or press `Tab
 ---
 
 ## Screenshots
-
-### Multi-Engine Auto-Discovery Picker
-![dbtop Engine Picker](docs/screenshots/dbtop-picker.png)
 
 ### PostgreSQL
 ![dbtop PostgreSQL](docs/screenshots/dbtop-postgres.png)
@@ -334,6 +331,7 @@ port=6379
 | Key | Action |
 | :--- | :--- |
 | `Tab` / `1`–`6` | Focus panel (or switch tabs in mobile portrait mode) |
+| `[` / `]` or `←` / `→` | Switch database engine tab (when multiple engines are running) |
 | `z` / `=` | Zoom focused panel full-screen / Reset layout sizes |
 | `m` | Toggle mouse capture (for free text selection, or hold `Shift`+Drag) |
 | `y` | Copy selected thread's SQL query to clipboard (OSC 52) |

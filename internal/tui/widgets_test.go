@@ -6,6 +6,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/fevangelou/dbtop/internal/config"
+	"github.com/fevangelou/dbtop/internal/discovery"
 	"github.com/fevangelou/dbtop/internal/engine"
 	"github.com/fevangelou/dbtop/internal/sysmon"
 )
@@ -102,5 +103,31 @@ func TestWrapLines(t *testing.T) {
 	wrapped := wrapLines([]string{"SELECT a, b, c, d FROM my_table WHERE x = 1"}, 15)
 	if len(wrapped) < 3 {
 		t.Fatalf("expected wrapped query to span >=3 lines, got %v", wrapped)
+	}
+}
+
+func TestMultiTabSwitching(t *testing.T) {
+	m := NewTabbedModel([]discovery.DetectedEngine{
+		{Kind: config.EngineMySQL, DisplayName: "MySQL", Supported: true},
+		{Kind: config.EnginePostgres, DisplayName: "PostgreSQL", Supported: true},
+		{Kind: config.EngineRedis, DisplayName: "Redis", Supported: true},
+	}, config.DefaultConfig())
+	m.SetSize(140, 40)
+	if len(m.tabs) != 3 || m.tabBarHeight() != 1 {
+		t.Fatalf("expected 3 tabs and tabBarHeight=1, got %d / %d", len(m.tabs), m.tabBarHeight())
+	}
+
+	// Switch forward with ']'
+	next, _ := m.handleNormalKey(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{']'}})
+	m = next.(Model)
+	if m.activeTab != 1 {
+		t.Fatalf("expected activeTab=1 after ']', got %d", m.activeTab)
+	}
+
+	// Switch backward with '['
+	next, _ = m.handleNormalKey(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'['}})
+	m = next.(Model)
+	if m.activeTab != 0 {
+		t.Fatalf("expected activeTab=0 after '[', got %d", m.activeTab)
 	}
 }

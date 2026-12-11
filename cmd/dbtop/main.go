@@ -43,38 +43,72 @@ func main() {
 		cfg.HasPassword = true
 	}
 
-	// Auto-discover local DBs when no explicit engine flag was passed
+	// Build engine list: auto-discover local DBs, or use explicit engine flag
+	var detected []discovery.DetectedEngine
 	if cfg.Engine == config.EngineAuto {
-		detected := discovery.DetectLocalEngines()
-		switch len(detected) {
-		case 0:
-			cfg.Engine = config.EngineMySQL
-		case 1:
-			cfg.SelectDetected(detected[0].Kind, detected[0].Socket, detected[0].Host, detected[0].Port)
-		default:
-			if cfg.BatchMode || !term.IsTerminal(os.Stdout.Fd()) {
-				for _, d := range detected {
-					if d.Supported {
-						cfg.SelectDetected(d.Kind, d.Socket, d.Host, d.Port)
-						break
-					}
-				}
-			} else {
-				chosen, aborted, err := tui.RunEnginePicker(detected)
-				if err != nil {
-					fmt.Fprintf(os.Stderr, "Picker error: %v\n", err)
-					os.Exit(1)
-				}
-				if aborted || chosen == nil {
-					return
-				}
-				cfg.SelectDetected(chosen.Kind, chosen.Socket, chosen.Host, chosen.Port)
-			}
+		detected = discovery.DetectLocalEngines()
+		if len(detected) == 0 {
+			detected = []discovery.DetectedEngine{{
+				Kind:        config.EngineMySQL,
+				DisplayName: "MySQL",
+				Host:        cfg.Host,
+				Port:        cfg.Port,
+				Socket:      cfg.Socket,
+				Supported:   true,
+			}}
 		}
+	} else {
+		name := strings.ToUpper(string(cfg.Engine))
+		switch cfg.Engine {
+		case config.EngineMySQL:
+			name = "MySQL"
+		case config.EnginePostgres:
+			name = "PostgreSQL"
+		case config.EngineRedis:
+			name = "Redis"
+		case config.EngineSQLite:
+			name = "SQLite"
+		}
+		detected = []discovery.DetectedEngine{{
+			Kind:        cfg.Engine,
+			DisplayName: name,
+			Host:        cfg.Host,
+			Port:        cfg.Port,
+			Socket:      cfg.Socket,
+			Supported:   true,
+		}}
 	}
 
+	if cfg.BatchMode {
+		for _, d := range detected {
+			if d.Supported {
+				cfg.SelectDetected(d.Kind, d.Socket, d.Host, d.Port)
+				if d.Kind == config.EngineSQLite && d.Socket != "" {
+					cfg.Database = d.Socket
+				}
+				break
+			}
+		}
+		runBatchMode(cfg)
+		return
+	}
+
+	m := tui.NewTabbedModel(detected, cfg)
+	p := tea.NewProgram(m, tea.WithAltScreen(), tea.WithMouseCellMotion())
+	finalModel, err := p.Run()
+	if fm, ok := finalModel.(tui.Model); ok {
+		fm.CloseAll()
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "TUI error: %v\n", err)
+		os.Exit(1)
+	}
+}
+
+func runBatchMode(cfg config.Config) {
 	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
 	var eng engine.Engine
+	var err error
 	switch cfg.Engine {
 	case config.EngineMySQL:
 		eng, err = mysql.Connect(ctx, cfg)
@@ -96,16 +130,7 @@ func main() {
 	}
 	defer eng.Close()
 
-	if cfg.BatchMode {
-		runBatch(eng, cfg)
-		return
-	}
-
-	p := tea.NewProgram(tui.NewModel(eng, cfg), tea.WithAltScreen(), tea.WithMouseCellMotion())
-	if _, err := p.Run(); err != nil {
-		fmt.Fprintf(os.Stderr, "TUI error: %v\n", err)
-		os.Exit(1)
-	}
+	runBatch(eng, cfg)
 }
 
 func runBatch(eng engine.Engine, cfg config.Config) {
