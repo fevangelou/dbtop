@@ -83,6 +83,13 @@ func NewTabbedModel(detected []discovery.DetectedEngine, baseCfg config.Config) 
 	return m
 }
 
+// SetActiveTabForPreview sets activeTab directly (for static preview rendering).
+func (m *Model) SetActiveTabForPreview(idx int) {
+	if idx >= 0 && idx < len(m.tabs) {
+		m.activeTab = idx
+	}
+}
+
 // CloseAll closes all connected database engines cleanly.
 func (m Model) CloseAll() {
 	for i := range m.tabs {
