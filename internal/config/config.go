@@ -14,9 +14,10 @@ import (
 // Application metadata shared by CLI and TUI.
 const (
 	AppName        = "dbtop"
-	AppVersion     = "1.2"
+	AppVersion     = "2.0"
 	AppReleaseDate = "2026-12-11"
 	AppRepo        = "https://github.com/fevangelou/dbtop"
+	AppUpdateURL   = "https://dbtop.nuevvo.com/updates/latest.json"
 )
 
 // EngineKind identifies the database engine type.
@@ -49,8 +50,9 @@ type Config struct {
 	Reverse    bool
 	NoColor    bool
 	ForceColor bool
-	SlowThresh int // seconds
-	LongThresh int // seconds
+	SlowThresh    int // seconds
+	LongThresh    int // seconds
+	NoUpdateCheck bool
 
 	ShowVersion bool
 
@@ -148,9 +150,10 @@ func Load(args []string) (Config, error) {
 		flagReverse  bool
 		flagNoColor  bool
 		flagColor    bool
-		flagSlow     int
-		flagLong     int
-		flagVersion  bool
+		flagSlow      int
+		flagLong      int
+		flagNoUpdate  bool
+		flagVersion   bool
 	)
 
 	fs.BoolVar(&flagMySQL, "mysql", false, "Connect to MySQL / MariaDB / Percona")
@@ -186,6 +189,7 @@ func Load(args []string) (Config, error) {
 	fs.BoolVar(&flagColor, "color", false, "Force color output")
 	fs.IntVar(&flagSlow, "slow", 0, "Slow query threshold in seconds")
 	fs.IntVar(&flagLong, "long", 0, "Long query threshold in seconds")
+	fs.BoolVar(&flagNoUpdate, "no-update-check", false, "Disable background update check")
 	fs.BoolVar(&flagVersion, "version", false, "Print version and exit")
 
 	fs.Usage = func() {
@@ -299,6 +303,9 @@ func Load(args []string) (Config, error) {
 	if setFlags["long"] && flagLong > 0 {
 		cfg.LongThresh = flagLong
 	}
+	if flagNoUpdate {
+		cfg.NoUpdateCheck = true
+	}
 	cfg.ShowVersion = flagVersion
 
 	return cfg, nil
@@ -367,6 +374,10 @@ func loadINIFile(path string, allowedSections []string, cfg *Config) error {
 			cfg.HideIdle = val == "1" || strings.EqualFold(val, "true") || strings.EqualFold(val, "yes")
 		case "sort":
 			cfg.SortBy = strings.ToLower(val)
+		case "update_check":
+			if val == "0" || strings.EqualFold(val, "false") || strings.EqualFold(val, "no") {
+				cfg.NoUpdateCheck = true
+			}
 		}
 	}
 	return scanner.Err()

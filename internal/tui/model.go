@@ -16,11 +16,24 @@ import (
 	"github.com/fevangelou/dbtop/internal/config"
 	"github.com/fevangelou/dbtop/internal/engine"
 	"github.com/fevangelou/dbtop/internal/sysmon"
+	"github.com/fevangelou/dbtop/internal/updater"
 )
 
 const maxHistory = 180
 
 type tickMsg time.Time
+
+type updateCheckDelayMsg struct{}
+
+type updateCheckResultMsg struct {
+	manifest  *updater.Manifest
+	hasUpdate bool
+}
+
+type selfUpdateResultMsg struct {
+	version string
+	err     error
+}
 
 type sampleMsg struct {
 	tabIdx  int
@@ -57,6 +70,7 @@ const (
 	inputFilterHost
 	inputSetDelay
 	inputConfirmKill
+	inputConfirmUpdate
 )
 
 type modalKind int
@@ -120,10 +134,12 @@ type Model struct {
 	reverse    bool
 
 	// Interactive prompt & modal
-	inMode     inputMode
-	inBuf      string
-	killTarget uint64
-	modal      modalKind
+	inMode      inputMode
+	inBuf       string
+	killTarget  uint64
+	availUpdate *updater.Manifest
+	updateExe   string
+	modal       modalKind
 	modalTitle string
 	modalLines []string
 	modalScroll int
@@ -174,13 +190,19 @@ func (m *Model) SetSize(w, h int) {
 }
 
 func (m Model) Init() tea.Cmd {
+	var cmds []tea.Cmd
 	if len(m.tabs) > 0 && m.tabs[m.activeTab].eng == nil {
-		return tea.Batch(m.connectTabCmd(m.activeTab), tickAfter(m.cfg.Delay))
+		cmds = append(cmds, m.connectTabCmd(m.activeTab))
+	} else if m.eng != nil {
+		cmds = append(cmds, m.doSampleCmd())
 	}
-	if m.eng == nil {
-		return tickAfter(m.cfg.Delay)
+	cmds = append(cmds, tickAfter(m.cfg.Delay))
+	if !m.cfg.NoUpdateCheck {
+		cmds = append(cmds, tea.Tick(5*time.Second, func(time.Time) tea.Msg {
+			return updateCheckDelayMsg{}
+		}))
 	}
-	return tea.Batch(m.doSampleCmd(), tickAfter(m.cfg.Delay))
+	return tea.Batch(cmds...)
 }
 
 func tickAfter(d time.Duration) tea.Cmd {
@@ -277,6 +299,32 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, tea.Batch(m.doSampleCmd(), tickAfter(m.cfg.Delay))
 		}
 		return m, tickAfter(m.cfg.Delay)
+
+	case updateCheckDelayMsg:
+		return m, func() tea.Msg {
+			ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+			defer cancel()
+			man, hasUpd, err := updater.Check(ctx, config.AppUpdateURL, config.AppVersion)
+			if err != nil {
+				return updateCheckResultMsg{}
+			}
+			return updateCheckResultMsg{manifest: man, hasUpdate: hasUpd}
+		}
+
+	case updateCheckResultMsg:
+		if msg.hasUpdate && msg.manifest != nil {
+			m.availUpdate = msg.manifest
+		}
+		return m, nil
+
+	case selfUpdateResultMsg:
+		if msg.err != nil {
+			m.status = "Update failed: " + msg.err.Error()
+			return m, nil
+		}
+		m.availUpdate = nil
+		m.status = fmt.Sprintf("Updated to v%s — restart dbtop!", msg.version)
+		return m, nil
 
 	case connectResultMsg:
 		if msg.tabIdx < 0 || msg.tabIdx >= len(m.tabs) {
@@ -381,6 +429,8 @@ func (m Model) handleModalKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 	case "m":
 		return m.toggleMouse()
+	case "U":
+		return m.triggerUpdate()
 	}
 	return m, nil
 }
@@ -425,6 +475,19 @@ func (m Model) handleInputKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				}
 			}
 			m.status = "Kill cancelled"
+		case inputConfirmUpdate:
+			if strings.EqualFold(val, "y") || strings.EqualFold(val, "yes") {
+				man := m.availUpdate
+				exe := m.updateExe
+				m.status = fmt.Sprintf("Downloading dbtop v%s...", man.Version)
+				return m, func() tea.Msg {
+					ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+					defer cancel()
+					err := updater.Apply(ctx, man, exe)
+					return selfUpdateResultMsg{version: man.Version, err: err}
+				}
+			}
+			m.status = "Update cancelled"
 		}
 		return m, nil
 	case "backspace":
@@ -463,6 +526,8 @@ func (m Model) handleNormalKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.zoomed = !m.zoomed
 	case "m":
 		return m.toggleMouse()
+	case "U":
+		return m.triggerUpdate()
 	case "y":
 		if len(threads) > 0 && m.selectedRow < len(threads) {
 			q := threads[m.selectedRow].Query
@@ -1120,6 +1185,27 @@ func (m Model) renderGraphContent(w, sparkH int) string {
 	return strings.Join(out, "\n")
 }
 
+func (m Model) triggerUpdate() (tea.Model, tea.Cmd) {
+	if m.availUpdate == nil {
+		m.status = fmt.Sprintf("dbtop v%s is up to date", config.AppVersion)
+		return m, nil
+	}
+	exe, canSelf := updater.CanSelfUpdate()
+	if !canSelf {
+		m.status = fmt.Sprintf("v%s available! Upgrade via apt/dnf/curl (or run with sudo)", m.availUpdate.Version)
+		return m, nil
+	}
+	m.updateExe = exe
+	m.inMode = inputConfirmUpdate
+	m.inBuf = ""
+	return m, nil
+}
+
+// SetUpdateForPreview populates a mock available update (for preview screenshots).
+func (m *Model) SetUpdateForPreview(ver string) {
+	m.availUpdate = &updater.Manifest{Version: ver}
+}
+
 func (m Model) renderAboutContent(w int) string {
 	nameStyle := lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("86"))
 	dimStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("245"))
@@ -1128,13 +1214,19 @@ func (m Model) renderAboutContent(w int) string {
 		stateStr = lipgloss.NewStyle().Foreground(lipgloss.Color("214")).Render("PAUSED")
 	}
 
+	updLine := fmt.Sprintf("%s (%.1fs)", stateStr, m.cfg.Delay.Seconds())
+	if m.availUpdate != nil {
+		updStyle := lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("220"))
+		updLine = updStyle.Render(Truncate(fmt.Sprintf("Update: v%s [U]", m.availUpdate.Version), w))
+	}
+
 	lines := []string{
 		nameStyle.Render(config.AppName) + " " + dimStyle.Render("v"+config.AppVersion),
 		dimStyle.Render("Rel: " + config.AppReleaseDate),
 		"",
 		Truncate(strings.TrimPrefix(config.AppRepo, "https://"), w),
 		"",
-		fmt.Sprintf("%s (%.1fs)", stateStr, m.cfg.Delay.Seconds()),
+		updLine,
 	}
 	return strings.Join(lines, "\n")
 }
@@ -1334,6 +1426,8 @@ func (m Model) renderFooter() string {
 			prompt = "Delay (sec): "
 		case inputConfirmKill:
 			prompt = fmt.Sprintf("Kill thread %d? (y/N): ", m.killTarget)
+		case inputConfirmUpdate:
+			prompt = fmt.Sprintf("Update dbtop to v%s? (y/N): ", m.availUpdate.Version)
 		}
 		return lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("229")).Render(prompt + m.inBuf + "█")
 	}
@@ -1405,6 +1499,7 @@ func (m Model) renderModal() string {
 			"  i                   Toggle hiding idle (Sleep) threads",
 			"  o / O               Cycle sort column / Reverse sort order",
 			"  s / p               Change refresh interval / Pause live updates",
+			"  U                   Self-update dbtop when a new release is available",
 			"  q / Ctrl+C          Quit dbtop",
 		}
 	} else {

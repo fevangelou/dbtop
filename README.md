@@ -4,7 +4,7 @@
 
 # dbtop
 
-**Latest Version:** **v1.2** — released on December 11, 2026 ([CHANGELOG](CHANGELOG.md))
+**Latest Version:** **v2.0** — released on December 11, 2026 ([CHANGELOG](CHANGELOG.md))
 
 A modern take on database monitoring, in a responsive `htop`/`btop`-like terminal UI (TUI) for Linux—inspired by [mytop](https://github.com/fevangelou/mytop) and [btop/bpytop](https://github.com/aristocratos/bpytop).
 
@@ -34,6 +34,41 @@ dbtop
 ```
 
 *(If you prefer building from source with Go 1.24+: `git clone https://github.com/fevangelou/dbtop && cd dbtop && go build -o dbtop ./cmd/dbtop`.)*
+
+---
+
+## Package Repositories (Automatic OS Updates)
+
+Because **dbtop** is a static zero-dependency binary (`CGO_ENABLED=0`), the universal `apt` and `rpm` repositories hosted on `dbtop.nuevvo.com` support older and newer Linux releases alike:
+
+### Debian (10–13) & Ubuntu (18.04–26.04)
+```bash
+curl -fsSL https://dbtop.nuevvo.com/gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/dbtop.gpg
+echo "deb [signed-by=/usr/share/keyrings/dbtop.gpg] https://dbtop.nuevvo.com/apt stable main" | sudo tee /etc/apt/sources.list.d/dbtop.list
+sudo apt update && sudo apt install dbtop
+```
+
+### RHEL / CentOS / AlmaLinux / Rocky (7+) & Fedora
+```bash
+sudo tee /etc/yum.repos.d/dbtop.repo <<'EOF'
+[dbtop]
+name=dbtop repository
+baseurl=https://dbtop.nuevvo.com/rpm
+enabled=1
+gpgcheck=1
+gpgkey=https://dbtop.nuevvo.com/gpg.key
+EOF
+sudo dnf install dbtop   # or: sudo yum install dbtop
+```
+
+### openSUSE / SLES
+```bash
+sudo zypper addrepo -G https://dbtop.nuevvo.com/rpm dbtop
+sudo zypper refresh && sudo zypper install dbtop
+```
+
+### Arch Linux
+Download the `.pkg.tar.zst` package from [GitHub Releases](https://github.com/fevangelou/dbtop/releases/latest) and install with `sudo pacman -U dbtop-*.pkg.tar.zst`.
 
 ---
 
@@ -254,6 +289,7 @@ dbtop --mysql -b
 | `-r` | Reverse sort order |
 | `--slow <sec>` | Slow query highlight threshold (default: `10`s) |
 | `--long <sec>` | Long query highlight threshold (default: `120`s) |
+| `--no-update-check` | Disable background version update check |
 | `--version` | Print version and exit |
 
 ### Configuration Files
@@ -348,6 +384,7 @@ port=6379
 | `i` | Toggle hiding idle (`Sleep`) threads |
 | `o` / `O` | Cycle sort column / Reverse sort order |
 | `s` / `p` | Change refresh interval / Pause live updates |
+| `U` | Self-update `dbtop` when a new release is available (SHA-256 verified) |
 | `?` | Open Help |
 | `q` / `Ctrl+C` | Quit |
 

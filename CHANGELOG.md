@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.0 — 2026-12-11
+
+### Features
+- **Background Update Check & Self-Update (`U`):** Checks `https://dbtop.nuevvo.com/updates/latest.json` 5 seconds after startup (disable with `--no-update-check` or `update_check=false`), displays `Update: vX.Y [U]` in the `# dbtop` window when a newer version is available, verifies the SHA-256 checksum, and atomically replaces the binary (or shows the package-manager upgrade command if installed in `/usr/bin/dbtop`).
+- **Universal APT / RPM Repository & Distro Packaging Workflow:** Added `.nfpm.yaml` and `.github/workflows/release.yml` to build `.deb` (Ubuntu 18.04–26.04, Debian 10–13), `.rpm` (RHEL/CentOS/AlmaLinux/Rocky 7+, Fedora, openSUSE/SLES), and `.pkg.tar.zst` (Arch Linux) packages, and publish GPG-signed `docs/apt/` and `docs/rpm/` repositories alongside `docs/updates/latest.json`.
+
 ## v1.2 — 2026-12-11
 
 ### Features

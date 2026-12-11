@@ -1,0 +1,146 @@
+name: Release & Package Repo
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+
+      - name: Run tests
+        run: go test -v ./...
+
+      - name: Build static Linux binaries
+        run: |
+          mkdir -p dist
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dist/dbtop-linux-amd64 ./cmd/dbtop
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o dist/dbtop-linux-arm64 ./cmd/dbtop
+          (cd dist && sha256sum dbtop-linux-amd64 dbtop-linux-arm64 > SHA256SUMS)
+
+      - name: Install nFPM and repo tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev apt-utils createrepo-c rpm gnupg
+          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@latest
+
+      - name: Package .deb, .rpm, and Arch .pkg.tar.zst
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then
+            VERSION="$(grep -E 'AppVersion\s*=' internal/config/config.go | cut -d'"' -f2)"
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+          for ARCH in amd64 arm64; do
+            GOARCH="$ARCH" VERSION="$VERSION" "$(go env GOPATH)/bin/nfpm" package -f .nfpm.yaml -p deb -t dist/
+            GOARCH="$ARCH" VERSION="$VERSION" "$(go env GOPATH)/bin/nfpm" package -f .nfpm.yaml -p rpm -t dist/
+            GOARCH="$ARCH" VERSION="$VERSION" "$(go env GOPATH)/bin/nfpm" package -f .nfpm.yaml -p archlinux -t dist/
+          done
+          (cd dist && sha256sum dbtop-linux-amd64 dbtop-linux-arm64 *.deb *.rpm *.pkg.tar.zst > SHA256SUMS)
+
+      - name: Import GPG key (if configured)
+        id: gpg
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          if [ -n "$GPG_PRIVATE_KEY" ]; then
+            echo "$GPG_PRIVATE_KEY" | gpg --batch --import
+            KEY_ID="$(gpg --list-secret-keys --with-colons | awk -F: '/^sec/{print $5; exit}')"
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "key_id=$KEY_ID" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build universal APT & RPM repositories under docs/
+        env:
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          mkdir -p docs/apt/pool/main docs/apt/dists/stable/main/binary-amd64 docs/apt/dists/stable/main/binary-arm64
+          cp dist/*.deb docs/apt/pool/main/
+
+          (cd docs/apt && dpkg-scanpackages -m -a amd64 pool/main > dists/stable/main/binary-amd64/Packages)
+          gzip -9c docs/apt/dists/stable/main/binary-amd64/Packages > docs/apt/dists/stable/main/binary-amd64/Packages.gz
+          (cd docs/apt && dpkg-scanpackages -m -a arm64 pool/main > dists/stable/main/binary-arm64/Packages)
+          gzip -9c docs/apt/dists/stable/main/binary-arm64/Packages > docs/apt/dists/stable/main/binary-arm64/Packages.gz
+
+          apt-ftparchive \
+            -o APT::FTPArchive::Release::Origin="dbtop" \
+            -o APT::FTPArchive::Release::Label="dbtop" \
+            -o APT::FTPArchive::Release::Suite="stable" \
+            -o APT::FTPArchive::Release::Codename="stable" \
+            -o APT::FTPArchive::Release::Architectures="amd64 arm64" \
+            -o APT::FTPArchive::Release::Components="main" \
+            release docs/apt/dists/stable > docs/apt/dists/stable/Release
+
+          mkdir -p docs/rpm/packages
+          cp dist/*.rpm docs/rpm/packages/
+          createrepo_c --general-compress-type=gz docs/rpm
+
+          if [ "${{ steps.gpg.outputs.enabled }}" = "true" ]; then
+            KEY_ID="${{ steps.gpg.outputs.key_id }}"
+            gpg --armor --export "$KEY_ID" > docs/gpg.key
+            echo "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --default-key "$KEY_ID" -abs -o docs/apt/dists/stable/Release.gpg docs/apt/dists/stable/Release
+            echo "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --default-key "$KEY_ID" --clearsign -o docs/apt/dists/stable/InRelease docs/apt/dists/stable/Release
+            echo "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --default-key "$KEY_ID" -abs -o docs/rpm/repodata/repomd.xml.asc docs/rpm/repodata/repomd.xml
+          fi
+
+      - name: Update docs/updates/latest.json
+        run: |
+          mkdir -p docs/updates
+          SHA_AMD64="$(sha256sum dist/dbtop-linux-amd64 | awk '{print $1}')"
+          SHA_ARM64="$(sha256sum dist/dbtop-linux-arm64 | awk '{print $1}')"
+          TODAY="$(date -u +%Y-%m-%d)"
+          cat > docs/updates/latest.json <<EOF
+          {
+            "version": "${VERSION}",
+            "release_date": "${TODAY}",
+            "url": "https://github.com/fevangelou/dbtop/releases/tag/v${VERSION}",
+            "notes": "See CHANGELOG.md for release details",
+            "assets": {
+              "linux-amd64": "https://github.com/fevangelou/dbtop/releases/download/v${VERSION}/dbtop-linux-amd64",
+              "linux-arm64": "https://github.com/fevangelou/dbtop/releases/download/v${VERSION}/dbtop-linux-arm64"
+            },
+            "sha256": {
+              "linux-amd64": "${SHA_AMD64}",
+              "linux-arm64": "${SHA_ARM64}"
+            }
+          }
+          EOF
+
+      - name: Commit updated docs/ repo & manifest to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout main
+          git add docs/apt docs/rpm docs/updates/latest.json
+          [ -f docs/gpg.key ] && git add docs/gpg.key || true
+          git diff --cached --quiet || (git commit -m "Update APT/RPM repos and latest.json for v${VERSION}" && git push origin main)
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/dbtop-linux-amd64
+            dist/dbtop-linux-arm64
+            dist/*.deb
+            dist/*.rpm
+            dist/*.pkg.tar.zst
+            dist/SHA256SUMS
+          body_path: CHANGELOG.md

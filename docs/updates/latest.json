@@ -1,0 +1,14 @@
+{
+  "version": "2.0",
+  "release_date": "2026-12-11",
+  "url": "https://github.com/fevangelou/dbtop/releases/tag/v2.0",
+  "notes": "Self-update check, universal apt/rpm repo, and multi-DB tabs",
+  "assets": {
+    "linux-amd64": "https://github.com/fevangelou/dbtop/releases/download/v2.0/dbtop-linux-amd64",
+    "linux-arm64": "https://github.com/fevangelou/dbtop/releases/download/v2.0/dbtop-linux-arm64"
+  },
+  "sha256": {
+    "linux-amd64": "",
+    "linux-arm64": ""
+  }
+}
