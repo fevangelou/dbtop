@@ -46,9 +46,10 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
           for ARCH in amd64 arm64; do
-            GOARCH="$ARCH" VERSION="$VERSION" "$(go env GOPATH)/bin/nfpm" package -f .nfpm.yaml -p deb -t dist/
-            GOARCH="$ARCH" VERSION="$VERSION" "$(go env GOPATH)/bin/nfpm" package -f .nfpm.yaml -p rpm -t dist/
-            GOARCH="$ARCH" VERSION="$VERSION" "$(go env GOPATH)/bin/nfpm" package -f .nfpm.yaml -p archlinux -t dist/
+            sed "s/\${GOARCH}/${ARCH}/g; s/\${VERSION}/${VERSION}/g" .nfpm.yaml > "dist/nfpm-${ARCH}.yaml"
+            "$(go env GOPATH)/bin/nfpm" package -f "dist/nfpm-${ARCH}.yaml" -p deb -t dist/
+            "$(go env GOPATH)/bin/nfpm" package -f "dist/nfpm-${ARCH}.yaml" -p rpm -t dist/
+            "$(go env GOPATH)/bin/nfpm" package -f "dist/nfpm-${ARCH}.yaml" -p archlinux -t dist/
           done
           (cd dist && sha256sum dbtop-linux-amd64 dbtop-linux-arm64 *.deb *.rpm *.pkg.tar.zst > SHA256SUMS)
 
