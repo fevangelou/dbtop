@@ -213,7 +213,7 @@
         <link rel="preload" href="assets/fonts/chakra-petch-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="preload" href="assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="stylesheet" href="https://supermodal.nuevvo.com/dist/1.1.1/supermodal.min.css" />
-        <link rel="stylesheet" href="assets/css/site.css?t=20261211_1500" />
+        <link rel="stylesheet" href="assets/css/site.css?t=20261211_1600" />
         <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
     </head>
@@ -278,12 +278,47 @@
                 <div class="wrap">
                     <div class="pane">
                         <h2 class="pane-title">Install (Linux)</h2>
-                        <p class="pane-lead">Install from the dbtop package repository and get updates with the rest of your system, or drop the single static binary anywhere. Both work on any 64-bit Linux, <code>x86_64</code> or <code>arm64</code>.</p>
+                        <p class="pane-lead">Install dbtop from its package repository and get updates with the rest of your system, or drop the single static binary anywhere. Both work on any 64-bit Linux, <code>x86_64</code> or <code>arm64</code>.</p>
 
-                        <h3 class="sub sub-first">With your package manager</h3>
-                        <p class="install-intro">Signed APT and RPM repositories, hosted on dbtop.nuevvo.com. dbtop is one static binary with no dependencies, so the same packages work on older and newer releases alike.</p>
-                        <div class="tabs" data-tabs>
-                            <div class="tablist" role="tablist" aria-label="Linux distribution">
+                        <div class="repo-feature">
+                            <h3 class="repo-title"><span class="tag">New in v2.0</span> One repository for every Linux family</h3>
+                            <p class="install-intro">Signed APT and RPM repositories on dbtop.nuevvo.com, plus Arch Linux packages. Install dbtop like any other package and it upgrades with the rest of your system. It's one static binary with no dependencies, so the same packages work on older and newer releases alike. Pick your distribution:</p>
+                            <div class="distros">
+                                <div class="distro-group">
+                                    <p class="distro-pm">APT</p>
+                                    <ul>
+                                        <li><button type="button" class="distro" data-tab="tab-apt" aria-controls="panel-apt"><i class="logo" style="mask-image:url(assets/img/distros/debian.svg)"></i><strong>Debian</strong><span>10–13</span></button></li>
+                                        <li><button type="button" class="distro" data-tab="tab-apt" aria-controls="panel-apt"><i class="logo" style="mask-image:url(assets/img/distros/ubuntu.svg)"></i><strong>Ubuntu</strong><span>18.04–26.04</span></button></li>
+                                    </ul>
+                                </div>
+                                <div class="distro-group">
+                                    <p class="distro-pm">DNF / YUM</p>
+                                    <ul>
+                                        <li><button type="button" class="distro" data-tab="tab-rpm" aria-controls="panel-rpm"><i class="logo" style="mask-image:url(assets/img/distros/redhat.svg)"></i><strong>RHEL</strong><span>7+</span></button></li>
+                                        <li><button type="button" class="distro" data-tab="tab-rpm" aria-controls="panel-rpm"><i class="logo" style="mask-image:url(assets/img/distros/centos.svg)"></i><strong>CentOS</strong><span>7+</span></button></li>
+                                        <li><button type="button" class="distro" data-tab="tab-rpm" aria-controls="panel-rpm"><i class="logo" style="mask-image:url(assets/img/distros/almalinux.svg)"></i><strong>AlmaLinux</strong><span>8+</span></button></li>
+                                        <li><button type="button" class="distro" data-tab="tab-rpm" aria-controls="panel-rpm"><i class="logo" style="mask-image:url(assets/img/distros/rockylinux.svg)"></i><strong>Rocky Linux</strong><span>8+</span></button></li>
+                                        <li><button type="button" class="distro" data-tab="tab-rpm" aria-controls="panel-rpm"><i class="logo" style="mask-image:url(assets/img/distros/fedora.svg)"></i><strong>Fedora</strong></button></li>
+                                    </ul>
+                                </div>
+                                <div class="distro-group">
+                                    <p class="distro-pm">Zypper</p>
+                                    <ul>
+                                        <li><button type="button" class="distro" data-tab="tab-zypper" aria-controls="panel-zypper"><i class="logo" style="mask-image:url(assets/img/distros/opensuse.svg)"></i><strong>openSUSE</strong></button></li>
+                                        <li><button type="button" class="distro" data-tab="tab-zypper" aria-controls="panel-zypper"><i class="logo" style="mask-image:url(assets/img/distros/suse.svg)"></i><strong>SLES</strong></button></li>
+                                    </ul>
+                                </div>
+                                <div class="distro-group">
+                                    <p class="distro-pm">pacman</p>
+                                    <ul>
+                                        <li><button type="button" class="distro" data-tab="tab-arch" aria-controls="panel-arch"><i class="logo" style="mask-image:url(assets/img/distros/archlinux.svg)"></i><strong>Arch Linux</strong></button></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tabs" data-tabs id="repo-tabs">
+                            <div class="tablist" role="tablist" aria-label="Package manager">
                                 <button role="tab" id="tab-apt" aria-controls="panel-apt" aria-selected="true">Debian / Ubuntu</button>
                                 <button role="tab" id="tab-rpm" aria-controls="panel-rpm" aria-selected="false" tabindex="-1">RHEL / Fedora</button>
                                 <button role="tab" id="tab-zypper" aria-controls="panel-zypper" aria-selected="false" tabindex="-1">openSUSE / SLES</button>
@@ -292,7 +327,7 @@
                             <div role="tabpanel" id="panel-apt" aria-labelledby="tab-apt">
                                 <p class="screen-caption">Debian 10–13 and Ubuntu 18.04–26.04: add the signing key and the repository, then install.</p>
                                 <div class="cmd cmd-block">
-                                    <pre><code id="cmd-apt" data-lang="bash">curl -fsSL https://dbtop.nuevvo.com/repos/gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/dbtop.gpg
+                                    <pre><code id="cmd-apt" data-lang="bash">curl -fsSL https://dbtop.nuevvo.com/repos/gpg.asc | sudo gpg --dearmor -o /usr/share/keyrings/dbtop.gpg
 echo "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/dbtop.gpg] https://dbtop.nuevvo.com/repos/apt stable main" | sudo tee /etc/apt/sources.list.d/dbtop.list
 sudo apt update &amp;&amp; sudo apt install dbtop</code></pre>
                                     <button class="copy" type="button" data-copy="cmd-apt"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-clipboard"></use></svg><span>Copy</span></button>
@@ -307,7 +342,7 @@ name=dbtop repository
 baseurl=https://dbtop.nuevvo.com/repos/rpm
 enabled=1
 gpgcheck=1
-gpgkey=https://dbtop.nuevvo.com/repos/gpg.key
+gpgkey=https://dbtop.nuevvo.com/repos/gpg.asc
 EOF
 sudo dnf install dbtop   # or: sudo yum install dbtop</code></pre>
                                     <button class="copy" type="button" data-copy="cmd-rpm"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-clipboard"></use></svg><span>Copy</span></button>
@@ -328,6 +363,16 @@ sudo zypper refresh &amp;&amp; sudo zypper install dbtop</code></pre>
                                     <button class="copy" type="button" data-copy="cmd-arch"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-clipboard"></use></svg><span>Copy</span></button>
                                 </div>
                             </div>
+                        </div>
+
+                        <div class="migrate" id="migrate">
+                            <h3>Upgrading from v1.x? Remove the old binary first</h3>
+                            <p>The <code>curl</code> install of v1.0–v1.2 put dbtop in <code>/usr/local/bin/dbtop</code>, and packages install to <code>/usr/bin/dbtop</code>. <code>/usr/local/bin</code> comes first in <code>$PATH</code>, so <b>as long as the old binary is there, it runs instead of the packaged one</b>. Before switching to <code>apt</code>, <code>dnf</code>, <code>zypper</code> or <code>pacman</code>, remove it:</p>
+                            <div class="cmd cmd-block">
+                                <pre><code id="cmd-migrate" data-lang="bash">sudo rm -f /usr/local/bin/dbtop &amp;&amp; hash -r</code></pre>
+                                <button class="copy" type="button" data-copy="cmd-migrate"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-clipboard"></use></svg><span>Copy</span></button>
+                            </div>
+                            <p>Rather stay on the standalone binary? Re-run the <code>curl</code> command below to upgrade it to v2.0. From v2.0 on, pressing <kbd>U</kbd> inside dbtop handles future updates.</p>
                         </div>
 
                         <h3 class="sub">Or as a single binary</h3>
@@ -1016,12 +1061,12 @@ port=6379
                 </div>
                 <div class="colophon">
                     <span>Copyright © 2010 - 2026 Nuevvo Webware P.C. Released under the <a href="https://github.com/fevangelou/dbtop/blob/main/LICENSE">GNU General Public License v3.0</a>.</span>
-                    <span>Fonts: Chakra Petch, JetBrains Mono (OFL). Lightbox: <a href="https://supermodal.nuevvo.com/">SuperModal.js</a> (MIT). Icons: <a href="https://icons.getbootstrap.com/">Bootstrap Icons</a> (MIT), database logos mostly from <a href="https://simpleicons.org/">Simple Icons</a> (CC0). Database names and logos are trademarks of their respective owners.</span>
+                    <span>Fonts: Chakra Petch, JetBrains Mono (OFL). Lightbox: <a href="https://supermodal.nuevvo.com/">SuperModal.js</a> (MIT). Icons: <a href="https://icons.getbootstrap.com/">Bootstrap Icons</a> (MIT), database and Linux distribution logos mostly from <a href="https://simpleicons.org/">Simple Icons</a> (CC0). Product names and logos are trademarks of their respective owners.</span>
                 </div>
             </div>
         </footer>
 
-        <script src="assets/js/site.js?t=20261211_1500" defer></script>
+        <script src="assets/js/site.js?t=20261211_1600" defer></script>
         <script src="https://supermodal.nuevvo.com/dist/1.1.1/supermodal.min.js" defer></script>
 
         <!-- Google Analytics -->

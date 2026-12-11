@@ -278,6 +278,52 @@ h1 {margin:0 0 1.25rem;font-size:clamp(2.35rem, 4.6vw, 4rem);font-weight:700;lin
 
 .install-intro {max-width:48em;margin-bottom:1rem;color:#CFCBE0;}
 
+/* v2.0 repository feature: distro logos grouped by package manager; each tile selects its command tab */
+.repo-feature {--c:16px;margin:0.25rem 0 1.25rem;padding:1.4rem 1.5rem 1.2rem;background:linear-gradient(160deg, rgba(5, 217, 232, 0.08), rgba(255, 42, 109, 0.05)), var(--tile);box-shadow:inset 0 0 0 1px var(--line-strong);clip-path:polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, var(--c) 100%, 0 calc(100% - var(--c)));}
+
+.repo-title {display:flex;flex-wrap:wrap;align-items:center;gap:0.4rem 0.75rem;margin:0 0 0.6rem;font-size:clamp(1.25rem, 2.2vw, 1.55rem);font-weight:600;line-height:1.25;color:var(--white);}
+
+.repo-title .tag {margin:0;}
+
+.distros {margin-top:0.5rem;}
+
+.distro-group {display:grid;grid-template-columns:7.5rem minmax(0, 1fr);gap:0.75rem 1rem;align-items:center;padding:0.7rem 0;border-top:1px dashed var(--line);}
+
+.distro-pm {margin:0;font-family:var(--mono);font-size:0.8rem;font-weight:700;color:var(--cyan);}
+
+.distro-group ul {display:flex;flex-wrap:wrap;gap:0.5rem;margin:0;padding:0;list-style:none;}
+
+.distro {display:flex;flex-direction:column;align-items:center;width:7.4rem;min-height:6.6rem;padding:0.8rem 0.5rem 0.6rem;font:inherit;text-align:center;color:var(--white);background:#0D0A1A;border:1px solid var(--dim);border-radius:4px;cursor:pointer;}
+
+.distro:hover {border-color:var(--pale);}
+
+.distro[aria-current="true"] {border-color:var(--cyan);background:rgba(5, 217, 232, 0.08);box-shadow:0 0 14px rgba(5, 217, 232, 0.25);}
+
+.distro .logo {width:34px;height:34px;margin-bottom:0.55rem;}
+
+.distro strong {font-size:0.95rem;line-height:1.25;}
+
+.distro span {font-family:var(--mono);font-size:0.7rem;color:var(--muted);}
+
+@media (max-width: 600px) {
+    .repo-feature {padding:1.1rem 1rem 1rem;}
+    .distro-group {grid-template-columns:minmax(0, 1fr);gap:0.5rem;}
+    .distro-group ul {display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));}
+    .distro-group li {display:flex;}
+    .distro {width:100%;}
+}
+
+/* Moving from the v1.x curl binary to a package: essential, so it gets the alert treatment */
+.migrate {margin:1.5rem 0 0.5rem;padding:1.1rem 1.3rem;background:rgba(249, 240, 2, 0.05);border-left:3px solid var(--yellow);border-radius:0 4px 4px 0;}
+
+.migrate h3 {margin:0 0 0.5rem;font-size:1.15rem;font-weight:600;color:var(--yellow);}
+
+.migrate p {max-width:52em;margin:0 0 0.75rem;font-size:1rem;color:#CFCBE0;}
+
+.migrate p:last-child {margin:0.75rem 0 0;}
+
+.migrate .cmd {max-width:34rem;}
+
 .updates {max-width:52em;padding:1.1rem 1.3rem;background:var(--tile);border-left:3px solid var(--cyan);border-radius:0 4px 4px 0;}
 
 .updates p {margin:0 0 0.75rem;font-size:1rem;color:#CFCBE0;}

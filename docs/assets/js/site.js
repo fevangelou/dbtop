@@ -75,6 +75,30 @@
         });
     });
 
+    /* ---------- Install: distro tiles select their package-manager tab ---------- */
+    const repoTabs = document.getElementById('repo-tabs');
+    if (repoTabs) {
+        const tiles = [...document.querySelectorAll('.distro[data-tab]')];
+        const sync = () => {
+            const cur = repoTabs.querySelector('[role="tab"][aria-selected="true"]');
+            tiles.forEach((t) => {
+                if (cur && t.dataset.tab === cur.id) t.setAttribute('aria-current', 'true');
+                else t.removeAttribute('aria-current');
+            });
+        };
+        tiles.forEach((t) => t.addEventListener('click', () => {
+            const tab = document.getElementById(t.dataset.tab);
+            if (!tab) return;
+            tab.click();
+            sync();
+            repoTabs.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+        }));
+        // keep the tiles in step when the tabs are used directly (click or arrow keys)
+        repoTabs.addEventListener('click', () => setTimeout(sync));
+        repoTabs.addEventListener('keydown', () => setTimeout(sync));
+        sync();
+    }
+
     /* ---------- Screencasts: loop while in view, play/pause, chapters ---------- */
     document.querySelectorAll('[data-cast]').forEach((cast) => {
         const video = cast.querySelector('video');
