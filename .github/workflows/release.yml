@@ -132,6 +132,17 @@ jobs:
           git add docs/repos/ docs/updates/latest.json
           git diff --cached --quiet || (git commit -m "Update APT/RPM repos and latest.json for v${VERSION}" && git push origin main)
 
+      - name: Extract release notes for v${{ env.VERSION }}
+        run: |
+          awk -v ver="## v${VERSION}" '
+            $0 ~ "^" ver "([[:space:]]|$)" { in_sec=1; print; next }
+            in_sec && /^## v/ { exit }
+            in_sec { print }
+          ' CHANGELOG.md > dist/RELEASE_NOTES.md
+          if [ ! -s dist/RELEASE_NOTES.md ]; then
+            echo "dbtop v${VERSION}" > dist/RELEASE_NOTES.md
+          fi
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -142,4 +153,4 @@ jobs:
             dist/*.rpm
             dist/*.pkg.tar.zst
             dist/SHA256SUMS
-          body_path: CHANGELOG.md
+          body_path: dist/RELEASE_NOTES.md
