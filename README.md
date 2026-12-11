@@ -70,6 +70,13 @@ sudo zypper refresh && sudo zypper install dbtop
 ### Arch Linux
 Download the `.pkg.tar.zst` package from [GitHub Releases](https://github.com/fevangelou/dbtop/releases/latest) and install with `sudo pacman -U dbtop-*.pkg.tar.zst`.
 
+### Migrating from a manual `curl` install (`v1.0`–`v1.2`)
+OS packages install to `/usr/bin/dbtop`, whereas the manual `curl` command installs to `/usr/local/bin/dbtop` (which takes precedence in `$PATH`). If you are switching to `apt`, `dnf`, `zypper`, or `pacman`, remove the old manual binary first:
+```bash
+sudo rm -f /usr/local/bin/dbtop && hash -r
+```
+*(If you prefer staying on the standalone `/usr/local/bin/dbtop` binary, simply re-run the `curl` one-liner to upgrade to `v2.0`—from `v2.0` onward, pressing `U` inside `dbtop` handles future updates automatically.)*
+
 ---
 
 ## Why dbtop?
