@@ -30,9 +30,14 @@ curl -fsSL -o /usr/local/bin/dbtop https://github.com/fevangelou/dbtop/releases/
 
 ### BSD (FreeBSD, OpenBSD, NetBSD)
 ```bash
-# FreeBSD (amd64 / arm64)
+# FreeBSD (or dbtop-freebsd-arm64)
 fetch -o /usr/local/bin/dbtop https://github.com/fevangelou/dbtop/releases/latest/download/dbtop-freebsd-amd64 && chmod +x /usr/local/bin/dbtop
-# (Replace freebsd-amd64 with freebsd-arm64, openbsd-amd64, openbsd-arm64, or netbsd-amd64)
+
+# OpenBSD (or dbtop-openbsd-arm64)
+ftp -o /usr/local/bin/dbtop https://github.com/fevangelou/dbtop/releases/latest/download/dbtop-openbsd-amd64 && chmod +x /usr/local/bin/dbtop
+
+# NetBSD (amd64 only)
+mkdir -p /usr/local/bin && ftp -o /usr/local/bin/dbtop https://github.com/fevangelou/dbtop/releases/latest/download/dbtop-netbsd-amd64 && chmod +x /usr/local/bin/dbtop
 ```
 
 Run anywhere:
@@ -40,13 +45,13 @@ Run anywhere:
 dbtop
 ```
 
-*(If you prefer building from source with Go 1.24+: `git clone https://github.com/fevangelou/dbtop && cd dbtop && go build -o dbtop ./cmd/dbtop`.)*
+*(If you prefer building from source with Go 1.26+: `git clone https://github.com/fevangelou/dbtop && cd dbtop && go build -o dbtop ./cmd/dbtop`.)*
 
 ---
 
 ## Package Repositories (Automatic OS Updates — 64-bit `x86_64` / `arm64`)
 
-Because **dbtop** is a static zero-dependency binary (`CGO_ENABLED=0`), the universal `apt` and `rpm` repositories hosted on `dbtop.nuevvo.com` support older and newer 64-bit Linux releases alike:
+Because **dbtop** is a static zero-dependency binary (`CGO_ENABLED=0`), the universal `apt` and `rpm` repositories hosted on `dbtop.nuevvo.com` support older and newer 64-bit Linux releases alike. FreeBSD has its own native `pkg` repository:
 
 ### Debian (10–13) & Ubuntu (18.04–26.04)
 ```bash
@@ -92,23 +97,25 @@ sudo pkg update && sudo pkg install dbtop
 #### Why FreeBSD has a native repository (while OpenBSD & NetBSD use direct binaries)
 Each BSD variant uses a distinct package manager, archive format, and signing model: FreeBSD uses `pkg` (`.pkg` + `pkg repo`), OpenBSD uses `pkg_add` with `signify` keys and strict release-coupled `PKG_PATH` directories, and NetBSD uses `pkgin`/`pkg_summary`. Because **dbtop** is a single static `CGO_ENABLED=0` binary with built-in SHA-256 verified self-updating (`U`), maintaining a native repository makes the most sense for FreeBSD's `pkg`, while OpenBSD and NetBSD stay clean and zero-friction via direct binary install + `U` self-update.
 
-### Migrating from a manual `curl` install (`v1.0`–`v1.2`)
-OS packages install to `/usr/bin/dbtop`, whereas the manual `curl` command installs to `/usr/local/bin/dbtop` (which takes precedence in `$PATH`). If you are switching to `apt`, `dnf`, `zypper`, or `pacman`, remove the old manual binary first:
+### Migrating from a manual `curl` install to a package
+Linux packages install to `/usr/bin/dbtop`, whereas the manual `curl` command installs to `/usr/local/bin/dbtop` (which takes precedence in `$PATH`). If you are switching to `apt`, `dnf`, `zypper`, or `pacman`, remove the old manual binary first:
 ```bash
 sudo rm -f /usr/local/bin/dbtop && hash -r
 ```
-*(If you prefer staying on the standalone `/usr/local/bin/dbtop` binary, simply re-run the `curl` one-liner to upgrade to `v2.0`—from `v2.0` onward, pressing `U` inside `dbtop` handles future updates automatically.)*
+*(If you prefer staying on the standalone `/usr/local/bin/dbtop` binary, `v2.0` and newer update themselves when you press `U` inside `dbtop`; on `v1.x`, re-run the `curl` one-liner once to get there.)*
+
+On FreeBSD, the `pkg` package and the manual binary share the same path (`/usr/local/bin/dbtop`). If you installed with `pkg`, upgrade with `sudo pkg upgrade dbtop` rather than `U`, so `pkg` keeps track of the file it installed.
 
 ---
 
 ## Why dbtop?
 
-As a sysadmin, monitoring databases on production Linux servers usually means juggling fragmented tools (`mytop`, `innotop`, `pg_top`, `redis-cli --stat`) or fighting distro package conflicts (`DBD::mysql` vs `DBD::MariaDB`, `libmysqlclient` vs `MariaDB-common`, PEP 668 Python restrictions, or missing C compilers).
+As a sysadmin, monitoring databases on production servers usually means juggling fragmented tools (`mytop`, `innotop`, `pg_top`, `redis-cli --stat`) or fighting distro package conflicts (`DBD::mysql` vs `DBD::MariaDB`, `libmysqlclient` vs `MariaDB-common`, PEP 668 Python restrictions, or missing C compilers).
 
 **dbtop** solves this with:
 - **Zero runtime dependencies:** A single static Go binary—drop it onto Debian, Ubuntu, RHEL, AlmaLinux, Rocky, Alpine, FreeBSD, OpenBSD, or NetBSD and run it immediately.
 - **One tool for multiple engines:** Automatically detects locally running **MySQL / MariaDB / Percona**, **PostgreSQL**, **SQL Server**, **Oracle DB**, **ClickHouse**, and **Redis / Valkey** instances and opens directly into a tabbed dashboard—lazy-connecting to each engine on demand and polling only the active tab (`[`/`]`, `←`/`→`, or mouse click to switch).
-- **System vs. DB resource comparison:** Reads Linux `/proc` or BSD `sysctl`/`ps` directly to show system-wide CPU/RAM/Swap/Load side-by-side with the database's own CPU, RSS memory, OS threads, and disk I/O.
+- **System vs. DB resource comparison:** Reads Linux `/proc` or BSD `sysctl`/`ps` directly to show system-wide CPU/RAM/Swap/Load side-by-side with the database's own CPU, RSS memory, and OS threads (plus disk I/O on Linux).
 - **Responsive desktop & mobile portrait TUI:** Multi-pane `btop`-style grid on wide screens, tabbed card layout on narrow mobile SSH screens (`<80` columns)—no more switching to landscape just to read a query.
 - **Mouse-friendly:** Drag horizontal window borders to resize panes, click to focus, and scroll independently inside any window.
 
@@ -177,7 +184,7 @@ As a sysadmin, monitoring databases on production Linux servers usually means ju
 
 ## Screencasts
 
-Two short tours of **dbtop** monitoring MySQL. Watch them with step-by-step chapters on [dbtop.nuevvo.com](https://dbtop.nuevvo.com/#screencasts).
+Two short tours of **dbtop** on a server running MySQL, PostgreSQL, and Redis. Watch them with step-by-step chapters on [dbtop.nuevvo.com](https://dbtop.nuevvo.com/#screencasts).
 
 ### Desktop (`134×38` terminal)
 Start on the MySQL tab, switch to PostgreSQL (`]`), open a full query (`f`), drag a border to resize the windows, and open the help (`?`).
@@ -236,7 +243,7 @@ Start on the MySQL tab, switch to PostgreSQL (`]`), open a full query (`f`), dra
 | **Percona Server** | `--mysql` | Automatic Percona flavor detection, `USER_STATISTICS`, and full MySQL-compatible monitoring |
 | **PostgreSQL** | `--postgres` | `pg_stat_activity`, `pg_stat_database` (TPS & buffer hit %), `EXPLAIN`, `pg_terminate_backend`, `pg_stat_statements`, `pg_settings`, recovery/replica lag, `pg_current_logfile()`, multi-PID CPU/RAM aggregation |
 | **Redis / Valkey** | `--redis` | `INFO ALL` (ops/sec, hit %, net I/O, replication), `CLIENT LIST`, `CLIENT KILL ID`, `SLOWLOG GET`, `CONFIG GET *`, `cmdstat_*` summary |
-| **SQLite** | `--sqlite <path>` | Read-only file & WAL size/growth tracking, `/proc/*/fd` scan showing OS PIDs holding the `.db`/`-wal`/`-shm` files open, table/index row counts, and `PRAGMA` inspection |
+| **SQLite** | `--sqlite <path>` | Read-only file & WAL size/growth tracking, OS PIDs holding the `.db`/`-wal`/`-shm` files open (`/proc/*/fd` on Linux, `fstat` on BSD), table/index row counts, and `PRAGMA` inspection |
 | **SQL Server** | `--mssql` | `sys.dm_exec_sessions` / `sys.dm_exec_requests`, blocking session lock tree, Batch Requests/sec & Buffer Cache Hit %, `sys.dm_exec_query_stats`, `xp_readerrorlog`, `sys.dm_exec_query_plan` (`EXPLAIN`), `KILL`, `sys.configurations` |
 | **Oracle DB** | `--oracle` | `v$session` + `v$sql` (including `blocking_session` lock tree), `v$sysstat`, `v$diag_alert_ext`, `DBMS_XPLAN.DISPLAY_CURSOR` (`EXPLAIN`), `ALTER SYSTEM KILL SESSION`, `v$parameter` |
 | **ClickHouse** | `--clickhouse` | `system.processes`, `system.events` / `system.metrics`, `system.query_log`, `system.text_log`, `EXPLAIN`, `KILL QUERY`, `system.settings` |
@@ -248,9 +255,9 @@ Start on the MySQL tab, switch to PostgreSQL (`]`), open a full query (`f`), dra
 - **Independent Per-Panel Scrolling:** Mouse wheel scrolls whichever panel you hover over; `↑`/`↓`/`j`/`k`/`PgUp`/`PgDn` scroll whichever panel is focused.
 - **Wrapped Full Query & Unclamped `EXPLAIN`:** Long SQL queries wrap cleanly in the `f` Full Query modal, and `e` (`EXPLAIN`) automatically switches to vertical `\G`-style rows with comma/space wrapping when columns exceed the terminal width.
 - **Text Selection & Clipboard Copy:** Press `y` to copy the selected query via OSC 52, press `m` to toggle mouse capture off/on for normal mouse selection, or hold `Shift`+Drag anytime.
-- **Blocked Sessions & Lock Tree (`L`):** Automatically flags blocked sessions (`WAIT:<id>`) and blockers (`BLOCKER(<n>)`) inline in `# Active Threads` with a `[N LOCKED - L:Locks]` badge, and opens a dedicated `L` Lock Tree modal (and `-b` batch section) across PostgreSQL (`pg_blocking_pids()`), MySQL/Percona 8+, MariaDB, SQL Server, and Oracle DB.
-- **Contextual Action Hints:** Displays `f:Full query  e:Explain  y:Copy  K:Kill  L:Locks` at the bottom-right of `# Active Threads`, keeps global shortcuts visible in the bottom-right footer, and shows a mobile-only `Tab or 2x-tap: Switch Window` hint in portrait mode (`<80` columns) where tapping/double-tapping in mobile terminals (e.g., Termius on Android/iOS) switches between windows.
-- **Batch Mode (`-b`):** Print a single clean snapshot to stdout and exit (great for scripts/cron), ending with the **Slow / Heavy Queries** digests (`Count`, `AvgMs`, `MaxMs`, `RowsExam`, and the full, untruncated `Digest`) when there are any.
+- **Blocked Sessions & Lock Tree (`L`):** Automatically flags blocked sessions (`WAIT:<id>`) and blockers (`BLOCKER(<n>)`) inline in `# Active Threads` with a `[N LOCKED - L:Locks]` badge, and opens a dedicated `L` Lock Tree modal (and `-b` batch section) across PostgreSQL (`pg_blocking_pids()`), MySQL/Percona, MariaDB, SQL Server, and Oracle DB.
+- **Contextual Action Hints:** Displays `f:Full query  e:Explain  L:Locks  y:Copy  K:Kill` at the bottom-right of `# Active Threads`, keeps global shortcuts visible in the bottom-right footer, and shows a mobile-only `Tab or 2x-tap: Switch Window` hint in portrait mode (`<80` columns) where tapping/double-tapping in mobile terminals (e.g., Termius on Android/iOS) switches between windows.
+- **Batch Mode (`-b`):** Print a single clean snapshot to stdout and exit (great for scripts/cron), including **Blocked Sessions / Lock Waits** and the **Slow / Heavy Queries** digests (`Count`, `AvgMs`, `MaxMs`, `RowsExam`, and the full, untruncated `Digest`) when there are any.
 
 ---
 
@@ -259,9 +266,9 @@ Start on the MySQL tab, switch to PostgreSQL (`]`), open a full query (`f`), dra
 `dbtop` works out of the box with zero database configuration, and automatically unlocks richer metrics when optional server features are enabled:
 
 1. **`# System vs. DB`**
-   - Compares Linux system-wide CPU, RAM, Swap, Load Average, and Uptime (`/proc/stat`, `/proc/meminfo`, `/proc/loadavg`) against the database server's own CPU %, RSS memory, OS thread count, and disk I/O (`/proc/<pid>/...`).
+   - Compares system-wide CPU, RAM, Swap, Load Average, and Uptime against the database server's own CPU %, RSS memory, and OS thread count. On Linux these come from `/proc`, which also provides the database's disk I/O; on BSD they come from `sysctl`, `ps`, and the system's swap tools.
    - For multi-process engines like **PostgreSQL**, resource usage is aggregated across all worker PIDs. For **SQLite**, it tracks the PIDs currently holding the database file open.
-   - *Augment:* Run `dbtop` as `root` (or the DB OS user) to also read `/proc/<pid>/io` for live disk read/write rates.
+   - *Augment (Linux):* Run `dbtop` as `root` (or the DB OS user) to also read `/proc/<pid>/io` for live disk read/write rates.
 
 2. **`# dbtop`**
    - Displays the `dbtop` version, release date, repository link, and live/paused refresh interval.
@@ -270,8 +277,9 @@ Start on the MySQL tab, switch to PostgreSQL (`]`), open a full query (`f`), dra
    - Shows engine flavor/version, hostname, live & average QPS/TPS/ops-per-sec, running vs. connected threads, network I/O, cache hit ratio, replication lag, and a high-precision Unicode Braille line graph.
 
 4. **`# Active Threads`**
-   - Displays live connections and running queries (`SHOW FULL PROCESSLIST` on MySQL/MariaDB/Percona, `pg_stat_activity` on PostgreSQL, `CLIENT LIST` on Redis/Valkey, or open file holders via `/proc/*/fd` on SQLite).
-   - Supports live filtering (`u`/`d`/`h`), sorting (`o`/`O`), hiding sleeping threads (`i`), full query view (`f`), `EXPLAIN` (`e`), and `KILL` (`K`/`x`).
+   - Displays live connections and running queries (`SHOW FULL PROCESSLIST` on MySQL/MariaDB/Percona, `pg_stat_activity` on PostgreSQL, `sys.dm_exec_sessions` on SQL Server, `v$session` on Oracle DB, `system.processes` on ClickHouse, `CLIENT LIST` on Redis/Valkey, or the processes holding the file open on SQLite).
+   - Supports live filtering (`u`/`d`/`h`), sorting (`o`/`O`), hiding sleeping threads (`i`), full query view (`f`), `EXPLAIN` (`e`), `KILL` (`K`/`x`), and the lock tree (`L`).
+   - Blocked sessions show `WAIT:<id>` and their blockers `BLOCKER(<n>)` in the `State` column, with a `[N LOCKED - L:Locks]` badge in the window title.
 
 5. **`# DB Users`**
    - Summarizes active vs. total connections (`Act/T`), QPS, and RAM/CPU per database user.
@@ -285,6 +293,7 @@ Start on the MySQL tab, switch to PostgreSQL (`]`), open a full query (`f`), dra
    - *Default:* Shows live queries exceeding `--slow` (default `10s`), or Redis `SLOWLOG GET`.
    - *Augment (MySQL / MariaDB / Percona):* With `performance_schema = ON`, `dbtop` automatically switches to historical **query digests** (`events_statements_summary_by_digest`) ranked by total wait time, showing execution count and average latency.
    - *Augment (PostgreSQL):* Installing the `pg_stat_statements` extension (`CREATE EXTENSION pg_stat_statements;`) unlocks historical slow query digests ranked by `total_exec_time`.
+   - *SQL Server / Oracle DB / ClickHouse:* Reads `sys.dm_exec_query_stats`, `v$sql`, and `system.query_log` respectively.
    - *SQLite:* Lists tables and indexes from `sqlite_master` with live row counts.
 
 7. **`# Error Log`**
@@ -293,6 +302,9 @@ Start on the MySQL tab, switch to PostgreSQL (`]`), open a full query (`f`), dra
    - *Older MySQL / MariaDB / Percona:* Tails the local `log_error` file directly when `dbtop` has filesystem read access (e.g., running as `root`).
    - *PostgreSQL:* Uses `pg_current_logfile()` when `logging_collector = on`, or automatically falls back to `log_directory`, `/var/log/postgresql`, and `/var/log/pgsql` (such as default Debian/Ubuntu installs).
    - *Redis / Valkey:* Reads `CONFIG GET logfile` (or `/var/log/redis/redis-server.log` / `/var/log/valkey/valkey-server.log`) when configured, or notes stdout/syslog logging.
+   - *SQL Server:* Reads `xp_readerrorlog`, or falls back to `/var/opt/mssql/log/errorlog`.
+   - *Oracle DB:* Reads the alert log through `v$diag_alert_ext`.
+   - *ClickHouse:* Reads `system.text_log`, or falls back to `/var/log/clickhouse-server/`.
 
 ---
 
@@ -306,8 +318,9 @@ Start on the MySQL tab, switch to PostgreSQL (`]`), open a full query (`f`), dra
 - **Runtime dependencies:** None.
 - **Zero-Config Local Authentication (when run as `root` / `sudo dbtop`):**
   - *MySQL / MariaDB / Percona:* Automatically inherits `[client]` credentials from `~/.my.cnf` or `~/.mytop` without leaking them into other engines.
-  - *PostgreSQL:* Automatically handles Linux `peer` authentication on `/var/run/postgresql/.s.PGSQL.5432` by temporarily adopting the target OS user (e.g. `postgres`) to open the socket, then restoring `root` for `/proc` I/O and log access (with TCP `127.0.0.1:5432` fallback).
+  - *PostgreSQL:* Automatically handles `peer` authentication on the local Unix socket (Linux, FreeBSD, and OpenBSD) by temporarily adopting the target OS user (e.g. `postgres`) to open the socket, then restoring `root` for system metrics and log access (with TCP `127.0.0.1:5432` fallback).
   - *Redis / Valkey:* Automatically reads `requirepass` from `/etc/redis/redis.conf`, `/etc/redis.conf`, `/etc/valkey/valkey.conf`, or `/etc/valkey.conf` when no `-p` / `--password` flag is provided.
+- **Credentials for SQL Server, Oracle DB, and ClickHouse:** these have no zero-config login, so pass them along with the engine flag, e.g. `dbtop --mssql -u sa --prompt` (or save them in `~/.dbtop.conf`, see [Configuration Files](#configuration-files)). Defaults when omitted: SQL Server `sa` / `master` on port `1433`, Oracle DB `system` / service `ORCL` on port `1521`, ClickHouse `default` / `default` on port `9000`.
 - **Optional DB settings for richer metrics:**
   - *MySQL / MariaDB:* `performance_schema=ON` (or `userstat=ON` on MariaDB/Percona) for per-user memory/CPU and slow query digests.
   - *PostgreSQL:* `pg_stat_statements` extension for historical slow query digests.
@@ -353,7 +366,7 @@ dbtop --mysql -b
 | `-h`, `--host <host>` | Database host (default: `localhost`) |
 | `-P`, `--port <port>` | Database port |
 | `-S`, `--socket <path>` | Unix socket path |
-| `-d`, `--db <name>` | Database name |
+| `-d`, `--db <name>` | Database name (service name on Oracle DB) |
 | `-s`, `--delay <sec>` | Refresh interval in seconds (default: `1`) |
 | `-b`, `--batch` | Batch mode (print once and exit) |
 | `-i`, `--idle` | Hide idle (`Sleep`) threads |
@@ -402,7 +415,7 @@ socket=/var/run/mysqld/mysqld.sock
 ```
 
 #### 3. `~/.dbtop.conf` or `~/.config/dbtop/config` (All engines)
-Use this file for global `dbtop` preferences or per-engine connection defaults across **MySQL**, **PostgreSQL**, and **Redis / Valkey**:
+Use this file for global `dbtop` preferences or per-engine connection defaults. Every engine except SQLite has its own section, used when you start `dbtop` with that engine's flag:
 
 ```ini
 # Global settings applied to every database engine
@@ -434,6 +447,30 @@ host=127.0.0.1
 port=6379
 # user=default   # Optional ACL username (Redis 6+)
 # password=      # Optional AUTH password
+
+# Settings used only when connecting to SQL Server (--mssql)
+[mssql]
+host=127.0.0.1
+port=1433
+user=sa
+password=mssqlsecret
+db=master
+
+# Settings used only when connecting to Oracle DB (--oracle)
+[oracle]
+host=127.0.0.1
+port=1521
+user=system
+password=orasecret
+db=ORCL          # Service name
+
+# Settings used only when connecting to ClickHouse (--clickhouse)
+[clickhouse]
+host=127.0.0.1
+port=9000
+user=default
+password=chsecret
+db=default
 ```
 
 ### Interactive Keys
@@ -468,8 +505,8 @@ port=6379
 Found a bug, have an idea, or want **dbtop** to support another engine? Please use the repository's [GitHub Issues](https://github.com/fevangelou/dbtop/issues) for all feedback, bug reports, feature requests and questions. Search the [existing issues](https://github.com/fevangelou/dbtop/issues?q=is%3Aissue) first; if yours is already there, add your details or a 👍 to it.
 
 A good bug report includes:
-- Your Linux distribution and architecture (`x86_64` / `arm64`), and the output of `dbtop --version`.
-- The database engine and version (e.g. MySQL 8.4, MariaDB 11.4, PostgreSQL 16, Redis 7.2), and whether it's local or remote.
+- Your operating system (Linux distribution or BSD variant) and version, its architecture (`x86_64` / `arm64`), and the output of `dbtop --version`.
+- The database engine and version (e.g. MySQL 8.4, PostgreSQL 16, SQL Server 2022, Redis 7.2), and whether it's local or remote.
 - How you ran **dbtop**: the flags you used, and whether you ran it as `root` / `sudo` or as a regular user.
 - Your terminal app and size (desktop, tablet or mobile layout), if it's a display issue.
 - What you expected and what happened instead, with a screenshot or `dbtop -b` output if it helps. Please remove anything sensitive (hostnames, users, queries) first.
@@ -494,8 +531,8 @@ A good bug report includes:
   - [microsoft/go-mssqldb](https://github.com/microsoft/go-mssqldb) — Microsoft SQL Server driver
   - [sijms/go-ora/v2](https://github.com/sijms/go-ora) — Pure-Go Oracle Database driver
   - [ClickHouse/clickhouse-go/v2](https://github.com/ClickHouse/clickhouse-go) — ClickHouse native driver
-- **Linux System Metrics:**
-  - [golang.org/x/sys](https://cs.opensource.google/go/x/sys) — Low-level Linux `/proc` and `unix` syscalls
+- **System Metrics (Linux & BSD):**
+  - [golang.org/x/sys](https://cs.opensource.google/go/x/sys) — Low-level `unix` syscalls and BSD `sysctl`
 
 ---
 
