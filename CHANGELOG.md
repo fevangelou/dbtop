@@ -8,6 +8,7 @@
   - **Oracle Database (`--oracle`):** Monitors `v$instance`, `v$sysstat`, `v$session` + `v$sql` (including `blocking_session` lock waits), `v$diag_alert_ext`, `DBMS_XPLAN.DISPLAY_CURSOR` for `EXPLAIN`, `ALTER SYSTEM KILL SESSION`, and `v$parameter`.
   - **ClickHouse (`--clickhouse`):** Monitors `system.events`, `system.metrics`, `system.processes`, `system.query_log`, `system.text_log` (with `/var/log/clickhouse-server/` fallback), `EXPLAIN`, `KILL QUERY`, and `system.settings`.
 - **Blocked Sessions & Lock Tree (`L`):** Highlights blocked threads (`WAIT:<id>`) and blockers (`BLOCKER(<n>)`) inline in `# Active Threads` with a `[N LOCKED - L:Locks]` title badge, adds a dedicated `L` modal showing the blocking hierarchy across PostgreSQL (`pg_blocking_pids()`), MySQL/Percona 8+ (`performance_schema.data_lock_waits`), MariaDB/MySQL 5.7 (`information_schema.INNODB_LOCK_WAITS`), SQL Server (`blocking_session_id`), and Oracle DB (`blocking_session`), and includes lock waits in `-b` batch mode.
+- **BSD Support (FreeBSD, OpenBSD, NetBSD):** Refactored `sysmon`, `discovery`, `sqlite` open-file inspection (`fstat`), `postgres` peer-auth helper, and `updater` using Go build tags (`_linux.go`, `_bsd.go`) so `dbtop` compiles (`CGO_ENABLED=0`) and runs natively on FreeBSD (`amd64`/`arm64`), OpenBSD (`amd64`/`arm64`), and NetBSD (`amd64`).
 
 ## v2.0 — 2026-12-11
 

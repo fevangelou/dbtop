@@ -18,8 +18,6 @@ import (
 	"github.com/fevangelou/dbtop/internal/discovery"
 	"github.com/fevangelou/dbtop/internal/engine"
 	_ "github.com/jackc/pgx/v5/stdlib"
-	"golang.org/x/sys/unix"
-	"os/user"
 )
 
 // Driver implements engine.Engine for PostgreSQL.
@@ -90,27 +88,10 @@ func Connect(ctx context.Context, cfg config.Config) (*Driver, error) {
 		// If running as root over Unix socket and peer auth failed, temporarily switch euid
 		// to the target OS user (e.g. "postgres") to establish the socket connection, then restore root.
 		if strings.Contains(err.Error(), "Peer authentication failed") && os.Geteuid() == 0 && strings.HasPrefix(host, "/") {
-			if targetOSUser, uErr := user.Lookup(pgUser); uErr == nil {
-				if uid, pErr := strconv.Atoi(targetOSUser.Uid); pErr == nil && uid > 0 {
-					if rErr := unix.Setresuid(-1, uid, 0); rErr == nil {
-						db2, oErr := sql.Open("pgx", u.String())
-						if oErr == nil {
-							db2.SetMaxOpenConns(1)
-							db2.SetMaxIdleConns(1)
-							db2.SetConnMaxLifetime(0)
-							pingErr := db2.PingContext(ctx)
-							_ = unix.Setresuid(-1, 0, 0)
-							if pingErr == nil {
-								d := &Driver{db: db2, cfg: cfg}
-								d.detectCapabilities(ctx)
-								return d, nil
-							}
-							_ = db2.Close()
-						} else {
-							_ = unix.Setresuid(-1, 0, 0)
-						}
-					}
-				}
+			if db2 := openAsOSUser(ctx, u.String(), pgUser); db2 != nil {
+				d := &Driver{db: db2, cfg: cfg}
+				d.detectCapabilities(ctx)
+				return d, nil
 			}
 		}
 

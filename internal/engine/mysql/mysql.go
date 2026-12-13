@@ -179,7 +179,7 @@ func (d *Driver) ServerPIDs() []int {
 
 func (d *Driver) serverPID() int {
 	if d.cachedPID > 0 {
-		if _, err := os.Stat(fmt.Sprintf("/proc/%d", d.cachedPID)); err == nil {
+		if discovery.IsProcessAlive(d.cachedPID) {
 			return d.cachedPID
 		}
 		d.cachedPID = 0

@@ -117,7 +117,7 @@ func Apply(ctx context.Context, m *Manifest, exePath string) error {
 	if m == nil {
 		return fmt.Errorf("no update manifest")
 	}
-	archKey := "linux-" + runtime.GOARCH
+	archKey := runtime.GOOS + "-" + runtime.GOARCH
 	dlURL := m.Assets[archKey]
 	if dlURL == "" {
 		return fmt.Errorf("no release asset for %s", archKey)
