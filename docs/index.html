@@ -3,12 +3,12 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>dbtop: a multi-database monitoring TUI for MySQL, PostgreSQL, Redis and SQLite</title>
-        <meta name="description" content="dbtop is a modern take on database monitoring: MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite in one htop-like terminal UI (TUI), with each database's own CPU, RAM and disk I/O alongside. A single static binary for Linux with no runtime dependencies. Free and open source (GPL-3.0)." />
+        <title>dbtop: a multi-database monitoring TUI for MySQL, PostgreSQL, SQL Server, Oracle and more</title>
+        <meta name="description" content="dbtop is a modern take on database monitoring: MySQL, MariaDB, Percona, PostgreSQL, SQL Server, Oracle DB, ClickHouse, Redis, Valkey and SQLite in one htop-like terminal UI (TUI), with each database's own CPU and RAM alongside. A single static binary for Linux and BSD with no runtime dependencies. Free and open source (GPL-3.0)." />
         <meta name="theme-color" content="#07060D" />
         <meta name="color-scheme" content="dark" />
         <meta name="author" content="Nuevvo Webware P.C." />
-        <meta name="keywords" content="dbtop, database monitor, database monitoring TUI, mytop, htop, btop, MySQL monitor, MariaDB, Percona, PostgreSQL monitor, Redis monitor, Valkey, SQLite, TUI, terminal, Linux, Go, sysadmin" />
+        <meta name="keywords" content="dbtop, database monitor, database monitoring TUI, mytop, htop, btop, MySQL monitor, MariaDB, Percona, PostgreSQL monitor, SQL Server monitor, Oracle monitor, ClickHouse, Redis monitor, Valkey, SQLite, lock tree, blocked sessions, TUI, terminal, Linux, FreeBSD, OpenBSD, NetBSD, Go, sysadmin" />
         <meta name="robots" content="index, follow, max-image-preview:large" />
         <meta name="application-name" content="dbtop" />
         <link rel="canonical" href="https://dbtop.nuevvo.com/" />
@@ -19,10 +19,10 @@
         <meta property="og:site_name" content="dbtop" />
         <meta property="og:locale" content="en_US" />
         <meta property="og:url" content="https://dbtop.nuevvo.com/" />
-        <meta property="og:title" content="dbtop: a multi-database monitoring TUI for MySQL, PostgreSQL, Redis and SQLite" />
-        <meta property="og:description" content="Multi-database monitoring in an htop-like terminal UI: MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite. One static binary, no runtime dependencies, GPL-3.0." />
-        <meta property="og:image" content="https://dbtop.nuevvo.com/assets/img/og-image.jpg?v=20261211f" />
-        <meta property="og:image:secure_url" content="https://dbtop.nuevvo.com/assets/img/og-image.jpg?v=20261211f" />
+        <meta property="og:title" content="dbtop: a multi-database monitoring TUI for MySQL, PostgreSQL, SQL Server, Oracle and more" />
+        <meta property="og:description" content="Multi-database monitoring in an htop-like terminal UI: MySQL, MariaDB, Percona, PostgreSQL, SQL Server, Oracle DB, ClickHouse, Redis, Valkey and SQLite. One static binary for Linux and BSD, GPL-3.0." />
+        <meta property="og:image" content="https://dbtop.nuevvo.com/assets/img/og-image.jpg?v=20261213a" />
+        <meta property="og:image:secure_url" content="https://dbtop.nuevvo.com/assets/img/og-image.jpg?v=20261213a" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:image:type" content="image/jpeg" />
@@ -32,9 +32,9 @@
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@nuevvo" />
         <meta name="twitter:creator" content="@nuevvo" />
-        <meta name="twitter:title" content="dbtop: a multi-database monitoring TUI for MySQL, PostgreSQL, Redis and SQLite" />
-        <meta name="twitter:description" content="Multi-database monitoring in an htop-like terminal UI: MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite. One static binary, no runtime dependencies, GPL-3.0." />
-        <meta name="twitter:image" content="https://dbtop.nuevvo.com/assets/img/og-image.jpg?v=20261211f" />
+        <meta name="twitter:title" content="dbtop: a multi-database monitoring TUI for MySQL, PostgreSQL, SQL Server, Oracle and more" />
+        <meta name="twitter:description" content="Multi-database monitoring in an htop-like terminal UI: MySQL, MariaDB, Percona, PostgreSQL, SQL Server, Oracle DB, ClickHouse, Redis, Valkey and SQLite. One static binary for Linux and BSD, GPL-3.0." />
+        <meta name="twitter:image" content="https://dbtop.nuevvo.com/assets/img/og-image.jpg?v=20261213a" />
         <meta name="twitter:image:alt" content="The dbtop logo with the tagline Database monitoring in an htop-like TUI, beside the dbtop dashboard in a desktop terminal and in portrait mode on a phone" />
 
         <!-- Structured data -->
@@ -68,8 +68,8 @@
               "@type": "WebPage",
               "@id": "https://dbtop.nuevvo.com/#webpage",
               "url": "https://dbtop.nuevvo.com/",
-              "name": "dbtop: a multi-database monitoring TUI for MySQL, PostgreSQL, Redis and SQLite",
-              "description": "dbtop is a modern take on database monitoring: MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite in one htop-like terminal UI (TUI), with each database's own CPU, RAM and disk I/O alongside. A single static binary for Linux with no runtime dependencies.",
+              "name": "dbtop: a multi-database monitoring TUI for MySQL, PostgreSQL, SQL Server, Oracle and more",
+              "description": "dbtop is a modern take on database monitoring: MySQL, MariaDB, Percona, PostgreSQL, SQL Server, Oracle DB, ClickHouse, Redis, Valkey and SQLite in one htop-like terminal UI (TUI), with each database's own CPU and RAM alongside. A single static binary for Linux and BSD with no runtime dependencies.",
               "inLanguage": "en",
               "isPartOf": {
                 "@id": "https://dbtop.nuevvo.com/#website"
@@ -82,22 +82,22 @@
               },
               "primaryImageOfPage": {
                 "@type": "ImageObject",
-                "url": "https://dbtop.nuevvo.com/assets/img/og-image.jpg?v=20261211f",
+                "url": "https://dbtop.nuevvo.com/assets/img/og-image.jpg?v=20261213a",
                 "width": 1200,
                 "height": 630
               },
               "datePublished": "2026-12-10",
-              "dateModified": "2026-12-11"
+              "dateModified": "2026-12-13"
             },
             {
               "@type": "VideoObject",
               "@id": "https://dbtop.nuevvo.com/#screencast-desktop",
               "name": "dbtop in a desktop terminal",
               "description": "An 11-second tour of dbtop in a 134x38 terminal with MySQL, PostgreSQL and Redis running: the engine tabs, switching to PostgreSQL, the full query view, resizing windows by dragging a border, and the help screen.",
-              "thumbnailUrl": "https://dbtop.nuevvo.com/assets/img/screencast-desktop.jpg?v=20261211d",
+              "thumbnailUrl": "https://dbtop.nuevvo.com/assets/img/screencast-desktop.jpg?v=20261213a",
               "contentUrl": "https://dbtop.nuevvo.com/screenshots/dbtop-desktop-preview.mp4",
               "embedUrl": "https://dbtop.nuevvo.com/#screencasts",
-              "uploadDate": "2026-12-11T14:20:53+02:00",
+              "uploadDate": "2026-12-13T21:10:25+02:00",
               "duration": "PT11S",
               "width": 1200,
               "height": 800,
@@ -116,7 +116,7 @@
               "@id": "https://dbtop.nuevvo.com/#screencast-mobile",
               "name": "dbtop on a phone over SSH (Pixel 10)",
               "description": "A 13-second tour of dbtop in mobile portrait mode on a Pixel 10 in Termius over SSH: Active Threads, then double-tapping through System vs. DB, QPS & History, DB Users, Slow Queries and Error Log.",
-              "thumbnailUrl": "https://dbtop.nuevvo.com/assets/img/screencast-mobile.jpg?v=20261211d",
+              "thumbnailUrl": "https://dbtop.nuevvo.com/assets/img/screencast-mobile.jpg?v=20261213a",
               "contentUrl": "https://dbtop.nuevvo.com/screenshots/dbtop-mobile-preview.mp4",
               "embedUrl": "https://dbtop.nuevvo.com/#screencasts",
               "uploadDate": "2026-12-11T13:56:07+02:00",
@@ -137,23 +137,27 @@
               "@type": "SoftwareApplication",
               "@id": "https://dbtop.nuevvo.com/#software",
               "name": "dbtop",
-              "description": "A modern take on database monitoring, in an htop/btop-like terminal UI (TUI) for Linux, inspired by mytop and btop. Monitors MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite from one zero-dependency static binary.",
+              "description": "A modern take on database monitoring, in an htop/btop-like terminal UI (TUI) for Linux and BSD, inspired by mytop and btop. Monitors MySQL, MariaDB, Percona, PostgreSQL, SQL Server, Oracle DB, ClickHouse, Redis, Valkey and SQLite from one zero-dependency static binary.",
               "url": "https://dbtop.nuevvo.com/",
               "applicationCategory": "DeveloperApplication",
               "applicationSubCategory": "Database monitoring",
-              "operatingSystem": "Linux",
-              "softwareVersion": "2.0",
-              "softwareRequirements": "64-bit Linux (x86_64 or arm64): Debian 10-13, Ubuntu 18.04-26.04, RHEL, CentOS, AlmaLinux and Rocky Linux 7+, Fedora, openSUSE, SLES, Arch Linux and others. No runtime dependencies.",
+              "operatingSystem": "Linux, FreeBSD, OpenBSD, NetBSD",
+              "softwareVersion": "3.0",
+              "softwareRequirements": "64-bit Linux (x86_64 or arm64): Debian 10-13, Ubuntu 18.04-26.04, RHEL, CentOS, AlmaLinux and Rocky Linux 7+, Fedora, openSUSE, SLES, Arch Linux and others. FreeBSD 13+ and OpenBSD 7.4+ (x86_64 or arm64), NetBSD 10+ (x86_64). No runtime dependencies.",
               "programmingLanguage": "Go",
               "processorRequirements": "x86_64 (amd64) or aarch64 (arm64)",
               "featureList": [
                 "Monitors MySQL 5.x, 8.x, 9.x, MariaDB 10.3+ and 11.x, and Percona Server",
                 "Monitors PostgreSQL 12+",
+                "Monitors Microsoft SQL Server 2019 and 2022+",
+                "Monitors Oracle Database 19c, 21c and 23ai",
+                "Monitors ClickHouse 23+",
                 "Monitors Redis 6.x to 8.x and Valkey 7.2+",
                 "Inspects SQLite 3.x database files and WAL read-only",
                 "Auto-discovers local databases and opens one tab per engine, connecting on demand and polling only the active tab",
-                "Compares system CPU, RAM, swap and load with the database's own CPU, RSS, threads and disk I/O",
+                "Compares system CPU, RAM, swap and load with the database's own CPU, RSS and threads, plus disk I/O on Linux",
                 "Active threads with filtering, sorting, EXPLAIN and KILL",
+                "Blocked sessions and lock tree for PostgreSQL, MySQL, MariaDB, Percona, SQL Server and Oracle DB",
                 "Per-user statistics, slow query digests and error log tailing",
                 "Unicode Braille throughput history graph",
                 "Responsive desktop grid and mobile portrait layout",
@@ -161,12 +165,12 @@
                 "Wrapped full query view and unclamped EXPLAIN with vertical \\G rows",
                 "Copy the selected query to the clipboard via OSC 52",
                 "Contextual action hints, including double-tap window switching in mobile terminals",
-                "Batch mode for scripts and cron, including slow query digests",
+                "Batch mode for scripts and cron, including lock waits and slow query digests",
                 "Background update check with a SHA-256-verified self-update (U)",
-                "Signed APT and RPM repositories for Debian, Ubuntu, RHEL, Fedora, openSUSE and SLES, plus Arch Linux packages",
+                "Signed APT and RPM repositories for Debian, Ubuntu, RHEL, Fedora, openSUSE and SLES, a FreeBSD pkg repository, and Arch Linux packages",
                 "Reads ~/.my.cnf, ~/.mytop and ~/.dbtop.conf"
               ],
-              "keywords": "database monitor, database monitoring TUI, mytop, htop, btop, MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey, SQLite, TUI, Linux",
+              "keywords": "database monitor, database monitoring TUI, mytop, htop, btop, MySQL, MariaDB, Percona, PostgreSQL, SQL Server, Oracle, ClickHouse, Redis, Valkey, SQLite, TUI, Linux, FreeBSD, OpenBSD, NetBSD",
               "datePublished": "2026-12-10",
               "downloadUrl": "https://github.com/fevangelou/dbtop/releases/latest",
               "releaseNotes": "https://github.com/fevangelou/dbtop/blob/main/CHANGELOG.md",
@@ -182,10 +186,14 @@
                 "https://dbtop.nuevvo.com/screenshots/dbtop-postgres.png",
                 "https://dbtop.nuevvo.com/screenshots/dbtop-redis.png",
                 "https://dbtop.nuevvo.com/screenshots/dbtop-sqlite.png",
+                "https://dbtop.nuevvo.com/screenshots/dbtop-mssql.png",
+                "https://dbtop.nuevvo.com/screenshots/dbtop-oracle.png",
+                "https://dbtop.nuevvo.com/screenshots/dbtop-clickhouse.png",
+                "https://dbtop.nuevvo.com/screenshots/dbtop-freebsd.png",
                 "https://dbtop.nuevvo.com/screenshots/dbtop-tablet.png",
                 "https://dbtop.nuevvo.com/screenshots/dbtop-mobile.png"
               ],
-              "image": "https://dbtop.nuevvo.com/assets/img/og-image.jpg?v=20261211f",
+              "image": "https://dbtop.nuevvo.com/assets/img/og-image.jpg?v=20261213a",
               "author": {
                 "@id": "https://dbtop.nuevvo.com/#nuevvo"
               },
@@ -213,7 +221,7 @@
         <link rel="preload" href="assets/fonts/chakra-petch-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="preload" href="assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="stylesheet" href="https://supermodal.nuevvo.com/dist/1.1.1/supermodal.min.css" />
-        <link rel="stylesheet" href="assets/css/site.css?t=20261211_1600" />
+        <link rel="stylesheet" href="assets/css/site.css?t=20261213_2130" />
         <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
     </head>
@@ -244,9 +252,9 @@
             <section class="hero" aria-labelledby="hero-title">
                 <div class="wrap hero-grid">
                     <div class="hero-copy">
-                        <p class="release"><a href="#changelog">v2.0</a> released December 11, 2026</p>
+                        <p class="release"><a href="#changelog">v3.0</a> released December 13, 2026</p>
                         <h1 id="hero-title">One terminal app to monitor every database you run.</h1>
-                        <p class="lead">A modern take on database monitoring, in a responsive htop/btop-like terminal UI (TUI) for Linux, inspired by <a href="https://github.com/fevangelou/mytop">mytop</a> and <a href="https://github.com/aristocratos/bpytop">btop/bpytop</a>. One zero-dependency static binary with native pure-Go drivers for MySQL, MariaDB, Percona, PostgreSQL, Redis, Valkey and SQLite.</p>
+                        <p class="lead">A modern take on database monitoring, in a responsive htop/btop-like terminal UI (TUI) for Linux and BSD, inspired by <a href="https://github.com/fevangelou/mytop">mytop</a> and <a href="https://github.com/aristocratos/bpytop">btop/bpytop</a>. One zero-dependency static binary with native pure-Go drivers for MySQL, MariaDB, Percona, PostgreSQL, SQL Server, Oracle DB, ClickHouse, Redis, Valkey and SQLite.</p>
                         <div class="hero-actions">
                             <a class="btn btn-primary" href="#install"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-download"></use></svg>Install dbtop</a>
                             <a class="btn" href="https://github.com/fevangelou/dbtop"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-github"></use></svg>Source on GitHub</a>
@@ -268,7 +276,7 @@
                     </div>
 
                     <figure class="shot shot-hero">
-                        <a class="zoom" href="screenshots/dbtop-mysql.png?v=20261211d" data-zoom-gallery="screens"><img src="screenshots/dbtop-mysql.png?v=20261211d" alt="dbtop monitoring MySQL: System vs. DB, dbtop info and Throughput & History along the top, Active Threads in the middle, and DB Users, Slow / Heavy Queries and Error Log along the bottom" width="1196" height="761" fetchpriority="high" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a>
+                        <a class="zoom" href="screenshots/dbtop-mysql.png?v=20261213a" data-zoom-gallery="screens"><img src="screenshots/dbtop-mysql.png?v=20261213a" alt="dbtop monitoring MySQL: System vs. DB, dbtop info and Throughput & History along the top, Active Threads in the middle, and DB Users, Slow / Heavy Queries and Error Log along the bottom" width="1196" height="761" fetchpriority="high" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a>
                     </figure>
                 </div>
             </section>
@@ -277,12 +285,12 @@
             <section id="install" class="section">
                 <div class="wrap">
                     <div class="pane">
-                        <h2 class="pane-title">Install (Linux)</h2>
-                        <p class="pane-lead">Install dbtop from its package repository and get updates with the rest of your system, or drop the single static binary anywhere. Both work on any 64-bit Linux, <code>x86_64</code> or <code>arm64</code>.</p>
+                        <h2 class="pane-title">Install (Linux &amp; BSD)</h2>
+                        <p class="pane-lead">Install dbtop from its package repository and get updates with the rest of your system, or drop the single static binary anywhere. dbtop runs on 64-bit Linux, FreeBSD, OpenBSD and NetBSD.</p>
 
                         <div class="repo-feature">
-                            <h3 class="repo-title"><span class="tag">New in v2.0</span> One repository for every Linux family</h3>
-                            <p class="install-intro">Signed APT and RPM repositories on dbtop.nuevvo.com, plus Arch Linux packages. Install dbtop like any other package and it upgrades with the rest of your system. It's one static binary with no dependencies, so the same packages work on older and newer releases alike. Pick your distribution:</p>
+                            <h3 class="repo-title"><span class="tag">BSD is new in v3.0</span> Every Linux family, and now BSD</h3>
+                            <p class="install-intro">Signed APT and RPM repositories and a FreeBSD <code>pkg</code> repository on dbtop.nuevvo.com, plus Arch Linux packages. Install dbtop like any other package and it upgrades with the rest of your system. It's one static binary with no dependencies, so the same packages work on older and newer releases alike. Pick your system:</p>
                             <div class="distros">
                                 <div class="distro-group">
                                     <p class="distro-pm">APT</p>
@@ -314,15 +322,30 @@
                                         <li><button type="button" class="distro" data-tab="tab-arch" aria-controls="panel-arch"><i class="logo" style="mask-image:url(assets/img/distros/archlinux.svg)"></i><strong>Arch Linux</strong></button></li>
                                     </ul>
                                 </div>
+                                <div class="distro-group">
+                                    <p class="distro-pm">pkg</p>
+                                    <ul>
+                                        <li><button type="button" class="distro" data-tab="tab-freebsd" aria-controls="panel-freebsd"><i class="logo" style="mask-image:url(assets/img/distros/freebsd.svg)"></i><strong>FreeBSD</strong><span>13–15</span></button></li>
+                                    </ul>
+                                </div>
+                                <div class="distro-group">
+                                    <p class="distro-pm">Static binary</p>
+                                    <ul>
+                                        <li><button type="button" class="distro" data-tab="tab-bsd" aria-controls="panel-bsd"><i class="logo" style="mask-image:url(assets/img/distros/openbsd.svg)"></i><strong>OpenBSD</strong><span>7.4+</span></button></li>
+                                        <li><button type="button" class="distro" data-tab="tab-bsd" aria-controls="panel-bsd"><i class="logo" style="mask-image:url(assets/img/distros/netbsd.svg)"></i><strong>NetBSD</strong><span>10+</span></button></li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
 
                         <div class="tabs" data-tabs id="repo-tabs">
-                            <div class="tablist" role="tablist" aria-label="Package manager">
+                            <div class="tablist" role="tablist" aria-label="Operating system">
                                 <button role="tab" id="tab-apt" aria-controls="panel-apt" aria-selected="true">Debian / Ubuntu</button>
                                 <button role="tab" id="tab-rpm" aria-controls="panel-rpm" aria-selected="false" tabindex="-1">RHEL / Fedora</button>
                                 <button role="tab" id="tab-zypper" aria-controls="panel-zypper" aria-selected="false" tabindex="-1">openSUSE / SLES</button>
                                 <button role="tab" id="tab-arch" aria-controls="panel-arch" aria-selected="false" tabindex="-1">Arch Linux</button>
+                                <button role="tab" id="tab-freebsd" aria-controls="panel-freebsd" aria-selected="false" tabindex="-1">FreeBSD</button>
+                                <button role="tab" id="tab-bsd" aria-controls="panel-bsd" aria-selected="false" tabindex="-1">OpenBSD / NetBSD</button>
                             </div>
                             <div role="tabpanel" id="panel-apt" aria-labelledby="tab-apt">
                                 <p class="screen-caption">Debian 10–13 and Ubuntu 18.04–26.04: add the signing key and the repository, then install.</p>
@@ -363,24 +386,52 @@ sudo zypper refresh &amp;&amp; sudo zypper install dbtop</code></pre>
                                     <button class="copy" type="button" data-copy="cmd-arch"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-clipboard"></use></svg><span>Copy</span></button>
                                 </div>
                             </div>
+                            <div role="tabpanel" id="panel-freebsd" aria-labelledby="tab-freebsd" hidden>
+                                <p class="screen-caption">FreeBSD 13, 14 and 15, <code>amd64</code> or <code>arm64</code>: add the repository, then install with <code>pkg</code>. Without <code>sudo</code>, run the same commands as <code>root</code>.</p>
+                                <div class="cmd cmd-block">
+                                    <pre><code id="cmd-freebsd" data-lang="bash">sudo mkdir -p /usr/local/etc/pkg/repos
+sudo tee /usr/local/etc/pkg/repos/dbtop.conf &lt;&lt;'EOF'
+dbtop: {
+  url: "https://dbtop.nuevvo.com/repos/freebsd/${ABI}",
+  enabled: yes
+}
+EOF
+sudo pkg update &amp;&amp; sudo pkg install dbtop</code></pre>
+                                    <button class="copy" type="button" data-copy="cmd-freebsd"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-clipboard"></use></svg><span>Copy</span></button>
+                                </div>
+                            </div>
+                            <div role="tabpanel" id="panel-bsd" aria-labelledby="tab-bsd" hidden>
+                                <p class="screen-caption">OpenBSD 7.4+ and NetBSD 10+: download the static binary as <code>root</code>. There's no package repository for these two, so <kbd>U</kbd> inside dbtop handles updates.</p>
+                                <p class="cmd-label">OpenBSD (on ARM, use <code>dbtop-openbsd-arm64</code>)</p>
+                                <div class="cmd cmd-block">
+                                    <pre><code id="cmd-openbsd" data-lang="bash">ftp -o /usr/local/bin/dbtop https://github.com/fevangelou/dbtop/releases/latest/download/dbtop-openbsd-amd64 &amp;&amp; chmod +x /usr/local/bin/dbtop</code></pre>
+                                    <button class="copy" type="button" data-copy="cmd-openbsd"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-clipboard"></use></svg><span>Copy</span></button>
+                                </div>
+                                <p class="cmd-label">NetBSD (<code>amd64</code> only)</p>
+                                <div class="cmd cmd-block">
+                                    <pre><code id="cmd-netbsd" data-lang="bash">mkdir -p /usr/local/bin &amp;&amp; ftp -o /usr/local/bin/dbtop https://github.com/fevangelou/dbtop/releases/latest/download/dbtop-netbsd-amd64 &amp;&amp; chmod +x /usr/local/bin/dbtop</code></pre>
+                                    <button class="copy" type="button" data-copy="cmd-netbsd"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-clipboard"></use></svg><span>Copy</span></button>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="migrate" id="migrate">
-                            <h3>Upgrading from v1.x? Remove the old binary first</h3>
-                            <p>The <code>curl</code> install of v1.0–v1.2 put dbtop in <code>/usr/local/bin/dbtop</code>, and packages install to <code>/usr/bin/dbtop</code>. <code>/usr/local/bin</code> comes first in <code>$PATH</code>, so <b>as long as the old binary is there, it runs instead of the packaged one</b>. Before switching to <code>apt</code>, <code>dnf</code>, <code>zypper</code> or <code>pacman</code>, remove it:</p>
+                            <h3>Switching to a Linux package? Remove the old binary first</h3>
+                            <p>The <code>curl</code> install puts dbtop in <code>/usr/local/bin/dbtop</code>, and Linux packages install to <code>/usr/bin/dbtop</code>. <code>/usr/local/bin</code> comes first in <code>$PATH</code>, so <b>as long as the old binary is there, it runs instead of the packaged one</b>. Before switching to <code>apt</code>, <code>dnf</code>, <code>zypper</code> or <code>pacman</code>, remove it:</p>
                             <div class="cmd cmd-block">
                                 <pre><code id="cmd-migrate" data-lang="bash">sudo rm -f /usr/local/bin/dbtop &amp;&amp; hash -r</code></pre>
                                 <button class="copy" type="button" data-copy="cmd-migrate"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-clipboard"></use></svg><span>Copy</span></button>
                             </div>
-                            <p>Rather stay on the standalone binary? Re-run the <code>curl</code> command below to upgrade it to v2.0. From v2.0 on, pressing <kbd>U</kbd> inside dbtop handles future updates.</p>
+                            <p>Rather stay on the standalone binary? From v2.0 on, pressing <kbd>U</kbd> inside dbtop updates it. On v1.x, re-run the <code>curl</code> command below once to get there.</p>
                         </div>
 
                         <h3 class="sub">Or as a single binary</h3>
-                        <p class="install-intro">On any distribution, download the prebuilt static binary straight into <code>/usr/local/bin/dbtop</code>.</p>
+                        <p class="install-intro">On any Linux distribution or FreeBSD, download the prebuilt static binary straight into <code>/usr/local/bin/dbtop</code>, as <code>root</code>.</p>
                         <div class="tabs" data-tabs>
-                            <div class="tablist" role="tablist" aria-label="CPU architecture">
-                                <button role="tab" id="tab-amd64" aria-controls="panel-amd64" aria-selected="true">Intel / AMD <small>x86_64</small></button>
-                                <button role="tab" id="tab-arm64" aria-controls="panel-arm64" aria-selected="false" tabindex="-1">ARM <small>aarch64</small></button>
+                            <div class="tablist" role="tablist" aria-label="System and CPU architecture">
+                                <button role="tab" id="tab-amd64" aria-controls="panel-amd64" aria-selected="true">Linux <small>x86_64</small></button>
+                                <button role="tab" id="tab-arm64" aria-controls="panel-arm64" aria-selected="false" tabindex="-1">Linux ARM <small>aarch64</small></button>
+                                <button role="tab" id="tab-fbsdbin" aria-controls="panel-fbsdbin" aria-selected="false" tabindex="-1">FreeBSD</button>
                             </div>
                             <div role="tabpanel" id="panel-amd64" aria-labelledby="tab-amd64">
                                 <div class="cmd">
@@ -394,6 +445,13 @@ sudo zypper refresh &amp;&amp; sudo zypper install dbtop</code></pre>
                                     <button class="copy" type="button" data-copy="cmd-arm64"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-clipboard"></use></svg><span>Copy</span></button>
                                 </div>
                             </div>
+                            <div role="tabpanel" id="panel-fbsdbin" aria-labelledby="tab-fbsdbin" hidden>
+                                <div class="cmd">
+                                    <pre><code id="cmd-fbsdbin" data-lang="bash">fetch -o /usr/local/bin/dbtop https://github.com/fevangelou/dbtop/releases/latest/download/dbtop-freebsd-amd64 &amp;&amp; chmod +x /usr/local/bin/dbtop</code></pre>
+                                    <button class="copy" type="button" data-copy="cmd-fbsdbin"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-clipboard"></use></svg><span>Copy</span></button>
+                                </div>
+                                <p class="note">On ARM, use <code>dbtop-freebsd-arm64</code>.</p>
+                            </div>
                         </div>
 
                         <div class="install-after">
@@ -405,7 +463,7 @@ sudo zypper refresh &amp;&amp; sudo zypper install dbtop</code></pre>
                                 </div>
                             </div>
                             <div>
-                                <p>Prefer to build from source? You'll need Go 1.24+:</p>
+                                <p>Prefer to build from source? You'll need Go 1.26+:</p>
                                 <div class="cmd">
                                     <pre><code id="cmd-src" data-lang="bash">git clone https://github.com/fevangelou/dbtop &amp;&amp; cd dbtop &amp;&amp; go build -o dbtop ./cmd/dbtop</code></pre>
                                     <button class="copy" type="button" data-copy="cmd-src"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-clipboard"></use></svg><span>Copy</span></button>
@@ -416,8 +474,9 @@ sudo zypper refresh &amp;&amp; sudo zypper install dbtop</code></pre>
 
                         <h3 class="sub" id="updates">Staying up to date</h3>
                         <div class="updates">
-                            <p>Package installs upgrade with the rest of the system (<code>apt upgrade</code>, <code>dnf upgrade</code>, <code>zypper update</code>).</p>
-                            <p>A downloaded binary can update itself. About 5 seconds after it starts, dbtop checks dbtop.nuevvo.com for a newer release; if there is one, its <b># dbtop</b> window shows <code>Update: vX.Y [U]</code>. Press <kbd>U</kbd> and confirm: dbtop downloads the new binary, verifies its SHA-256 checksum, swaps it in place, and asks you to restart. It needs write access to its own file, so run it as <code>root</code> if it lives in <code>/usr/local/bin</code>. For package installs, <kbd>U</kbd> points you to your package manager instead.</p>
+                            <p>Package installs upgrade with the rest of the system (<code>apt upgrade</code>, <code>dnf upgrade</code>, <code>zypper update</code>, <code>pkg upgrade</code>).</p>
+                            <p>A downloaded binary can update itself. About 5 seconds after it starts, dbtop checks dbtop.nuevvo.com for a newer release; if there is one, its <b># dbtop</b> window shows <code>Update: vX.Y [U]</code>. Press <kbd>U</kbd> and confirm: dbtop downloads the new binary, verifies its SHA-256 checksum, swaps it in place, and asks you to restart. It needs write access to its own file, so run it as <code>root</code> if it lives in <code>/usr/local/bin</code>. For Linux package installs, <kbd>U</kbd> points you to your package manager instead.</p>
+                            <p>On FreeBSD, <code>pkg</code> installs to <code>/usr/local/bin</code> too, so dbtop can't tell the two apart. If you installed it with <code>pkg</code>, upgrade it with <code>pkg upgrade</code> and leave <kbd>U</kbd> alone.</p>
                             <p>Don't want the check? Start dbtop with <code>--no-update-check</code>, or set <code>update_check=false</code> in the <code>[dbtop]</code> section of <code>~/.dbtop.conf</code>.</p>
                         </div>
                     </div>
@@ -431,7 +490,7 @@ sudo zypper refresh &amp;&amp; sudo zypper install dbtop</code></pre>
                         <h2 class="pane-title">Why dbtop?</h2>
                         <div class="why-grid">
                             <div class="why-problem">
-                                <p class="pane-lead">Monitoring databases on production Linux servers usually means juggling fragmented tools, or fighting distro package conflicts just to install them.</p>
+                                <p class="pane-lead">Monitoring databases on production servers usually means juggling fragmented tools, or fighting distro package conflicts just to install them.</p>
                                 <ul class="struck" aria-label="Tools dbtop replaces">
                                     <li><code>mytop</code></li>
                                     <li><code>innotop</code></li>
@@ -448,15 +507,15 @@ sudo zypper refresh &amp;&amp; sudo zypper install dbtop</code></pre>
                             <ul class="why-list">
                                 <li>
                                     <h3>Zero runtime dependencies</h3>
-                                    <p>A single static Go binary. Drop it onto Debian, Ubuntu, RHEL, AlmaLinux, Rocky or Alpine and run it immediately, or install it from the dbtop APT and RPM repositories.</p>
+                                    <p>A single static Go binary. Drop it onto Debian, Ubuntu, RHEL, AlmaLinux, Rocky, Alpine, FreeBSD, OpenBSD or NetBSD and run it immediately, or install it from the dbtop package repositories.</p>
                                 </li>
                                 <li>
                                     <h3>One tool for several engines</h3>
-                                    <p>Detects locally running MySQL / MariaDB / Percona, PostgreSQL and Redis / Valkey, and opens straight into a tabbed dashboard: one tab per engine, connecting to each on demand and polling only the active tab. Switch with <kbd>[</kbd> <kbd>]</kbd>, <kbd>←</kbd> <kbd>→</kbd> or a click. Or go direct with <code>--mysql</code>, <code>--postgres</code>, <code>--redis</code> or <code>--sqlite</code>.</p>
+                                    <p>Detects locally running MySQL / MariaDB / Percona, PostgreSQL, SQL Server, Oracle DB, ClickHouse and Redis / Valkey, and opens straight into a tabbed dashboard: one tab per engine, connecting to each on demand and polling only the active tab. Switch with <kbd>[</kbd> <kbd>]</kbd>, <kbd>←</kbd> <kbd>→</kbd> or a click. Or go direct with <a href="#usage">a flag</a> such as <code>--postgres</code> or <code>--mssql</code>.</p>
                                 </li>
                                 <li>
                                     <h3>System and database, side by side</h3>
-                                    <p>Reads Linux <code>/proc</code> directly to show system-wide CPU, RAM, swap and load next to the database's own CPU, RSS memory, OS threads and disk I/O.</p>
+                                    <p>Reads Linux <code>/proc</code> or BSD <code>sysctl</code> and <code>ps</code> to show system-wide CPU, RAM, swap and load next to the database's own CPU, RSS memory and OS threads, plus its disk I/O on Linux.</p>
                                 </li>
                                 <li>
                                     <h3>Desktop and mobile portrait layouts</h3>
@@ -482,10 +541,55 @@ sudo zypper refresh &amp;&amp; sudo zypper install dbtop</code></pre>
                             <li><i class="logo" style="mask-image:url(images/databases/mariadb.svg)"></i><strong>MariaDB</strong><span>10.3+, 11.x</span></li>
                             <li><i class="logo logo-wide" style="mask-image:url(images/databases/percona.svg)"></i><strong>Percona</strong><span>Server / XtraDB</span></li>
                             <li><i class="logo" style="mask-image:url(images/databases/postgresql.svg)"></i><strong>PostgreSQL</strong><span>12+</span></li>
+                            <li><i class="logo" style="mask-image:url(images/databases/mssql.svg)"></i><strong>SQL Server</strong><span>2019, 2022+</span></li>
+                            <li><i class="logo logo-wide" style="mask-image:url(images/databases/oracle.svg);mask-size:104px"></i><strong>Oracle DB</strong><span>19c, 21c, 23ai</span></li>
+                            <li><i class="logo" style="mask-image:url(images/databases/clickhouse.svg)"></i><strong>ClickHouse</strong><span>23+ / 26+</span></li>
                             <li><i class="logo" style="mask-image:url(images/databases/redis.svg)"></i><strong>Redis</strong><span>6.x, 7.x, 8.x</span></li>
                             <li><i class="logo" style="mask-image:url(images/databases/valkey.svg)"></i><strong>Valkey</strong><span>7.2+, 8.x</span></li>
                             <li><i class="logo" style="mask-image:url(images/databases/sqlite.svg)"></i><strong>SQLite</strong><span>3.x, file &amp; WAL</span></li>
                         </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Locks -->
+            <section id="locks" class="section">
+                <div class="wrap">
+                    <div class="pane">
+                        <h2 class="pane-title">Blocked sessions &amp; lock tree</h2>
+                        <div class="locks">
+                            <div>
+                                <p class="pane-lead">When queries pile up, the question is who's holding the lock. dbtop answers it in the thread list, and <kbd>L</kbd> shows the whole tree.</p>
+                                <ul class="lock-marks">
+                                    <li><code class="lk-wait">WAIT:58</code><span>This session is blocked, and 58 is the session in its way.</span></li>
+                                    <li><code class="lk-block">BLOCKER(1)</code><span>This session is holding up one other.</span></li>
+                                    <li><code class="lk-badge">[1 LOCKED - L:Locks]</code><span>The count in the <b>Active Threads</b> title, so you notice without looking for it.</span></li>
+                                </ul>
+                                <p>From there, kill the blocker with <kbd>K</kbd>. Batch mode (<code>-b</code>) prints the same lock waits, so a cron job can catch them too.</p>
+                            </div>
+                            <figure class="locktree">
+                                <pre tabindex="0" aria-label="Example lock tree: session 58 blocks session 64"><span class="lk-title">Blocked Sessions &amp; Lock Tree</span>
+
+<span class="lk-block">BLOCKER #58</span>  user=batch_etl  time=49s  (blocking 1)
+  Query: BEGIN TRAN; UPDATE dbo.inventory SET …
+  └─ <span class="lk-wait">BLOCKED #64</span>  user=erp_writer  wait=27s
+     Query: UPDATE dbo.inventory SET qty = qty - 1 …</pre>
+                                <figcaption>The lock tree for the sessions in the <a href="#screens" data-select-tab="tab-s-mssql">SQL Server screenshot</a>, shortened to fit.</figcaption>
+                            </figure>
+                        </div>
+                        <h3 class="sub">Where the lock data comes from</h3>
+                        <dl class="reqs lock-src">
+                            <dt>PostgreSQL</dt>
+                            <dd><code>pg_blocking_pids()</code></dd>
+                            <dt>MySQL 8+ / Percona 8+</dt>
+                            <dd><code>performance_schema.data_lock_waits</code></dd>
+                            <dt>MariaDB / MySQL 5.7</dt>
+                            <dd><code>information_schema.INNODB_LOCK_WAITS</code></dd>
+                            <dt>SQL Server</dt>
+                            <dd><code>blocking_session_id</code> in <code>sys.dm_exec_requests</code></dd>
+                            <dt>Oracle DB</dt>
+                            <dd><code>blocking_session</code> in <code>v$session</code></dd>
+                        </dl>
                     </div>
                 </div>
             </section>
@@ -501,32 +605,52 @@ sudo zypper refresh &amp;&amp; sudo zypper install dbtop</code></pre>
                                 <button role="tab" id="tab-s-pg" aria-controls="s-pg" aria-selected="false" tabindex="-1">PostgreSQL</button>
                                 <button role="tab" id="tab-s-redis" aria-controls="s-redis" aria-selected="false" tabindex="-1">Redis / Valkey</button>
                                 <button role="tab" id="tab-s-sqlite" aria-controls="s-sqlite" aria-selected="false" tabindex="-1">SQLite</button>
+                                <button role="tab" id="tab-s-mssql" aria-controls="s-mssql" aria-selected="false" tabindex="-1">SQL Server</button>
+                                <button role="tab" id="tab-s-oracle" aria-controls="s-oracle" aria-selected="false" tabindex="-1">Oracle DB</button>
+                                <button role="tab" id="tab-s-clickhouse" aria-controls="s-clickhouse" aria-selected="false" tabindex="-1">ClickHouse</button>
+                                <button role="tab" id="tab-s-freebsd" aria-controls="s-freebsd" aria-selected="false" tabindex="-1">FreeBSD</button>
                                 <button role="tab" id="tab-s-tablet" aria-controls="s-tablet" aria-selected="false" tabindex="-1">Tablet</button>
                                 <button role="tab" id="tab-s-mobile" aria-controls="s-mobile" aria-selected="false" tabindex="-1">Mobile portrait</button>
                             </div>
                             <div role="tabpanel" id="s-mysql" aria-labelledby="tab-s-mysql">
                                 <p class="screen-caption">MySQL / MariaDB / Percona: <code>SHOW FULL PROCESSLIST</code>, QPS and the Braille history graph, per-user stats, slow query digests and the error log. With several engines running, the tab bar at the top switches between them (<kbd>[</kbd> <kbd>]</kbd> or <kbd>←</kbd> <kbd>→</kbd>).</p>
-                                <figure class="shot"><a class="zoom" href="screenshots/dbtop-mysql.png?v=20261211d" data-supermodal="screens" data-title="MySQL / MariaDB / Percona" data-caption="MySQL / MariaDB / Percona: &lt;code&gt;SHOW FULL PROCESSLIST&lt;/code&gt;, QPS and the Braille history graph, per-user stats, slow query digests and the error log. With several engines running, the tab bar at the top switches between them (&lt;kbd&gt;[&lt;/kbd&gt; &lt;kbd&gt;]&lt;/kbd&gt; or &lt;kbd&gt;←&lt;/kbd&gt; &lt;kbd&gt;→&lt;/kbd&gt;)."><img src="screenshots/dbtop-mysql.png?v=20261211d" alt="dbtop monitoring MySQL" width="1196" height="761" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
+                                <figure class="shot"><a class="zoom" href="screenshots/dbtop-mysql.png?v=20261213a" data-supermodal="screens" data-title="MySQL / MariaDB / Percona" data-caption="MySQL / MariaDB / Percona: &lt;code&gt;SHOW FULL PROCESSLIST&lt;/code&gt;, QPS and the Braille history graph, per-user stats, slow query digests and the error log. With several engines running, the tab bar at the top switches between them (&lt;kbd&gt;[&lt;/kbd&gt; &lt;kbd&gt;]&lt;/kbd&gt; or &lt;kbd&gt;←&lt;/kbd&gt; &lt;kbd&gt;→&lt;/kbd&gt;)."><img src="screenshots/dbtop-mysql.png?v=20261213a" alt="dbtop monitoring MySQL" width="1196" height="761" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
                             </div>
                             <div role="tabpanel" id="s-pg" aria-labelledby="tab-s-pg" hidden>
                                 <p class="screen-caption">PostgreSQL: <code>pg_stat_activity</code>, TPS and buffer hit %, with CPU and RAM aggregated across every worker PID.</p>
-                                <figure class="shot"><a class="zoom" href="screenshots/dbtop-postgres.png?v=20261211d" data-supermodal="screens" data-title="PostgreSQL" data-caption="PostgreSQL: &lt;code&gt;pg_stat_activity&lt;/code&gt;, TPS and buffer hit %, with CPU and RAM aggregated across every worker PID."><img src="screenshots/dbtop-postgres.png?v=20261211d" alt="dbtop monitoring PostgreSQL" width="1196" height="761" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
+                                <figure class="shot"><a class="zoom" href="screenshots/dbtop-postgres.png?v=20261213a" data-supermodal="screens" data-title="PostgreSQL" data-caption="PostgreSQL: &lt;code&gt;pg_stat_activity&lt;/code&gt;, TPS and buffer hit %, with CPU and RAM aggregated across every worker PID."><img src="screenshots/dbtop-postgres.png?v=20261213a" alt="dbtop monitoring PostgreSQL" width="1196" height="761" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
                             </div>
                             <div role="tabpanel" id="s-redis" aria-labelledby="tab-s-redis" hidden>
                                 <p class="screen-caption">Redis / Valkey: ops/sec, hit %, network I/O, <code>CLIENT LIST</code> and <code>SLOWLOG GET</code>.</p>
-                                <figure class="shot"><a class="zoom" href="screenshots/dbtop-redis.png?v=20261211d" data-supermodal="screens" data-title="Redis / Valkey" data-caption="Redis / Valkey: ops/sec, hit %, network I/O, &lt;code&gt;CLIENT LIST&lt;/code&gt; and &lt;code&gt;SLOWLOG GET&lt;/code&gt;."><img src="screenshots/dbtop-redis.png?v=20261211d" alt="dbtop monitoring Redis" width="1196" height="761" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
+                                <figure class="shot"><a class="zoom" href="screenshots/dbtop-redis.png?v=20261213a" data-supermodal="screens" data-title="Redis / Valkey" data-caption="Redis / Valkey: ops/sec, hit %, network I/O, &lt;code&gt;CLIENT LIST&lt;/code&gt; and &lt;code&gt;SLOWLOG GET&lt;/code&gt;."><img src="screenshots/dbtop-redis.png?v=20261213a" alt="dbtop monitoring Redis" width="1196" height="761" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
                             </div>
                             <div role="tabpanel" id="s-sqlite" aria-labelledby="tab-s-sqlite" hidden>
                                 <p class="screen-caption">SQLite: file and WAL growth, the processes holding the database open, and table / index row counts. Since it needs a file path, <code>--sqlite &lt;path&gt;</code> opens it on its own, in a single view without engine tabs.</p>
-                                <figure class="shot"><a class="zoom" href="screenshots/dbtop-sqlite.png?v=20261211d" data-supermodal="screens" data-title="SQLite" data-caption="SQLite: file and WAL growth, the processes holding the database open, and table / index row counts. Since it needs a file path, &lt;code&gt;--sqlite &amp;lt;path&amp;gt;&lt;/code&gt; opens it on its own, in a single view without engine tabs."><img src="screenshots/dbtop-sqlite.png?v=20261211d" alt="dbtop inspecting an SQLite database file" width="1196" height="761" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
+                                <figure class="shot"><a class="zoom" href="screenshots/dbtop-sqlite.png?v=20261213a" data-supermodal="screens" data-title="SQLite" data-caption="SQLite: file and WAL growth, the processes holding the database open, and table / index row counts. Since it needs a file path, &lt;code&gt;--sqlite &amp;lt;path&amp;gt;&lt;/code&gt; opens it on its own, in a single view without engine tabs."><img src="screenshots/dbtop-sqlite.png?v=20261213a" alt="dbtop inspecting an SQLite database file" width="1196" height="761" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
+                            </div>
+                            <div role="tabpanel" id="s-mssql" aria-labelledby="tab-s-mssql" hidden>
+                                <p class="screen-caption">SQL Server: sessions and requests, Batch Requests/sec, buffer cache hit %, and query stats. Session 58 is blocking session 64 here: look for <code>BLOCKER(1)</code>, <code>WAIT:58</code> and the <code>[1 LOCKED - L:Locks]</code> badge.</p>
+                                <figure class="shot"><a class="zoom" href="screenshots/dbtop-mssql.png?v=20261213a" data-supermodal="screens" data-title="SQL Server" data-caption="SQL Server: sessions and requests, Batch Requests/sec, buffer cache hit %, and query stats. Session 58 is blocking session 64 here: look for &lt;code&gt;BLOCKER(1)&lt;/code&gt;, &lt;code&gt;WAIT:58&lt;/code&gt; and the &lt;code&gt;[1 LOCKED - L:Locks]&lt;/code&gt; badge."><img src="screenshots/dbtop-mssql.png?v=20261213a" alt="dbtop monitoring SQL Server, with one blocked session and its blocker highlighted" width="1196" height="761" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
+                            </div>
+                            <div role="tabpanel" id="s-oracle" aria-labelledby="tab-s-oracle" hidden>
+                                <p class="screen-caption">Oracle DB: <code>v$session</code> and <code>v$sql</code>, buffer cache hit %, the heaviest statements, and the alert log.</p>
+                                <figure class="shot"><a class="zoom" href="screenshots/dbtop-oracle.png?v=20261213a" data-supermodal="screens" data-title="Oracle DB" data-caption="Oracle DB: &lt;code&gt;v$session&lt;/code&gt; and &lt;code&gt;v$sql&lt;/code&gt;, buffer cache hit %, the heaviest statements, and the alert log."><img src="screenshots/dbtop-oracle.png?v=20261213a" alt="dbtop monitoring Oracle Database" width="1196" height="761" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
+                            </div>
+                            <div role="tabpanel" id="s-clickhouse" aria-labelledby="tab-s-clickhouse" hidden>
+                                <p class="screen-caption">ClickHouse: <code>system.processes</code>, <code>system.events</code> and <code>system.metrics</code>, with slow queries from <code>system.query_log</code>.</p>
+                                <figure class="shot"><a class="zoom" href="screenshots/dbtop-clickhouse.png?v=20261213a" data-supermodal="screens" data-title="ClickHouse" data-caption="ClickHouse: &lt;code&gt;system.processes&lt;/code&gt;, &lt;code&gt;system.events&lt;/code&gt; and &lt;code&gt;system.metrics&lt;/code&gt;, with slow queries from &lt;code&gt;system.query_log&lt;/code&gt;."><img src="screenshots/dbtop-clickhouse.png?v=20261213a" alt="dbtop monitoring ClickHouse" width="1196" height="761" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
+                            </div>
+                            <div role="tabpanel" id="s-freebsd" aria-labelledby="tab-s-freebsd" hidden>
+                                <p class="screen-caption">dbtop on FreeBSD 14.5-RELEASE, watching PostgreSQL. It looks and works the same as on Linux, minus the disk I/O line.</p>
+                                <figure class="shot"><a class="zoom" href="screenshots/dbtop-freebsd.png?v=20261213a" data-supermodal="screens" data-title="FreeBSD" data-caption="dbtop on FreeBSD 14.5-RELEASE, watching PostgreSQL. It looks and works the same as on Linux, minus the disk I/O line."><img src="screenshots/dbtop-freebsd.png?v=20261213a" alt="dbtop monitoring PostgreSQL on FreeBSD 14.5" width="1196" height="761" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
                             </div>
                             <div role="tabpanel" id="s-tablet" aria-labelledby="tab-s-tablet" hidden>
                                 <p class="screen-caption">Tablet / medium mode at 80–114 columns: the top row and <b>Active Threads</b> stay, and the bottom windows share one tabbed pane (<kbd>4</kbd> Users, <kbd>5</kbd> Slow, <kbd>6</kbd> Log). The engine tabs stay at the top.</p>
-                                <figure class="shot shot-tablet"><a class="zoom" href="screenshots/dbtop-tablet.png?v=20261211d" data-supermodal="screens" data-title="Tablet / medium mode" data-caption="Tablet / medium mode at 80–114 columns: the top row and &lt;b&gt;Active Threads&lt;/b&gt; stay, and the bottom windows share one tabbed pane (&lt;kbd&gt;4&lt;/kbd&gt; Users, &lt;kbd&gt;5&lt;/kbd&gt; Slow, &lt;kbd&gt;6&lt;/kbd&gt; Log). The engine tabs stay at the top."><img src="screenshots/dbtop-tablet.png?v=20261211d" alt="dbtop in tablet / medium mode, with DB Users, Slow and Log sharing one tabbed pane at the bottom" width="856" height="683" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
+                                <figure class="shot shot-tablet"><a class="zoom" href="screenshots/dbtop-tablet.png?v=20261213a" data-supermodal="screens" data-title="Tablet / medium mode" data-caption="Tablet / medium mode at 80–114 columns: the top row and &lt;b&gt;Active Threads&lt;/b&gt; stay, and the bottom windows share one tabbed pane (&lt;kbd&gt;4&lt;/kbd&gt; Users, &lt;kbd&gt;5&lt;/kbd&gt; Slow, &lt;kbd&gt;6&lt;/kbd&gt; Log). The engine tabs stay at the top."><img src="screenshots/dbtop-tablet.png?v=20261213a" alt="dbtop in tablet / medium mode, with DB Users, Slow and Log sharing one tabbed pane at the bottom" width="856" height="683" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
                             </div>
                             <div role="tabpanel" id="s-mobile" aria-labelledby="tab-s-mobile" hidden>
                                 <p class="screen-caption">Mobile portrait mode under 80 columns: tabbed windows and 2-line thread cards. The header shows the engine (<code>[1/3] MySQL</code>); tap it to switch engines. Press <kbd>Tab</kbd>, or tap or double-tap a window tab in mobile terminals such as Termius, to switch windows.</p>
-                                <figure class="shot shot-phone"><a class="zoom" href="screenshots/dbtop-mobile.png?v=20261211d" data-supermodal="screens" data-title="Mobile portrait mode" data-caption="Mobile portrait mode under 80 columns: tabbed windows and 2-line thread cards. The header shows the engine (&lt;code&gt;[1/3] MySQL&lt;/code&gt;); tap it to switch engines. Press &lt;kbd&gt;Tab&lt;/kbd&gt;, or tap or double-tap a window tab in mobile terminals such as Termius, to switch windows."><img src="screenshots/dbtop-mobile.png?v=20261211d" alt="dbtop in mobile portrait mode, showing tabs and thread cards" width="482" height="605" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
+                                <figure class="shot shot-phone"><a class="zoom" href="screenshots/dbtop-mobile.png?v=20261213a" data-supermodal="screens" data-title="Mobile portrait mode" data-caption="Mobile portrait mode under 80 columns: tabbed windows and 2-line thread cards. The header shows the engine (&lt;code&gt;[1/3] MySQL&lt;/code&gt;); tap it to switch engines. Press &lt;kbd&gt;Tab&lt;/kbd&gt;, or tap or double-tap a window tab in mobile terminals such as Termius, to switch windows."><img src="screenshots/dbtop-mobile.png?v=20261213a" alt="dbtop in mobile portrait mode, showing tabs and thread cards" width="482" height="605" loading="lazy" /><span class="zoom-badge" aria-hidden="true"><svg class="icon"><use href="assets/img/icons.svg#i-zoom-in"></use></svg>Zoom</span></a></figure>
                             </div>
                         </div>
                     </div>
@@ -538,15 +662,15 @@ sudo zypper refresh &amp;&amp; sudo zypper install dbtop</code></pre>
                 <div class="wrap">
                     <div class="pane">
                         <h2 class="pane-title">Screencasts</h2>
-                        <p class="pane-lead">Two short, silent tours of dbtop monitoring MySQL: the wide dashboard in a desktop terminal, and portrait mode on a phone. Pick a step to jump to it.</p>
+                        <p class="pane-lead">Two short, silent tours of dbtop on a server running MySQL, PostgreSQL and Redis: the wide dashboard in a desktop terminal, and portrait mode on a phone. Pick a step to jump to it.</p>
 
                         <div class="cast cast-desktop" data-cast>
                             <h3 class="cast-title">In a desktop terminal</h3>
                             <p class="cast-intro">A 134×38 terminal with MySQL, PostgreSQL and Redis running: switch engine tabs, read a full query, drag a border to resize the windows, and open the help.</p>
                             <div class="cast-screen">
-                                <video controls muted loop playsinline preload="none" width="1200" height="800" poster="assets/img/screencast-desktop.jpg?v=20261211d" aria-label="Screencast: dbtop in a desktop terminal">
-                                    <source src="screenshots/dbtop-desktop-preview.mp4?v=20261211d" type="video/mp4" />
-                                    <a href="screenshots/dbtop-desktop-preview.gif?v=20261211d">Watch the desktop tour as a GIF</a>
+                                <video controls muted loop playsinline preload="none" width="1200" height="800" poster="assets/img/screencast-desktop.jpg?v=20261213a" aria-label="Screencast: dbtop in a desktop terminal">
+                                    <source src="screenshots/dbtop-desktop-preview.mp4?v=20261213a" type="video/mp4" />
+                                    <a href="screenshots/dbtop-desktop-preview.gif?v=20261213a">Watch the desktop tour as a GIF</a>
                                 </video>
                             </div>
                             <div class="cast-bar">
@@ -571,9 +695,9 @@ sudo zypper refresh &amp;&amp; sudo zypper install dbtop</code></pre>
                             <div class="phone-wrap">
                                 <div class="phone">
                                     <div class="cast-screen">
-                                        <video controls muted loop playsinline preload="none" width="412" height="916" poster="assets/img/screencast-mobile.jpg?v=20261211d" aria-label="Screencast: dbtop in portrait mode on a Pixel 10">
-                                            <source src="screenshots/dbtop-mobile-preview.mp4?v=20261211d" type="video/mp4" />
-                                            <a href="screenshots/dbtop-mobile-preview.gif?v=20261211d">Watch the mobile tour as a GIF</a>
+                                        <video controls muted loop playsinline preload="none" width="412" height="916" poster="assets/img/screencast-mobile.jpg?v=20261213a" aria-label="Screencast: dbtop in portrait mode on a Pixel 10">
+                                            <source src="screenshots/dbtop-mobile-preview.mp4?v=20261213a" type="video/mp4" />
+                                            <a href="screenshots/dbtop-mobile-preview.gif?v=20261213a">Watch the mobile tour as a GIF</a>
                                         </video>
                                     </div>
                                 </div>
@@ -628,6 +752,21 @@ sudo zypper refresh &amp;&amp; sudo zypper install dbtop</code></pre>
                                 <span role="cell" class="tokens"><code>pg_stat_activity</code> <span><code>pg_stat_database</code> (TPS &amp; buffer hit %)</span> <code>EXPLAIN</code> <code>pg_terminate_backend</code> <code>pg_stat_statements</code> <code>pg_settings</code> <span>recovery / replica lag</span> <code>pg_current_logfile()</code> <span>multi-PID CPU / RAM aggregation</span></span>
                             </div>
                             <div class="et-row" role="row">
+                                <span role="cell"><strong>SQL Server</strong></span>
+                                <span role="cell"><code>--mssql</code></span>
+                                <span role="cell" class="tokens"><code>sys.dm_exec_sessions</code> <code>sys.dm_exec_requests</code> <span>lock tree</span> <span>Batch Requests/sec</span> <span>buffer cache hit %</span> <code>sys.dm_exec_query_stats</code> <code>xp_readerrorlog</code> <span>query plans (<code>EXPLAIN</code>)</span> <code>KILL</code> <code>sys.configurations</code></span>
+                            </div>
+                            <div class="et-row" role="row">
+                                <span role="cell"><strong>Oracle DB</strong></span>
+                                <span role="cell"><code>--oracle</code></span>
+                                <span role="cell" class="tokens"><code>v$session</code> <code>v$sql</code> <span>lock tree</span> <code>v$sysstat</code> <code>v$diag_alert_ext</code> <span><code>DBMS_XPLAN</code> plans (<code>EXPLAIN</code>)</span> <code>ALTER SYSTEM KILL SESSION</code> <code>v$parameter</code></span>
+                            </div>
+                            <div class="et-row" role="row">
+                                <span role="cell"><strong>ClickHouse</strong></span>
+                                <span role="cell"><code>--clickhouse</code></span>
+                                <span role="cell" class="tokens"><code>system.processes</code> <code>system.events</code> <code>system.metrics</code> <code>system.query_log</code> <code>system.text_log</code> <code>EXPLAIN</code> <code>KILL QUERY</code> <code>system.settings</code></span>
+                            </div>
+                            <div class="et-row" role="row">
                                 <span role="cell"><strong>Redis / Valkey</strong></span>
                                 <span role="cell"><code>--redis</code></span>
                                 <span role="cell" class="tokens"><span><code>INFO ALL</code> (ops/sec, hit %, net I/O, replication)</span> <code>CLIENT LIST</code> <code>CLIENT KILL ID</code> <code>SLOWLOG GET</code> <code>CONFIG GET *</code> <span><code>cmdstat_*</code> summary</span></span>
@@ -635,7 +774,7 @@ sudo zypper refresh &amp;&amp; sudo zypper install dbtop</code></pre>
                             <div class="et-row" role="row">
                                 <span role="cell"><strong>SQLite</strong></span>
                                 <span role="cell"><code>--sqlite &lt;path&gt;</code></span>
-                                <span role="cell" class="tokens"><span>Read-only file &amp; WAL size / growth tracking</span> <span><code>/proc/*/fd</code> scan of PIDs holding the <code>.db</code> / <code>-wal</code> / <code>-shm</code> files open</span> <span>table / index row counts</span> <span><code>PRAGMA</code> inspection</span></span>
+                                <span role="cell" class="tokens"><span>Read-only file &amp; WAL size / growth tracking</span> <span>PIDs holding the <code>.db</code> / <code>-wal</code> / <code>-shm</code> files open (<code>/proc/*/fd</code> on Linux, <code>fstat</code> on BSD)</span> <span>table / index row counts</span> <span><code>PRAGMA</code> inspection</span></span>
                             </div>
                         </div>
 
@@ -684,7 +823,7 @@ y:Copy (OSC 52)</pre>
                             </li>
                             <li>
                                 <pre class="glyph" aria-hidden="true">f:Full query
-e:Explain  y:Copy
+e:Explain L:Locks
 Tab or 2x-tap: …</pre>
                                 <h4>Contextual action hints</h4>
                                 <p><b>Active Threads</b> lists its actions at the bottom right, and the footer keeps the global shortcuts in view. In portrait mode under 80 columns, a <code>Tab or 2x-tap: Switch Window</code> hint shows that <kbd>Tab</kbd>, or tapping twice, switches windows in mobile terminals such as Termius on Android and iOS.</p>
@@ -694,7 +833,7 @@ Tab or 2x-tap: …</pre>
 &gt; snapshot
 $ _</pre>
                                 <h4>Batch mode (<code>-b</code>)</h4>
-                                <p>Print one clean snapshot to stdout and exit, including the <b>Slow / Heavy Queries</b> digests (count, average and max latency, rows examined, full digest). Handy for scripts and cron.</p>
+                                <p>Print one clean snapshot to stdout and exit, including any lock waits and the <b>Slow / Heavy Queries</b> digests (count, average and max latency, rows examined, full digest). Handy for scripts and cron.</p>
                             </li>
                         </ul>
                     </div>
@@ -711,7 +850,7 @@ $ _</pre>
                         <div class="winmap" data-winmap>
                             <div class="map" role="tablist" aria-label="Dashboard windows" aria-orientation="horizontal">
                                 <button role="tab" class="w w-sys" id="wt-sys" aria-controls="wp-sys" aria-selected="true"><span class="w-title"># System vs. DB</span><span class="w-mock" aria-hidden="true">Sys CPU ▆▆▆░░ 28.4%<br />DB  RAM ▆▆▆▆░ 43.8%</span></button>
-                                <button role="tab" class="w w-info" id="wt-info" aria-controls="wp-info" aria-selected="false" tabindex="-1"><span class="w-title"># dbtop</span><span class="w-mock" aria-hidden="true">v2.0<br />LIVE (1.0s)</span></button>
+                                <button role="tab" class="w w-info" id="wt-info" aria-controls="wp-info" aria-selected="false" tabindex="-1"><span class="w-title"># dbtop</span><span class="w-mock" aria-hidden="true">v3.0<br />LIVE (1.0s)</span></button>
                                 <button role="tab" class="w w-thr" id="wt-thr" aria-controls="wp-thr" aria-selected="false" tabindex="-1"><span class="w-title"># Throughput &amp; History</span><span class="w-mock" aria-hidden="true">QPS: 402.4<br />⠀⠀⢀⡠⠤⠒⠉⠢⡀⠀⣀⠤⠊⠉⠒</span></button>
                                 <button role="tab" class="w w-act" id="wt-act" aria-controls="wp-act" aria-selected="false" tabindex="-1"><span class="w-title"># Active Threads</span><span class="w-mock" aria-hidden="true">48210 app_api   orders_prod Query 18s SELECT o.id, o.total…<br />48214 analytics orders_prod Query  4s SELECT DATE(created_at)…<br />48221 app_worker orders_prod Query 0s INSERT INTO audit_log…</span></button>
                                 <button role="tab" class="w w-usr" id="wt-usr" aria-controls="wp-usr" aria-selected="false" tabindex="-1"><span class="w-title"># DB Users</span><span class="w-mock" aria-hidden="true">app_api 3/28 312.5</span></button>
@@ -722,9 +861,9 @@ $ _</pre>
                             <div class="wdetail">
                                 <div role="tabpanel" id="wp-sys" aria-labelledby="wt-sys">
                                     <h3># System vs. DB</h3>
-                                    <p>Compares Linux system-wide CPU, RAM, swap, load average and uptime (<code>/proc/stat</code>, <code>/proc/meminfo</code>, <code>/proc/loadavg</code>) with the database server's own CPU %, RSS memory, OS thread count and disk I/O (<code>/proc/&lt;pid&gt;/…</code>).</p>
+                                    <p>Compares system-wide CPU, RAM, swap, load average and uptime with the database server's own CPU %, RSS memory and OS thread count. On Linux these come from <code>/proc</code>, which also provides the database's disk I/O. On BSD they come from <code>sysctl</code>, <code>ps</code> and the system's swap tools.</p>
                                     <p>For multi-process engines like PostgreSQL, usage is aggregated across all worker PIDs. For SQLite, it tracks the PIDs currently holding the database file open.</p>
-                                    <p class="aug"><span class="tag">Augment</span> Run dbtop as <code>root</code> (or the database's OS user) to also read <code>/proc/&lt;pid&gt;/io</code> for live disk read and write rates.</p>
+                                    <p class="aug"><span class="tag">Augment</span> On Linux, run dbtop as <code>root</code> (or the database's OS user) to also read <code>/proc/&lt;pid&gt;/io</code> for live disk read and write rates.</p>
                                 </div>
                                 <div role="tabpanel" id="wp-info" aria-labelledby="wt-info" hidden>
                                     <h3># dbtop</h3>
@@ -737,9 +876,9 @@ $ _</pre>
                                 </div>
                                 <div role="tabpanel" id="wp-act" aria-labelledby="wt-act" hidden>
                                     <h3># Active Threads</h3>
-                                    <p>Live connections and running queries: <code>SHOW FULL PROCESSLIST</code> on MySQL / MariaDB / Percona, <code>pg_stat_activity</code> on PostgreSQL, <code>CLIENT LIST</code> on Redis / Valkey, or open file holders via <code>/proc/*/fd</code> on SQLite.</p>
-                                    <p>Filter live (<kbd>u</kbd> <kbd>d</kbd> <kbd>h</kbd>), sort (<kbd>o</kbd> <kbd>O</kbd>), hide sleeping threads (<kbd>i</kbd>), view the full query (<kbd>f</kbd>), <code>EXPLAIN</code> it (<kbd>e</kbd>), copy it (<kbd>y</kbd>) or <code>KILL</code> it (<kbd>K</kbd> <kbd>x</kbd>).</p>
-                                    <p>A hint at its bottom right lists these actions: <code>f:Full query  e:Explain  y:Copy  K:Kill</code>.</p>
+                                    <p>Live connections and running queries: <code>SHOW FULL PROCESSLIST</code> on MySQL / MariaDB / Percona, <code>pg_stat_activity</code> on PostgreSQL, <code>sys.dm_exec_sessions</code> on SQL Server, <code>v$session</code> on Oracle DB, <code>system.processes</code> on ClickHouse, <code>CLIENT LIST</code> on Redis / Valkey, or the processes holding the file open on SQLite.</p>
+                                    <p>Filter live (<kbd>u</kbd> <kbd>d</kbd> <kbd>h</kbd>), sort (<kbd>o</kbd> <kbd>O</kbd>), hide sleeping threads (<kbd>i</kbd>), view the full query (<kbd>f</kbd>), <code>EXPLAIN</code> it (<kbd>e</kbd>), copy it (<kbd>y</kbd>) or <code>KILL</code> it (<kbd>K</kbd> <kbd>x</kbd>). Blocked sessions and their blockers are marked in the State column, and <kbd>L</kbd> opens the <a href="#locks">lock tree</a>.</p>
+                                    <p>A hint at its bottom right lists these actions: <code>f:Full query  e:Explain  L:Locks  y:Copy  K:Kill</code>.</p>
                                 </div>
                                 <div role="tabpanel" id="wp-usr" aria-labelledby="wt-usr" hidden>
                                     <h3># DB Users</h3>
@@ -753,6 +892,7 @@ $ _</pre>
                                     <p>The heaviest or slowest queries on the server. By default: live queries running longer than <code>--slow</code> (10s), or Redis <code>SLOWLOG GET</code>.</p>
                                     <p class="aug"><span class="tag">Augment</span> MySQL / MariaDB / Percona with <code>performance_schema = ON</code>: historical query digests from <code>events_statements_summary_by_digest</code>, ranked by total wait time, with execution count and average latency.</p>
                                     <p class="aug"><span class="tag">Augment</span> PostgreSQL with <code>CREATE EXTENSION pg_stat_statements;</code>: historical digests ranked by <code>total_exec_time</code>.</p>
+                                    <p>On SQL Server, Oracle DB and ClickHouse it reads <code>sys.dm_exec_query_stats</code>, <code>v$sql</code> and <code>system.query_log</code>.</p>
                                     <p>On SQLite it lists tables and indexes from <code>sqlite_master</code> with live row counts.</p>
                                 </div>
                                 <div role="tabpanel" id="wp-err" aria-labelledby="wt-err" hidden>
@@ -763,6 +903,9 @@ $ _</pre>
                                         <dt>Older MySQL / MariaDB / Percona</dt><dd>Tails the local <code>log_error</code> file when dbtop can read it (for example, as <code>root</code>).</dd>
                                         <dt>PostgreSQL</dt><dd>Uses <code>pg_current_logfile()</code> when <code>logging_collector = on</code>, otherwise falls back to <code>log_directory</code>, <code>/var/log/postgresql</code> and <code>/var/log/pgsql</code>, as on default Debian / Ubuntu installs.</dd>
                                         <dt>Redis / Valkey</dt><dd>Reads <code>CONFIG GET logfile</code> (or <code>/var/log/redis/redis-server.log</code> / <code>/var/log/valkey/valkey-server.log</code>), or notes when it logs to stdout or syslog.</dd>
+                                        <dt>SQL Server</dt><dd>Reads <code>xp_readerrorlog</code>, or falls back to <code>/var/opt/mssql/log/errorlog</code>.</dd>
+                                        <dt>Oracle DB</dt><dd>Reads the alert log through <code>v$diag_alert_ext</code>.</dd>
+                                        <dt>ClickHouse</dt><dd>Reads <code>system.text_log</code>, or falls back to <code>/var/log/clickhouse-server/</code>.</dd>
                                     </dl>
                                 </div>
                             </div>
@@ -778,7 +921,14 @@ $ _</pre>
                         <h2 class="pane-title">Requirements</h2>
                         <dl class="reqs">
                             <dt>OS</dt>
-                            <dd>64-bit Linux (<code>x86_64</code> or <code>arm64</code>). dbtop reads <code>/proc</code> for system and database process metrics. Packages cover Debian 10–13, Ubuntu 18.04–26.04, RHEL, CentOS, AlmaLinux and Rocky Linux 7+, Fedora, openSUSE / SLES and Arch Linux; the static binary runs on the rest.</dd>
+                            <dd>
+                                <ul>
+                                    <li><b>Linux</b>, <code>x86_64</code> or <code>arm64</code>. Packages cover Debian 10–13, Ubuntu 18.04–26.04, RHEL, CentOS, AlmaLinux and Rocky Linux 7+, Fedora, openSUSE / SLES and Arch Linux; the static binary runs on the rest.</li>
+                                    <li><b>FreeBSD</b> 13, 14 and 15, <code>amd64</code> or <code>arm64</code>.</li>
+                                    <li><b>OpenBSD</b> 7.4+, <code>amd64</code> or <code>arm64</code>.</li>
+                                    <li><b>NetBSD</b> 10+, <code>amd64</code>.</li>
+                                </ul>
+                            </dd>
                             <dt>Runtime dependencies</dt>
                             <dd>None.</dd>
                             <dt>Zero-config local auth</dt>
@@ -786,8 +936,17 @@ $ _</pre>
                                 <p>When run as <code>root</code> (<code>sudo dbtop</code>):</p>
                                 <ul>
                                     <li><b>MySQL / MariaDB / Percona</b> inherits <code>[client]</code> credentials from <code>~/.my.cnf</code> or <code>~/.mytop</code>, without leaking them into other engines.</li>
-                                    <li><b>PostgreSQL</b> handles Linux <code>peer</code> authentication on <code>/var/run/postgresql/.s.PGSQL.5432</code> by briefly adopting the target OS user (such as <code>postgres</code>) to open the socket, then returning to <code>root</code> for <code>/proc</code> I/O and log access. It falls back to TCP <code>127.0.0.1:5432</code>.</li>
+                                    <li><b>PostgreSQL</b> handles <code>peer</code> authentication on the local Unix socket (Linux, FreeBSD and OpenBSD) by briefly adopting the target OS user (such as <code>postgres</code>) to open it, then returning to <code>root</code> for system metrics and log access. It falls back to TCP <code>127.0.0.1:5432</code>.</li>
                                     <li><b>Redis / Valkey</b> reads <code>requirepass</code> from <code>/etc/redis/redis.conf</code>, <code>/etc/redis.conf</code>, <code>/etc/valkey/valkey.conf</code> or <code>/etc/valkey.conf</code> when you don't pass <code>-p</code> / <code>--password</code>.</li>
+                                </ul>
+                            </dd>
+                            <dt>Credentials you provide</dt>
+                            <dd>
+                                <p>SQL Server, Oracle DB and ClickHouse have no zero-config login. Pass credentials along with the engine's flag, such as <code>dbtop --mssql -u sa --prompt</code>, or save them in <a href="#usage"><code>~/.dbtop.conf</code></a>. If you leave something out, dbtop uses:</p>
+                                <ul>
+                                    <li><b>SQL Server</b>: user <code>sa</code>, database <code>master</code>, port <code>1433</code>.</li>
+                                    <li><b>Oracle DB</b>: user <code>system</code>, service <code>ORCL</code>, port <code>1521</code>.</li>
+                                    <li><b>ClickHouse</b>: user <code>default</code>, database <code>default</code>, port <code>9000</code>.</li>
                                 </ul>
                             </dd>
                             <dt>Optional, for richer metrics</dt>
@@ -818,6 +977,9 @@ dbtop --mysql
 dbtop --postgres
 dbtop --redis
 dbtop --sqlite /var/lib/app/production.db
+dbtop --mssql -u sa --prompt
+dbtop --oracle -u system --prompt -d ORCL
+dbtop --clickhouse
 
 # Connect to a remote server
 dbtop --mysql -h db.example.com -P 3306 -u admin --prompt -d myapp
@@ -832,13 +994,16 @@ dbtop --mysql -b</code></pre>
                             <div><dt><code>--postgres</code></dt><dd>Connect to PostgreSQL</dd></div>
                             <div><dt><code>--redis</code></dt><dd>Connect to Redis / Valkey</dd></div>
                             <div><dt><code>--sqlite &lt;path&gt;</code></dt><dd>Inspect an SQLite database file (read-only)</dd></div>
+                            <div><dt><code>--mssql</code></dt><dd>Connect to Microsoft SQL Server</dd></div>
+                            <div><dt><code>--oracle</code></dt><dd>Connect to Oracle Database</dd></div>
+                            <div><dt><code>--clickhouse</code></dt><dd>Connect to ClickHouse</dd></div>
                             <div><dt><code>-u</code>, <code>--user &lt;user&gt;</code></dt><dd>Database username</dd></div>
                             <div><dt><code>-p</code>, <code>--password &lt;pass&gt;</code></dt><dd>Database password</dd></div>
                             <div><dt><code>--prompt</code></dt><dd>Prompt for the password interactively</dd></div>
                             <div><dt><code>-h</code>, <code>--host &lt;host&gt;</code></dt><dd>Database host (default: <code>localhost</code>)</dd></div>
                             <div><dt><code>-P</code>, <code>--port &lt;port&gt;</code></dt><dd>Database port</dd></div>
                             <div><dt><code>-S</code>, <code>--socket &lt;path&gt;</code></dt><dd>Unix socket path</dd></div>
-                            <div><dt><code>-d</code>, <code>--db &lt;name&gt;</code></dt><dd>Database name</dd></div>
+                            <div><dt><code>-d</code>, <code>--db &lt;name&gt;</code></dt><dd>Database name (service name on Oracle DB)</dd></div>
                             <div><dt><code>-s</code>, <code>--delay &lt;sec&gt;</code></dt><dd>Refresh interval in seconds (default: <code>1</code>)</dd></div>
                             <div><dt><code>-b</code>, <code>--batch</code></dt><dd>Batch mode: print once and exit</dd></div>
                             <div><dt><code>-i</code>, <code>--idle</code></dt><dd>Hide idle (<code>Sleep</code>) threads</dd></div>
@@ -891,7 +1056,7 @@ delay=1
 socket=/var/run/mysqld/mysqld.sock</code></pre></div>
                             </div>
                             <div role="tabpanel" id="c3" aria-labelledby="tab-c3" hidden>
-                                <p class="screen-caption">For all engines: global dbtop preferences, plus per-engine connection defaults for MySQL, PostgreSQL and Redis / Valkey. Also read from <code>~/.config/dbtop/config</code>.</p>
+                                <p class="screen-caption">For all engines: global dbtop preferences, plus connection defaults in a section per engine, used when you start dbtop with that engine's flag. Also read from <code>~/.config/dbtop/config</code>.</p>
                                 <div class="cmd cmd-block"><pre><code data-lang="ini"># Global settings applied to every database engine
 [dbtop]
 delay=1          # Refresh interval in seconds (default: 1)
@@ -920,7 +1085,31 @@ db=postgres
 host=127.0.0.1
 port=6379
 # user=default   # Optional ACL username (Redis 6+)
-# password=      # Optional AUTH password</code></pre></div>
+# password=      # Optional AUTH password
+
+# Settings used only when connecting to SQL Server (--mssql)
+[mssql]
+host=127.0.0.1
+port=1433
+user=sa
+password=mssqlsecret
+db=master
+
+# Settings used only when connecting to Oracle DB (--oracle)
+[oracle]
+host=127.0.0.1
+port=1521
+user=system
+password=orasecret
+db=ORCL          # Service name
+
+# Settings used only when connecting to ClickHouse (--clickhouse)
+[clickhouse]
+host=127.0.0.1
+port=9000
+user=default
+password=chsecret
+db=default</code></pre></div>
                             </div>
                         </div>
 
@@ -935,6 +1124,7 @@ port=6379
                             <div><dt><kbd>f</kbd></dt><dd>Show the full, wrapped SQL query and details for the selected thread</dd></div>
                             <div><dt><kbd>e</kbd></dt><dd>Run <code>EXPLAIN</code> on the selected thread's query (unclamped, or vertical <code>\G</code> rows when it's too wide)</dd></div>
                             <div><dt><kbd>K</kbd> <kbd>x</kbd></dt><dd>Kill the selected thread (asks for confirmation)</dd></div>
+                            <div><dt><kbd>L</kbd></dt><dd>Show blocked sessions and the lock tree</dd></div>
                             <div><dt><kbd>I</kbd></dt><dd>Engine status: <code>INNODB STATUS</code>, Redis <code>INFO</code> or SQLite <code>PRAGMA</code>s</dd></div>
                             <div><dt><kbd>V</kbd></dt><dd>Browse server variables / settings</dd></div>
                             <div><dt><kbd>c</kbd></dt><dd>Command summary (<code>Com_*</code> / <code>cmdstat_*</code>)</dd></div>
@@ -956,6 +1146,18 @@ port=6379
                 <div class="wrap">
                     <div class="pane">
                         <h2 class="pane-title">Changelog</h2>
+                        <article class="release-entry">
+                            <header>
+                                <h3>v3.0</h3>
+                                <p><time datetime="2026-12-13">December 13, 2026</time>. New databases, the lock tree and BSD.</p>
+                            </header>
+                            <ul>
+                                <li><b>Three new database engines:</b> Microsoft SQL Server (<code>--mssql</code>), Oracle Database (<code>--oracle</code>) and ClickHouse (<code>--clickhouse</code>), with the same threads, slow queries, error log, <code>EXPLAIN</code> and kill support as the rest, on pure-Go drivers.</li>
+                                <li><b>Blocked sessions and lock tree (<kbd>L</kbd>):</b> blocked sessions and their blockers are marked in <b>Active Threads</b>, and <kbd>L</kbd> shows who is blocking whom, on PostgreSQL, MySQL, MariaDB, Percona, SQL Server and Oracle DB. Batch mode lists lock waits too.</li>
+                                <li><b>BSD support:</b> dbtop runs natively on FreeBSD 13+ and OpenBSD 7.4+ (<code>amd64</code> and <code>arm64</code>) and NetBSD 10+ (<code>amd64</code>).</li>
+                                <li><b>FreeBSD <code>pkg</code> repository</b> on dbtop.nuevvo.com, and BSD static binaries with every release.</li>
+                            </ul>
+                        </article>
                         <article class="release-entry">
                             <header>
                                 <h3>v2.0</h3>
@@ -1020,7 +1222,7 @@ port=6379
                             <div class="report">
                                 <h3>A good bug report includes</h3>
                                 <ul>
-                                    <li>Your Linux distribution and architecture (<code>x86_64</code> / <code>arm64</code>), and the output of <code>dbtop --version</code>.</li>
+                                    <li>Your operating system (Linux distribution or BSD variant) and version, its architecture (<code>x86_64</code> / <code>arm64</code>), and the output of <code>dbtop --version</code>.</li>
                                     <li>The database engine and version, and whether it's local or remote.</li>
                                     <li>How you ran dbtop: the flags, and whether as <code>root</code> / <code>sudo</code> or a regular user.</li>
                                     <li>Your terminal app and size, for display issues (desktop, tablet or mobile layout).</li>
@@ -1061,12 +1263,12 @@ port=6379
                 </div>
                 <div class="colophon">
                     <span>Copyright © 2010 - 2026 Nuevvo Webware P.C. Released under the <a href="https://github.com/fevangelou/dbtop/blob/main/LICENSE">GNU General Public License v3.0</a>.</span>
-                    <span>Fonts: Chakra Petch, JetBrains Mono (OFL). Lightbox: <a href="https://supermodal.nuevvo.com/">SuperModal.js</a> (MIT). Icons: <a href="https://icons.getbootstrap.com/">Bootstrap Icons</a> (MIT), database and Linux distribution logos mostly from <a href="https://simpleicons.org/">Simple Icons</a> (CC0). Product names and logos are trademarks of their respective owners.</span>
+                    <span>Fonts: Chakra Petch, JetBrains Mono (OFL). Lightbox: <a href="https://supermodal.nuevvo.com/">SuperModal.js</a> (MIT). Icons: <a href="https://icons.getbootstrap.com/">Bootstrap Icons</a> (MIT), database and operating system logos mostly from <a href="https://simpleicons.org/">Simple Icons</a> (CC0). Product names and logos are trademarks of their respective owners.</span>
                 </div>
             </div>
         </footer>
 
-        <script src="assets/js/site.js?t=20261211_1600" defer></script>
+        <script src="assets/js/site.js?t=20261213_2130" defer></script>
         <script src="https://supermodal.nuevvo.com/dist/1.1.1/supermodal.min.js" defer></script>
 
         <!-- Google Analytics -->

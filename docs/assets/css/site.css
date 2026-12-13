@@ -316,6 +316,8 @@ h1 {margin:0 0 1.25rem;font-size:clamp(2.35rem, 4.6vw, 4rem);font-weight:700;lin
 /* Moving from the v1.x curl binary to a package: essential, so it gets the alert treatment */
 .migrate {margin:1.5rem 0 0.5rem;padding:1.1rem 1.3rem;background:rgba(249, 240, 2, 0.05);border-left:3px solid var(--yellow);border-radius:0 4px 4px 0;}
 
+.cmd-label {margin:1rem 0 0.4rem;font-size:1rem;color:#CFCBE0;}
+
 .migrate h3 {margin:0 0 0.5rem;font-size:1.15rem;font-weight:600;color:var(--yellow);}
 
 .migrate p {max-width:52em;margin:0 0 0.75rem;font-size:1rem;color:#CFCBE0;}
@@ -364,15 +366,11 @@ h1 {margin:0 0 1.25rem;font-size:clamp(2.35rem, 4.6vw, 4rem);font-weight:700;lin
 
 /* --- Engines --- */
 
-.engines {display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:0.75rem;margin:0;padding:0;list-style:none;}
+.engines {display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:0.75rem;margin:0;padding:0;list-style:none;}
 
 .engines li {--c:14px;display:flex;flex-direction:column;align-items:center;padding:1.6rem 0.75rem 1.2rem;text-align:center;background:var(--tile);clip-path:polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, var(--c) 100%, 0 calc(100% - var(--c)));}
 
-@media (max-width: 1100px) {
-    .engines {grid-template-columns:repeat(4, minmax(0, 1fr));}
-}
-
-@media (max-width: 560px) {
+@media (max-width: 700px) {
     .engines {grid-template-columns:repeat(2, minmax(0, 1fr));}
 }
 
@@ -455,6 +453,36 @@ h1 {margin:0 0 1.25rem;font-size:clamp(2.35rem, 4.6vw, 4rem);font-weight:700;lin
 @media (max-width: 860px) {
     .cast-mobile {grid-template-columns:minmax(0, 1fr);grid-template-areas:"text" "phone" "steps";}
     .cast-mobile .phone-wrap {justify-self:center;margin:0.5rem 0 1.75rem;}
+}
+
+/* --- Lock tree --- */
+.locks {display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1.1fr);gap:clamp(1.5rem, 4vw, 3rem);align-items:start;}
+
+.lock-marks {display:grid;gap:0.8rem;margin:0 0 1.2rem;padding:0;list-style:none;}
+
+.lock-marks li {display:grid;grid-template-columns:8.5rem minmax(0, 1fr);justify-items:start;align-items:baseline;gap:0.2rem 0.75rem;color:#CFCBE0;}
+
+.lock-marks li:last-child {grid-template-columns:minmax(0, 1fr);}
+
+/* The same colours dbtop uses in the terminal: red for blocked, orange for the blocker */
+.lk-wait {color:#FF5C5C;}
+
+.lk-block {color:#FF9A3D;}
+
+.lk-badge,
+.lk-title {color:var(--pale);font-weight:700;}
+
+.locktree {margin:0;}
+
+.locktree pre {margin:0;padding:1.2rem 1.3rem;overflow-x:auto;font-size:0.85rem;line-height:1.7;color:var(--white);background:#150A14;border:1px solid var(--line-strong);border-radius:6px;}
+
+.locktree figcaption {margin-top:0.7rem;font-size:0.95rem;color:var(--muted);}
+
+.reqs.lock-src dt,
+.reqs.lock-src dd {padding:0.5rem 0;}
+
+@media (max-width: 860px) {
+    .locks {grid-template-columns:minmax(0, 1fr);}
 }
 
 /* --- Engine table --- */

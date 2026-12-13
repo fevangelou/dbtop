@@ -75,6 +75,12 @@
         });
     });
 
+    /* ---------- Links that also open a tab in the section they point to ---------- */
+    document.querySelectorAll('a[data-select-tab]').forEach((a) => a.addEventListener('click', () => {
+        const tab = document.getElementById(a.dataset.selectTab);
+        if (tab) tab.click();
+    }));
+
     /* ---------- Install: distro tiles select their package-manager tab ---------- */
     const repoTabs = document.getElementById('repo-tabs');
     if (repoTabs) {

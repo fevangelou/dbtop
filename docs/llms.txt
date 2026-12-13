@@ -1,21 +1,23 @@
 # dbtop
 
-> dbtop is a modern take on database monitoring, in an htop/btop-like terminal UI (TUI) for Linux. One zero-dependency static binary (Go, pure-Go drivers) monitors MySQL, MariaDB, Percona Server, PostgreSQL, Redis, Valkey and SQLite, with each database's own CPU, RAM, threads and disk I/O shown alongside its queries. Free and open source (GPL-3.0), made by Nuevvo.
+> dbtop is a modern take on database monitoring, in an htop/btop-like terminal UI (TUI) for Linux and BSD. One zero-dependency static binary (Go, pure-Go drivers) monitors MySQL, MariaDB, Percona Server, PostgreSQL, SQL Server, Oracle DB, ClickHouse, Redis, Valkey and SQLite, with each database's own CPU, RAM and threads (plus disk I/O on Linux) shown alongside its queries. Free and open source (GPL-3.0), made by Nuevvo.
 
 Key facts:
 
-- Platforms: 64-bit Linux only (reads `/proc`), `x86_64` (amd64) and `aarch64` (arm64). No runtime dependencies. Packages for Debian 10-13, Ubuntu 18.04-26.04, RHEL / CentOS / AlmaLinux / Rocky 7+, Fedora, openSUSE / SLES and Arch Linux.
-- Latest version: 2.0, released 2026-12-11 (self-update and APT / RPM repositories; 1.2 added multi-database tabs, 1.1 slow query digests in batch mode).
-- Supported engines: MySQL 5.x/8.x/9.x, MariaDB 10.3+/11.x, Percona Server (`--mysql`); PostgreSQL 12+ (`--postgres`); Redis 6.x-8.x and Valkey 7.2+ (`--redis`); SQLite 3.x files and WAL, read-only (`--sqlite <path>`).
+- Platforms: 64-bit Linux, FreeBSD 13+ and OpenBSD 7.4+ on `x86_64` (amd64) and `aarch64` (arm64), and NetBSD 10+ on amd64. No runtime dependencies. FreeBSD has a `pkg` repository; OpenBSD and NetBSD use the static binary. Linux packages for Debian 10-13, Ubuntu 18.04-26.04, RHEL / CentOS / AlmaLinux / Rocky 7+, Fedora, openSUSE / SLES and Arch Linux.
+- Latest version: 3.0, released 2026-12-13 (SQL Server, Oracle DB and ClickHouse; blocked sessions and lock tree; BSD support). 2.0 added self-update and the APT / RPM repositories, 1.2 multi-database tabs.
+- Supported engines: MySQL 5.x/8.x/9.x, MariaDB 10.3+/11.x, Percona Server (`--mysql`); PostgreSQL 12+ (`--postgres`); Microsoft SQL Server 2019/2022+ (`--mssql`); Oracle Database 19c/21c/23ai (`--oracle`); ClickHouse 23+ (`--clickhouse`); Redis 6.x-8.x and Valkey 7.2+ (`--redis`); SQLite 3.x files and WAL, read-only (`--sqlite <path>`).
 - Running `dbtop` with no flags auto-detects the databases running locally. With more than one, it opens a tab bar at the top, one tab per engine, connecting on demand and polling only the active tab (switch with `[`/`]`, `←`/`→`, a click, or a tap on mobile). SQLite needs a file path, so `--sqlite <path>` opens it on its own, without tabs.
-- Install with a package manager (Debian / Ubuntu): add the key `https://dbtop.nuevvo.com/repos/gpg.asc` and the source `deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/dbtop.gpg] https://dbtop.nuevvo.com/repos/apt stable main`, then `apt install dbtop`. RHEL / Fedora / openSUSE / SLES: RPM repository at `https://dbtop.nuevvo.com/repos/rpm` (gpgcheck with the same key). Arch Linux: `pacman -U` the `.pkg.tar.zst` from the latest release.
-- Moving from a v1.x `curl` install to a package: remove the old binary first (`sudo rm -f /usr/local/bin/dbtop && hash -r`). Packages install to `/usr/bin/dbtop`, and `/usr/local/bin` comes first in `$PATH`, so a leftover static binary always runs instead of the packaged one. To stay on the static binary, re-run the `curl` command; from v2.0 on, `U` handles updates.
-- Install the static binary (amd64): `curl -fsSL -o /usr/local/bin/dbtop https://github.com/fevangelou/dbtop/releases/latest/download/dbtop-linux-amd64 && chmod +x /usr/local/bin/dbtop` (use `dbtop-linux-arm64` on ARM). Build from source with Go 1.24+: `go build -o dbtop ./cmd/dbtop`.
-- Windows: System vs. DB, dbtop info, Throughput & History (Braille graph), Active Threads (filter, sort, full query, EXPLAIN, KILL), DB Users, Slow / Heavy Queries, Error Log. Richer per-user stats and query digests appear when `performance_schema`, `userstat` (MariaDB/Percona) or `pg_stat_statements` are enabled.
+- Blocked sessions and lock tree (`L`): blocked sessions show `WAIT:<id>` and blockers `BLOCKER(<n>)` in Active Threads; `L` shows who is blocking whom. Supported on PostgreSQL, MySQL, MariaDB, Percona, SQL Server and Oracle DB; lock waits also appear in batch mode.
+- SQL Server, Oracle DB and ClickHouse need credentials passed with the engine flag (`dbtop --mssql -u sa --prompt`) or saved in the `[mssql]`, `[oracle]` or `[clickhouse]` section of `~/.dbtop.conf`.
+- Install with a package manager (Debian / Ubuntu): add the key `https://dbtop.nuevvo.com/repos/gpg.asc` and the source `deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/dbtop.gpg] https://dbtop.nuevvo.com/repos/apt stable main`, then `apt install dbtop`. RHEL / Fedora / openSUSE / SLES: RPM repository at `https://dbtop.nuevvo.com/repos/rpm` (gpgcheck with the same key). Arch Linux: `pacman -U` the `.pkg.tar.zst` from the latest release. FreeBSD: `pkg` repository at `https://dbtop.nuevvo.com/repos/freebsd/${ABI}`, then `pkg install dbtop`.
+- Moving from a `curl` install to a Linux package: remove the old binary first (`sudo rm -f /usr/local/bin/dbtop && hash -r`). Linux packages install to `/usr/bin/dbtop`, and `/usr/local/bin` comes first in `$PATH`, so a leftover static binary always runs instead of the packaged one. To stay on the static binary, press `U` to update (v2.0 and later; re-run the `curl` command once on v1.x).
+- Install the static binary (amd64): `curl -fsSL -o /usr/local/bin/dbtop https://github.com/fevangelou/dbtop/releases/latest/download/dbtop-linux-amd64 && chmod +x /usr/local/bin/dbtop` (use `dbtop-linux-arm64` on ARM). BSD binaries: `dbtop-freebsd-amd64`, `dbtop-freebsd-arm64`, `dbtop-openbsd-amd64`, `dbtop-openbsd-arm64`, `dbtop-netbsd-amd64` (download with `fetch -o` on FreeBSD, `ftp -o` on OpenBSD and NetBSD). Build from source with Go 1.26+: `go build -o dbtop ./cmd/dbtop`.
+- Windows: System vs. DB, dbtop info, Throughput & History (Braille graph), Active Threads (filter, sort, full query, EXPLAIN, KILL, lock tree), DB Users, Slow / Heavy Queries, Error Log. Richer per-user stats and query digests appear when `performance_schema`, `userstat` (MariaDB/Percona) or `pg_stat_statements` are enabled.
 - Layouts: a wide multi-pane grid (115+ columns), a tabbed medium layout (80-114 columns) and a mobile portrait layout (under 80 columns) for SSH from a phone. Mouse support: resize, focus and scroll windows.
 - Configuration is optional: reads `~/.my.cnf`, `~/.mytop`, `~/.dbtop.conf` and `~/.config/dbtop/config`; command-line flags override them. As `root` it can authenticate locally with no setup (MySQL client credentials, PostgreSQL peer auth, Redis `requirepass`).
-- Updates: package installs upgrade with the system. A downloaded binary checks `https://dbtop.nuevvo.com/updates/latest.json` 5 seconds after startup, shows `Update: vX.Y [U]` in its # dbtop window, and `U` downloads, SHA-256-verifies and replaces it. Disable with `--no-update-check` or `update_check=false`.
-- Batch mode (`-b`) prints one snapshot to stdout and exits, for scripts and cron, ending with the Slow / Heavy Queries digests (count, average and max latency, rows examined, full digest) when there are any.
+- Updates: package installs upgrade with the system (on FreeBSD use `pkg upgrade`, not `U`, for a `pkg` install). A downloaded binary checks `https://dbtop.nuevvo.com/updates/latest.json` 5 seconds after startup, shows `Update: vX.Y [U]` in its # dbtop window, and `U` downloads, SHA-256-verifies and replaces it. Disable with `--no-update-check` or `update_check=false`.
+- Batch mode (`-b`) prints one snapshot to stdout and exits, for scripts and cron, including lock waits and the Slow / Heavy Queries digests (count, average and max latency, rows examined, full digest) when there are any.
 
 ## Docs
 
@@ -25,20 +27,21 @@ Key facts:
 
 ## Website sections
 
-- [Install](https://dbtop.nuevvo.com/#install): APT / RPM repositories, Arch packages, the static binary for amd64 and arm64, building from source, and updates
+- [Install](https://dbtop.nuevvo.com/#install): APT / RPM / FreeBSD pkg repositories, Arch packages, static binaries for Linux and BSD, building from source, and updates
 - [Supported databases](https://dbtop.nuevvo.com/#engines): engines and versions
-- [Screenshots](https://dbtop.nuevvo.com/#screens): MySQL, PostgreSQL, Redis / Valkey, SQLite, tablet and mobile layouts
+- [Blocked sessions & lock tree](https://dbtop.nuevvo.com/#locks): how dbtop shows who is blocking whom, and where the data comes from
+- [Screenshots](https://dbtop.nuevvo.com/#screens): MySQL, PostgreSQL, Redis / Valkey, SQLite, SQL Server, Oracle DB, ClickHouse, FreeBSD, tablet and mobile layouts
 - [Screencasts](https://dbtop.nuevvo.com/#screencasts): a desktop tour and a mobile tour (Pixel 10, Termius over SSH), with chapters
 - [What each engine shows](https://dbtop.nuevvo.com/#features): what dbtop reads from each engine, and the TUI controls
 - [Dashboard windows](https://dbtop.nuevvo.com/#windows): what each window shows, and which server settings add more detail
-- [Requirements](https://dbtop.nuevvo.com/#requirements): OS, zero-config local authentication, optional database settings
+- [Requirements](https://dbtop.nuevvo.com/#requirements): operating systems, zero-config local authentication, credentials for the other engines, optional database settings
 - [Usage](https://dbtop.nuevvo.com/#usage): command-line examples, flags, configuration files and interactive keys
 - [Feedback & issues](https://dbtop.nuevvo.com/#feedback): where to report bugs and request features
 
 ## Project
 
 - [Source code](https://github.com/fevangelou/dbtop): GitHub repository (Go)
-- [Releases](https://github.com/fevangelou/dbtop/releases/latest): prebuilt static binaries for Linux amd64 and arm64, with SHA256SUMS
+- [Releases](https://github.com/fevangelou/dbtop/releases/latest): prebuilt static binaries and packages for Linux and BSD, with SHA256SUMS
 - [Issues](https://github.com/fevangelou/dbtop/issues): bug reports, feature requests and questions
 - [License](https://github.com/fevangelou/dbtop/blob/main/LICENSE): GNU General Public License v3.0
 
