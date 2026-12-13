@@ -1487,7 +1487,7 @@ func (m Model) renderModal() string {
 		lines = []string{
 			fmt.Sprintf("%s v%s (released %s)", config.AppName, config.AppVersion, config.AppReleaseDate),
 			config.AppRepo,
-			"A modern, responsive multi-database monitoring TUI for Linux.",
+			"A modern, responsive multi-database monitoring TUI for Linux & BSD.",
 			"",
 			"Layout, Mouse & Navigation",
 			"  Click / Tab / 1-6   Focus a window (or switch tabs on mobile)",
@@ -1694,7 +1694,7 @@ func wrapLines(lines []string, width int) []string {
 
 func formatLockTree(snap engine.Snapshot) string {
 	if len(snap.LockWaits) == 0 {
-		return "No blocked sessions detected.\n\n(Supported on PostgreSQL via pg_blocking_pids(), and MySQL/MariaDB/Percona via data_lock_waits / INNODB_LOCK_WAITS.)"
+		return "No blocked sessions detected.\n\n(Supported on PostgreSQL, MySQL/MariaDB/Percona, SQL Server and Oracle DB.)"
 	}
 
 	type blockerGroup struct {

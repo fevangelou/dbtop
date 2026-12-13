@@ -202,7 +202,7 @@ func Load(args []string) (Config, error) {
 	fs.BoolVar(&flagVersion, "version", false, "Print version and exit")
 
 	fs.Usage = func() {
-		fmt.Fprintf(os.Stderr, "dbtop - Modern, responsive database monitor for Linux\n\nUsage:\n  dbtop [options]\n\nOptions:\n")
+		fmt.Fprintf(os.Stderr, "dbtop - Modern, responsive multi-database monitoring TUI for Linux & BSD\n\nUsage:\n  dbtop [options]\n\nOptions:\n")
 		fs.PrintDefaults()
 	}
 
