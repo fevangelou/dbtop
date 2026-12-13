@@ -108,6 +108,45 @@ func DetectLocalEngines() []DetectedEngine {
 		})
 	}
 
+	mssqlPID, _, _ := findProcess([]string{"sqlservr"})
+	mssqlPortOpen := isLocalPortOpen(1433)
+	if mssqlPID > 0 || mssqlPortOpen {
+		engines = append(engines, DetectedEngine{
+			Kind:        config.EngineMSSQL,
+			DisplayName: "SQL Server",
+			Host:        "127.0.0.1",
+			Port:        1433,
+			PID:         mssqlPID,
+			Supported:   true,
+		})
+	}
+
+	oraclePID, _, _ := findProcess([]string{"ora_pmon_*", "tnslsnr", "oracle*"})
+	oraclePortOpen := isLocalPortOpen(1521)
+	if oraclePID > 0 || oraclePortOpen {
+		engines = append(engines, DetectedEngine{
+			Kind:        config.EngineOracle,
+			DisplayName: "Oracle DB",
+			Host:        "127.0.0.1",
+			Port:        1521,
+			PID:         oraclePID,
+			Supported:   true,
+		})
+	}
+
+	chPID, _, _ := findProcess([]string{"clickhouse-serv*", "clickhouse"})
+	chPortOpen := isLocalPortOpen(9000)
+	if chPID > 0 || chPortOpen {
+		engines = append(engines, DetectedEngine{
+			Kind:        config.EngineClickHouse,
+			DisplayName: "ClickHouse",
+			Host:        "127.0.0.1",
+			Port:        9000,
+			PID:         chPID,
+			Supported:   true,
+		})
+	}
+
 	return engines
 }
 
@@ -138,13 +177,20 @@ func FindProcessPIDs(names []string) []int {
 		}
 		comm := strings.TrimSpace(string(commBytes))
 		for _, n := range names {
-			if comm == n {
+			if matchProcName(comm, n) {
 				pids = append(pids, pid)
 				break
 			}
 		}
 	}
 	return pids
+}
+
+func matchProcName(comm, pattern string) bool {
+	if strings.HasSuffix(pattern, "*") {
+		return strings.HasPrefix(comm, strings.TrimSuffix(pattern, "*"))
+	}
+	return comm == pattern
 }
 
 func firstExistingSocket(candidates []string) string {
@@ -189,7 +235,7 @@ func findProcess(names []string) (int, string, string) {
 		comm := strings.TrimSpace(string(commBytes))
 		matched := false
 		for _, n := range names {
-			if comm == n {
+			if matchProcName(comm, n) {
 				matched = true
 				break
 			}

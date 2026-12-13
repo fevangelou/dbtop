@@ -24,11 +24,14 @@ const (
 type EngineKind string
 
 const (
-	EngineAuto     EngineKind = ""
-	EngineMySQL    EngineKind = "mysql"
-	EnginePostgres EngineKind = "postgres"
-	EngineRedis    EngineKind = "redis"
-	EngineSQLite   EngineKind = "sqlite"
+	EngineAuto       EngineKind = ""
+	EngineMySQL      EngineKind = "mysql"
+	EnginePostgres   EngineKind = "postgres"
+	EngineRedis      EngineKind = "redis"
+	EngineSQLite     EngineKind = "sqlite"
+	EngineMSSQL      EngineKind = "mssql"
+	EngineOracle     EngineKind = "oracle"
+	EngineClickHouse EngineKind = "clickhouse"
 )
 
 // Config holds all runtime configuration for dbtop.
@@ -130,11 +133,14 @@ func Load(args []string) (Config, error) {
 
 	fs := flag.NewFlagSet("dbtop", flag.ContinueOnError)
 	var (
-		flagMySQL    bool
-		flagPostgres bool
-		flagRedis    bool
-		flagSQLite   string
-		flagEngine   string
+		flagMySQL      bool
+		flagPostgres   bool
+		flagRedis      bool
+		flagSQLite     string
+		flagMSSQL      bool
+		flagOracle     bool
+		flagClickHouse bool
+		flagEngine     string
 		flagUser     string
 		flagPass     string
 		flagPassLong string
@@ -160,7 +166,10 @@ func Load(args []string) (Config, error) {
 	fs.BoolVar(&flagPostgres, "postgres", false, "Connect to PostgreSQL")
 	fs.BoolVar(&flagRedis, "redis", false, "Connect to Redis / Valkey")
 	fs.StringVar(&flagSQLite, "sqlite", "", "Inspect an SQLite database file path")
-	fs.StringVar(&flagEngine, "engine", "", "Database engine (mysql, postgres, redis, sqlite)")
+	fs.BoolVar(&flagMSSQL, "mssql", false, "Connect to Microsoft SQL Server")
+	fs.BoolVar(&flagOracle, "oracle", false, "Connect to Oracle Database")
+	fs.BoolVar(&flagClickHouse, "clickhouse", false, "Connect to ClickHouse")
+	fs.StringVar(&flagEngine, "engine", "", "Database engine (mysql, postgres, redis, sqlite, mssql, oracle, clickhouse)")
 
 	fs.StringVar(&flagUser, "u", "", "Database username")
 	fs.StringVar(&flagUser, "user", "", "Database username")
@@ -217,8 +226,18 @@ func Load(args []string) (Config, error) {
 		cfg.Engine = EngineSQLite
 		cfg.Database = flagSQLite
 		cfg.explicitDB = true
+	} else if flagMSSQL {
+		cfg.Engine = EngineMSSQL
+	} else if flagOracle {
+		cfg.Engine = EngineOracle
+	} else if flagClickHouse {
+		cfg.Engine = EngineClickHouse
 	} else if flagEngine != "" {
-		cfg.Engine = EngineKind(strings.ToLower(flagEngine))
+		eng := strings.ToLower(flagEngine)
+		if eng == "sqlserver" {
+			eng = string(EngineMSSQL)
+		}
+		cfg.Engine = EngineKind(eng)
 	}
 
 	// If user explicitly chose a non-MySQL engine on the CLI, do not inherit MySQL ~/.my.cnf / ~/.mytop
@@ -233,8 +252,18 @@ func Load(args []string) (Config, error) {
 			cfg.Engine = EngineSQLite
 			cfg.Database = flagSQLite
 			cfg.explicitDB = true
+		} else if flagMSSQL {
+			cfg.Engine = EngineMSSQL
+		} else if flagOracle {
+			cfg.Engine = EngineOracle
+		} else if flagClickHouse {
+			cfg.Engine = EngineClickHouse
 		} else if flagEngine != "" {
-			cfg.Engine = EngineKind(strings.ToLower(flagEngine))
+			eng := strings.ToLower(flagEngine)
+			if eng == "sqlserver" {
+				eng = string(EngineMSSQL)
+			}
+			cfg.Engine = EngineKind(eng)
 		}
 		if home != "" {
 			_ = loadINIFile(filepath.Join(home, ".dbtop.conf"), []string{"", "dbtop", string(cfg.Engine)}, &cfg)

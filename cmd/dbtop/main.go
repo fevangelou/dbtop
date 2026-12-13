@@ -12,7 +12,10 @@ import (
 	"github.com/fevangelou/dbtop/internal/config"
 	"github.com/fevangelou/dbtop/internal/discovery"
 	"github.com/fevangelou/dbtop/internal/engine"
+	"github.com/fevangelou/dbtop/internal/engine/clickhouse"
+	"github.com/fevangelou/dbtop/internal/engine/mssql"
 	"github.com/fevangelou/dbtop/internal/engine/mysql"
+	"github.com/fevangelou/dbtop/internal/engine/oracle"
 	"github.com/fevangelou/dbtop/internal/engine/postgres"
 	"github.com/fevangelou/dbtop/internal/engine/redis"
 	"github.com/fevangelou/dbtop/internal/engine/sqlite"
@@ -68,6 +71,12 @@ func main() {
 			name = "Redis"
 		case config.EngineSQLite:
 			name = "SQLite"
+		case config.EngineMSSQL:
+			name = "SQL Server"
+		case config.EngineOracle:
+			name = "Oracle DB"
+		case config.EngineClickHouse:
+			name = "ClickHouse"
 		}
 		detected = []discovery.DetectedEngine{{
 			Kind:        cfg.Engine,
@@ -118,9 +127,15 @@ func runBatchMode(cfg config.Config) {
 		eng, err = redis.Connect(ctx, cfg)
 	case config.EngineSQLite:
 		eng, err = sqlite.Open(ctx, cfg.Database)
+	case config.EngineMSSQL:
+		eng, err = mssql.Connect(ctx, cfg)
+	case config.EngineOracle:
+		eng, err = oracle.Connect(ctx, cfg)
+	case config.EngineClickHouse:
+		eng, err = clickhouse.Connect(ctx, cfg)
 	default:
 		cancel()
-		fmt.Fprintf(os.Stderr, "Unknown engine %q (supported: mysql, postgres, redis, sqlite).\n", cfg.Engine)
+		fmt.Fprintf(os.Stderr, "Unknown engine %q (supported: mysql, postgres, redis, sqlite, mssql, oracle, clickhouse).\n", cfg.Engine)
 		os.Exit(1)
 	}
 	cancel()

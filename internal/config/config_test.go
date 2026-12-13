@@ -64,6 +64,10 @@ func TestEngineFlags(t *testing.T) {
 		{[]string{"--postgres"}, EnginePostgres},
 		{[]string{"--redis"}, EngineRedis},
 		{[]string{"--sqlite", "/tmp/test.db"}, EngineSQLite},
+		{[]string{"--mssql"}, EngineMSSQL},
+		{[]string{"--oracle"}, EngineOracle},
+		{[]string{"--clickhouse"}, EngineClickHouse},
+		{[]string{"--engine", "sqlserver"}, EngineMSSQL},
 	}
 	for _, tc := range cases {
 		cfg, err := Load(tc.args)
