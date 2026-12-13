@@ -8,7 +8,7 @@
 
 A modern take on database monitoring, in a responsive `htop`/`btop`-like terminal UI (TUI) for Linux—inspired by [mytop](https://github.com/fevangelou/mytop) and [btop/bpytop](https://github.com/aristocratos/bpytop).
 
-**dbtop** ships as a single static binary with native pure-Go drivers for **MySQL**, **MariaDB**, **Percona**, **PostgreSQL**, **Redis / Valkey**, and **SQLite**.
+**dbtop** ships as a single static binary with native pure-Go drivers for **MySQL**, **MariaDB**, **Percona**, **PostgreSQL**, **Redis / Valkey**, **SQLite**, **SQL Server**, **Oracle DB**, and **ClickHouse**.
 
 ![dbtop MySQL](docs/screenshots/dbtop-mysql.png)
 
@@ -167,6 +167,15 @@ Start on the MySQL tab, switch to PostgreSQL (`]`), open a full query (`f`), dra
 ### SQLite File & Process Inspector
 ![dbtop SQLite](docs/screenshots/dbtop-sqlite.png)
 
+### Microsoft SQL Server (with Blocked Sessions & Lock Tree)
+![dbtop SQL Server](docs/screenshots/dbtop-mssql.png)
+
+### Oracle Database
+![dbtop Oracle DB](docs/screenshots/dbtop-oracle.png)
+
+### ClickHouse
+![dbtop ClickHouse](docs/screenshots/dbtop-clickhouse.png)
+
 ### Tablet / Medium Mode (`80–114` columns)
 ![dbtop Tablet](docs/screenshots/dbtop-tablet.png)
 
@@ -186,6 +195,9 @@ Start on the MySQL tab, switch to PostgreSQL (`]`), open a full query (`f`), dra
 | **PostgreSQL** | `--postgres` | `pg_stat_activity`, `pg_stat_database` (TPS & buffer hit %), `EXPLAIN`, `pg_terminate_backend`, `pg_stat_statements`, `pg_settings`, recovery/replica lag, `pg_current_logfile()`, multi-PID CPU/RAM aggregation |
 | **Redis / Valkey** | `--redis` | `INFO ALL` (ops/sec, hit %, net I/O, replication), `CLIENT LIST`, `CLIENT KILL ID`, `SLOWLOG GET`, `CONFIG GET *`, `cmdstat_*` summary |
 | **SQLite** | `--sqlite <path>` | Read-only file & WAL size/growth tracking, `/proc/*/fd` scan showing OS PIDs holding the `.db`/`-wal`/`-shm` files open, table/index row counts, and `PRAGMA` inspection |
+| **SQL Server** | `--mssql` | `sys.dm_exec_sessions` / `sys.dm_exec_requests`, blocking session lock tree, Batch Requests/sec & Buffer Cache Hit %, `sys.dm_exec_query_stats`, `xp_readerrorlog`, `sys.dm_exec_query_plan` (`EXPLAIN`), `KILL`, `sys.configurations` |
+| **Oracle DB** | `--oracle` | `v$session` + `v$sql` (including `blocking_session` lock tree), `v$sysstat`, `v$diag_alert_ext`, `DBMS_XPLAN.DISPLAY_CURSOR` (`EXPLAIN`), `ALTER SYSTEM KILL SESSION`, `v$parameter` |
+| **ClickHouse** | `--clickhouse` | `system.processes`, `system.events` / `system.metrics`, `system.query_log`, `system.text_log`, `EXPLAIN`, `KILL QUERY`, `system.settings` |
 
 ### TUI & Controls
 - **Multi-Database Tabs:** When several engines run on the same host, **dbtop** opens straight into a tab bar at the top—one tab per engine—connecting to each on demand and polling only the active tab. Switch with `[`/`]`, `←`/`→`, or a mouse click on desktop, or tap the header (`[1/3] MySQL`) on mobile. SQLite is the exception: since it needs a file path, `--sqlite <path>` opens it on its own, in a single view without tabs.
@@ -194,7 +206,8 @@ Start on the MySQL tab, switch to PostgreSQL (`]`), open a full query (`f`), dra
 - **Independent Per-Panel Scrolling:** Mouse wheel scrolls whichever panel you hover over; `↑`/`↓`/`j`/`k`/`PgUp`/`PgDn` scroll whichever panel is focused.
 - **Wrapped Full Query & Unclamped `EXPLAIN`:** Long SQL queries wrap cleanly in the `f` Full Query modal, and `e` (`EXPLAIN`) automatically switches to vertical `\G`-style rows with comma/space wrapping when columns exceed the terminal width.
 - **Text Selection & Clipboard Copy:** Press `y` to copy the selected query via OSC 52, press `m` to toggle mouse capture off/on for normal mouse selection, or hold `Shift`+Drag anytime.
-- **Contextual Action Hints:** Displays `f:Full query  e:Explain  y:Copy  K:Kill` at the bottom-right of `# Active Threads`, keeps global shortcuts visible in the bottom-right footer, and shows a mobile-only `Tab or 2x-tap: Switch Window` hint in portrait mode (`<80` columns) where tapping/double-tapping in mobile terminals (e.g., Termius on Android/iOS) switches between windows.
+- **Blocked Sessions & Lock Tree (`L`):** Automatically flags blocked sessions (`WAIT:<id>`) and blockers (`BLOCKER(<n>)`) inline in `# Active Threads` with a `[N LOCKED - L:Locks]` badge, and opens a dedicated `L` Lock Tree modal (and `-b` batch section) across PostgreSQL (`pg_blocking_pids()`), MySQL/Percona 8+, MariaDB, SQL Server, and Oracle DB.
+- **Contextual Action Hints:** Displays `f:Full query  e:Explain  y:Copy  K:Kill  L:Locks` at the bottom-right of `# Active Threads`, keeps global shortcuts visible in the bottom-right footer, and shows a mobile-only `Tab or 2x-tap: Switch Window` hint in portrait mode (`<80` columns) where tapping/double-tapping in mobile terminals (e.g., Termius on Android/iOS) switches between windows.
 - **Batch Mode (`-b`):** Print a single clean snapshot to stdout and exit (great for scripts/cron), ending with the **Slow / Heavy Queries** digests (`Count`, `AvgMs`, `MaxMs`, `RowsExam`, and the full, untruncated `Digest`) when there are any.
 
 ---
@@ -268,6 +281,9 @@ dbtop --mysql
 dbtop --postgres
 dbtop --redis
 dbtop --sqlite /var/lib/app/production.db
+dbtop --mssql
+dbtop --oracle
+dbtop --clickhouse
 
 # Connect to a remote server
 dbtop --mysql -h db.example.com -P 3306 -u admin --prompt -d myapp
@@ -282,6 +298,9 @@ dbtop --mysql -b
 | `--postgres` | Connect to PostgreSQL |
 | `--redis` | Connect to Redis / Valkey |
 | `--sqlite <path>` | Inspect an SQLite database file (read-only) |
+| `--mssql` | Connect to Microsoft SQL Server |
+| `--oracle` | Connect to Oracle Database |
+| `--clickhouse` | Connect to ClickHouse |
 | `-u`, `--user <user>` | Database username |
 | `-p`, `--password <pass>` | Database password |
 | `--prompt` | Prompt interactively for password |
@@ -383,6 +402,7 @@ port=6379
 | `f` | Show full wrapped SQL query & details for selected thread |
 | `e` | Run `EXPLAIN` on selected thread's query (unclamped / `\G` vertical wrap) |
 | `K` / `x` | Kill selected thread (with confirmation) |
+| `L` | Show Blocked Sessions & Lock Tree (PostgreSQL, MySQL/MariaDB/Percona, SQL Server, Oracle DB) |
 | `I` | Show engine status (`INNODB STATUS` / Redis `INFO` / SQLite `PRAGMA`s) |
 | `V` | Browse server variables / settings |
 | `c` | Show command summary (`Com_*` / `cmdstat_*`) |
@@ -409,6 +429,27 @@ A good bug report includes:
 - What you expected and what happened instead, with a screenshot or `dbtop -b` output if it helps. Please remove anything sensitive (hostnames, users, queries) first.
 
 [Open a new issue](https://github.com/fevangelou/dbtop/issues/new)
+
+---
+
+## Third-Party Software
+
+**dbtop** is built in pure Go (`CGO_ENABLED=0`) using the following open-source libraries and drivers:
+
+- **TUI & Terminal Rendering:**
+  - [charmbracelet/bubbletea](https://github.com/charmbracelet/bubbletea) — Elm-architecture terminal UI framework
+  - [charmbracelet/lipgloss](https://github.com/charmbracelet/lipgloss) — Declarative terminal styling and layout
+  - [charmbracelet/x/term](https://github.com/charmbracelet/x/term) — Terminal size and raw-mode helpers
+- **Database Drivers (Pure Go):**
+  - [go-sql-driver/mysql](https://github.com/go-sql-driver/mysql) — MySQL / MariaDB / Percona driver
+  - [jackc/pgx/v5](https://github.com/jackc/pgx) — PostgreSQL driver
+  - [redis/go-redis/v9](https://github.com/redis/go-redis) — Redis / Valkey client
+  - [modernc.org/sqlite](https://gitlab.com/cznic/sqlite) — Pure-Go SQLite driver
+  - [microsoft/go-mssqldb](https://github.com/microsoft/go-mssqldb) — Microsoft SQL Server driver
+  - [sijms/go-ora/v2](https://github.com/sijms/go-ora) — Pure-Go Oracle Database driver
+  - [ClickHouse/clickhouse-go/v2](https://github.com/ClickHouse/clickhouse-go) — ClickHouse native driver
+- **Linux System Metrics:**
+  - [golang.org/x/sys](https://cs.opensource.google/go/x/sys) — Low-level Linux `/proc` and `unix` syscalls
 
 ---
 

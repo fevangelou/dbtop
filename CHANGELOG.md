@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Features
+- **New Database Engines (Pure Go):**
+  - **Microsoft SQL Server (`--mssql`):** Monitors `sys.dm_os_sys_info`, `sys.dm_os_performance_counters` (Batch Requests/sec & Buffer Cache Hit Ratio), `sys.dm_exec_sessions` / `sys.dm_exec_requests` (including `blocking_session_id` lock waits), `sys.dm_exec_query_stats`, `xp_readerrorlog` (with `/var/opt/mssql/log/errorlog` fallback), `sys.dm_exec_query_plan` for `EXPLAIN`, `KILL`, and `sys.configurations`.
+  - **Oracle Database (`--oracle`):** Monitors `v$instance`, `v$sysstat`, `v$session` + `v$sql` (including `blocking_session` lock waits), `v$diag_alert_ext`, `DBMS_XPLAN.DISPLAY_CURSOR` for `EXPLAIN`, `ALTER SYSTEM KILL SESSION`, and `v$parameter`.
+  - **ClickHouse (`--clickhouse`):** Monitors `system.events`, `system.metrics`, `system.processes`, `system.query_log`, `system.text_log` (with `/var/log/clickhouse-server/` fallback), `EXPLAIN`, `KILL QUERY`, and `system.settings`.
+- **Blocked Sessions & Lock Tree (`L`):** Highlights blocked threads (`WAIT:<id>`) and blockers (`BLOCKER(<n>)`) inline in `# Active Threads` with a `[N LOCKED - L:Locks]` title badge, adds a dedicated `L` modal showing the blocking hierarchy across PostgreSQL (`pg_blocking_pids()`), MySQL/Percona 8+ (`performance_schema.data_lock_waits`), MariaDB/MySQL 5.7 (`information_schema.INNODB_LOCK_WAITS`), SQL Server (`blocking_session_id`), and Oracle DB (`blocking_session`), and includes lock waits in `-b` batch mode.
+
 ## v2.0 — 2026-12-11
 
 ### Features

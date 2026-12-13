@@ -274,6 +274,7 @@ func (d *Driver) readActivity(ctx context.Context) ([]engine.Thread, []engine.Us
 		if t.TimeSec < 0 {
 			t.TimeSec = 0
 		}
+		t.Query = strings.Join(strings.Fields(t.Query), " ")
 		t.ID = hashQueryID(qid)
 		newIDMap[t.ID] = qid
 		newQueryMap[t.ID] = t.Query

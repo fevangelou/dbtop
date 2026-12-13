@@ -240,6 +240,7 @@ func (d *Driver) readActivity(ctx context.Context) ([]engine.Thread, []engine.Lo
 		if t.TimeSec < 0 {
 			t.TimeSec = 0
 		}
+		t.Query = strings.Join(strings.Fields(t.Query), " ")
 		if blockerID > 0 {
 			t.BlockedBy = []uint64{blockerID}
 			blockingMap[t.ID] = blockerID
