@@ -24,12 +24,17 @@ jobs:
       - name: Run tests
         run: go test -v ./...
 
-      - name: Build static Linux binaries
+      - name: Build static Linux & BSD binaries
         run: |
           mkdir -p dist
           CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dist/dbtop-linux-amd64 ./cmd/dbtop
           CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o dist/dbtop-linux-arm64 ./cmd/dbtop
-          (cd dist && sha256sum dbtop-linux-amd64 dbtop-linux-arm64 > SHA256SUMS)
+          CGO_ENABLED=0 GOOS=freebsd GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dist/dbtop-freebsd-amd64 ./cmd/dbtop
+          CGO_ENABLED=0 GOOS=freebsd GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o dist/dbtop-freebsd-arm64 ./cmd/dbtop
+          CGO_ENABLED=0 GOOS=openbsd GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dist/dbtop-openbsd-amd64 ./cmd/dbtop
+          CGO_ENABLED=0 GOOS=openbsd GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o dist/dbtop-openbsd-arm64 ./cmd/dbtop
+          CGO_ENABLED=0 GOOS=netbsd GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dist/dbtop-netbsd-amd64 ./cmd/dbtop
+          (cd dist && sha256sum dbtop-* > SHA256SUMS)
 
       - name: Install nFPM and repo tools
         run: |
@@ -77,7 +82,7 @@ jobs:
             "$(go env GOPATH)/bin/nfpm" package -f "dist/nfpm-${ARCH}.yaml" -p archlinux -t dist/
           done
           rm -f dist/gpg-signing.key
-          (cd dist && sha256sum dbtop-linux-amd64 dbtop-linux-arm64 *.deb *.rpm *.pkg.tar.zst > SHA256SUMS)
+          (cd dist && sha256sum dbtop-* *.deb *.rpm *.pkg.tar.zst > SHA256SUMS)
 
       - name: Build universal APT & RPM repositories under docs/repos/
         env:
@@ -116,8 +121,13 @@ jobs:
       - name: Update docs/updates/latest.json
         run: |
           mkdir -p docs/updates
-          SHA_AMD64="$(sha256sum dist/dbtop-linux-amd64 | awk '{print $1}')"
-          SHA_ARM64="$(sha256sum dist/dbtop-linux-arm64 | awk '{print $1}')"
+          SHA_LINUX_AMD64="$(sha256sum dist/dbtop-linux-amd64 | awk '{print $1}')"
+          SHA_LINUX_ARM64="$(sha256sum dist/dbtop-linux-arm64 | awk '{print $1}')"
+          SHA_FREEBSD_AMD64="$(sha256sum dist/dbtop-freebsd-amd64 | awk '{print $1}')"
+          SHA_FREEBSD_ARM64="$(sha256sum dist/dbtop-freebsd-arm64 | awk '{print $1}')"
+          SHA_OPENBSD_AMD64="$(sha256sum dist/dbtop-openbsd-amd64 | awk '{print $1}')"
+          SHA_OPENBSD_ARM64="$(sha256sum dist/dbtop-openbsd-arm64 | awk '{print $1}')"
+          SHA_NETBSD_AMD64="$(sha256sum dist/dbtop-netbsd-amd64 | awk '{print $1}')"
           TODAY="$(date -u +%Y-%m-%d)"
           cat > docs/updates/latest.json <<EOF
           {
@@ -127,11 +137,21 @@ jobs:
             "notes": "See CHANGELOG.md for release details",
             "assets": {
               "linux-amd64": "https://github.com/fevangelou/dbtop/releases/download/v${VERSION}/dbtop-linux-amd64",
-              "linux-arm64": "https://github.com/fevangelou/dbtop/releases/download/v${VERSION}/dbtop-linux-arm64"
+              "linux-arm64": "https://github.com/fevangelou/dbtop/releases/download/v${VERSION}/dbtop-linux-arm64",
+              "freebsd-amd64": "https://github.com/fevangelou/dbtop/releases/download/v${VERSION}/dbtop-freebsd-amd64",
+              "freebsd-arm64": "https://github.com/fevangelou/dbtop/releases/download/v${VERSION}/dbtop-freebsd-arm64",
+              "openbsd-amd64": "https://github.com/fevangelou/dbtop/releases/download/v${VERSION}/dbtop-openbsd-amd64",
+              "openbsd-arm64": "https://github.com/fevangelou/dbtop/releases/download/v${VERSION}/dbtop-openbsd-arm64",
+              "netbsd-amd64": "https://github.com/fevangelou/dbtop/releases/download/v${VERSION}/dbtop-netbsd-amd64"
             },
             "sha256": {
-              "linux-amd64": "${SHA_AMD64}",
-              "linux-arm64": "${SHA_ARM64}"
+              "linux-amd64": "${SHA_LINUX_AMD64}",
+              "linux-arm64": "${SHA_LINUX_ARM64}",
+              "freebsd-amd64": "${SHA_FREEBSD_AMD64}",
+              "freebsd-arm64": "${SHA_FREEBSD_ARM64}",
+              "openbsd-amd64": "${SHA_OPENBSD_AMD64}",
+              "openbsd-arm64": "${SHA_OPENBSD_ARM64}",
+              "netbsd-amd64": "${SHA_NETBSD_AMD64}"
             }
           }
           EOF
@@ -153,11 +173,24 @@ jobs:
           files: |
             dist/dbtop-linux-amd64
             dist/dbtop-linux-arm64
+            dist/dbtop-freebsd-amd64
+            dist/dbtop-freebsd-arm64
+            dist/dbtop-openbsd-amd64
+            dist/dbtop-openbsd-arm64
+            dist/dbtop-netbsd-amd64
             dist/*.deb
             dist/*.rpm
             dist/*.pkg.tar.zst
             dist/SHA256SUMS
           body_path: dist/RELEASE_NOTES.md
+
+      - name: Upload FreeBSD binaries for pkg repo job
+        uses: actions/upload-artifact@v4
+        with:
+          name: freebsd-binaries
+          path: |
+            dist/dbtop-freebsd-amd64
+            dist/dbtop-freebsd-arm64
 
       - name: Commit updated docs/ repo & manifest to main
         run: |
@@ -167,3 +200,73 @@ jobs:
           git checkout main
           git add docs/repos/ docs/updates/latest.json
           git diff --cached --quiet || (git commit -m "Update APT/RPM repos and latest.json for v${VERSION}" && git push origin main)
+
+  freebsd-repo:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download FreeBSD binaries
+        uses: actions/download-artifact@v4
+        with:
+          name: freebsd-binaries
+          path: dist
+
+      - name: Build FreeBSD pkg repository in FreeBSD VM
+        uses: vmactions/freebsd-vm@v1
+        with:
+          usesh: true
+          prepare: |
+            pkg install -y pkg
+          run: |
+            set -e
+            VERSION="$(grep -E 'AppVersion\s*=' internal/config/config.go | cut -d'"' -f2)"
+            for ABI_ARCH in "13:amd64:amd64" "13:aarch64:arm64" "14:amd64:amd64" "14:aarch64:arm64" "15:amd64:amd64" "15:aarch64:arm64"; do
+              VER_MAJOR="${ABI_ARCH%%:*}"
+              REST="${ABI_ARCH#*:}"
+              PKG_ARCH="${REST%%:*}"
+              GO_ARCH="${REST#*:}"
+              ABI="FreeBSD:${VER_MAJOR}:${PKG_ARCH}"
+              STAGE="/tmp/pkg-stage-${VER_MAJOR}-${PKG_ARCH}"
+              REPO_DIR="docs/repos/freebsd/${ABI}"
+              rm -rf "${STAGE}"
+              mkdir -p "${STAGE}/usr/local/bin" "${REPO_DIR}/All" "${REPO_DIR}/Latest"
+              cp "dist/dbtop-freebsd-${GO_ARCH}" "${STAGE}/usr/local/bin/dbtop"
+              chmod 755 "${STAGE}/usr/local/bin/dbtop"
+              cat > "${STAGE}/+MANIFEST" <<EOF
+            name: dbtop
+            version: ${VERSION}
+            origin: databases/dbtop
+            comment: Modern, zero-dependency multi-database monitoring TUI
+            desc: Modern, zero-dependency multi-database monitoring TUI (MySQL, MariaDB, Percona, PostgreSQL, SQL Server, Oracle DB, ClickHouse, Redis/Valkey, SQLite)
+            maintainer: fevangelou@users.noreply.github.com
+            www: https://dbtop.nuevvo.com
+            abi: ${ABI}
+            prefix: /usr/local
+            licenselogic: single
+            licenses: [GPLv3]
+            files: {
+              /usr/local/bin/dbtop: "-"
+            }
+            EOF
+              pkg create -M "${STAGE}/+MANIFEST" -r "${STAGE}" -o "${REPO_DIR}/All"
+              ln -sf "../All/dbtop-${VERSION}.pkg" "${REPO_DIR}/Latest/dbtop.pkg"
+              pkg repo "${REPO_DIR}"
+              rm -rf "${STAGE}"
+            done
+
+      - name: Commit FreeBSD pkg repository to main
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then
+            VERSION="$(grep -E 'AppVersion\s*=' internal/config/config.go | cut -d'"' -f2)"
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main
+          git add docs/repos/freebsd/
+          git diff --cached --quiet || (git commit -m "Update FreeBSD pkg repository for v${VERSION}" && git push origin main)

@@ -14,8 +14,8 @@ import (
 // Application metadata shared by CLI and TUI.
 const (
 	AppName        = "dbtop"
-	AppVersion     = "2.0"
-	AppReleaseDate = "2026-12-11"
+	AppVersion     = "3.0"
+	AppReleaseDate = "2026-12-13"
 	AppRepo        = "https://github.com/fevangelou/dbtop"
 	AppUpdateURL   = "https://dbtop.nuevvo.com/updates/latest.json"
 )

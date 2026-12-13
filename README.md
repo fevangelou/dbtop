@@ -4,9 +4,9 @@
 
 # dbtop
 
-**Latest Version:** **v2.0** — released on December 11, 2026 ([CHANGELOG](CHANGELOG.md))
+**Latest Version:** **v3.0** — released on December 13, 2026 ([CHANGELOG](CHANGELOG.md))
 
-A modern take on database monitoring, in a responsive `htop`/`btop`-like terminal UI (TUI) for Linux—inspired by [mytop](https://github.com/fevangelou/mytop) and [btop/bpytop](https://github.com/aristocratos/bpytop).
+A modern take on database monitoring, in a responsive `htop`/`btop`-like terminal UI (TUI) for **Linux & BSD**—inspired by [mytop](https://github.com/fevangelou/mytop) and [btop/bpytop](https://github.com/aristocratos/bpytop).
 
 **dbtop** ships as a single static binary with native pure-Go drivers for **MySQL**, **MariaDB**, **Percona**, **PostgreSQL**, **Redis / Valkey**, **SQLite**, **SQL Server**, **Oracle DB**, and **ClickHouse**.
 
@@ -14,18 +14,25 @@ A modern take on database monitoring, in a responsive `htop`/`btop`-like termina
 
 ---
 
-## Quick Install (Linux)
+## Quick Install (Linux & BSD)
 
-Download the prebuilt static binary for your architecture (`amd64` / `x86_64` or `arm64` / `aarch64`) directly into `/usr/local/bin/dbtop`:
+Download the prebuilt static binary for your OS and architecture directly into `/usr/local/bin/dbtop`:
 
-### Intel / AMD (`x86_64`)
+### Linux — Intel / AMD (`x86_64`)
 ```bash
 curl -fsSL -o /usr/local/bin/dbtop https://github.com/fevangelou/dbtop/releases/latest/download/dbtop-linux-amd64 && chmod +x /usr/local/bin/dbtop
 ```
 
-### ARM (`aarch64` / `arm64`)
+### Linux — ARM (`aarch64` / `arm64`)
 ```bash
 curl -fsSL -o /usr/local/bin/dbtop https://github.com/fevangelou/dbtop/releases/latest/download/dbtop-linux-arm64 && chmod +x /usr/local/bin/dbtop
+```
+
+### BSD (FreeBSD, OpenBSD, NetBSD)
+```bash
+# FreeBSD (amd64 / arm64)
+fetch -o /usr/local/bin/dbtop https://github.com/fevangelou/dbtop/releases/latest/download/dbtop-freebsd-amd64 && chmod +x /usr/local/bin/dbtop
+# (Replace freebsd-amd64 with freebsd-arm64, openbsd-amd64, openbsd-arm64, or netbsd-amd64)
 ```
 
 Run anywhere:
@@ -70,6 +77,21 @@ sudo zypper refresh && sudo zypper install dbtop
 ### Arch Linux
 Download the `.pkg.tar.zst` package from [GitHub Releases](https://github.com/fevangelou/dbtop/releases/latest) and install with `sudo pacman -U dbtop-*.pkg.tar.zst`.
 
+### FreeBSD (13.0+ / 14.x / 15.x — `pkg`)
+```bash
+sudo mkdir -p /usr/local/etc/pkg/repos
+sudo tee /usr/local/etc/pkg/repos/dbtop.conf <<'EOF'
+dbtop: {
+  url: "https://dbtop.nuevvo.com/repos/freebsd/${ABI}",
+  enabled: yes
+}
+EOF
+sudo pkg update && sudo pkg install dbtop
+```
+
+#### Why FreeBSD has a native repository (while OpenBSD & NetBSD use direct binaries)
+Each BSD variant uses a distinct package manager, archive format, and signing model: FreeBSD uses `pkg` (`.pkg` + `pkg repo`), OpenBSD uses `pkg_add` with `signify` keys and strict release-coupled `PKG_PATH` directories, and NetBSD uses `pkgin`/`pkg_summary`. Because **dbtop** is a single static `CGO_ENABLED=0` binary with built-in SHA-256 verified self-updating (`U`), maintaining a native repository makes the most sense for FreeBSD's `pkg`, while OpenBSD and NetBSD stay clean and zero-friction via direct binary install + `U` self-update.
+
 ### Migrating from a manual `curl` install (`v1.0`–`v1.2`)
 OS packages install to `/usr/bin/dbtop`, whereas the manual `curl` command installs to `/usr/local/bin/dbtop` (which takes precedence in `$PATH`). If you are switching to `apt`, `dnf`, `zypper`, or `pacman`, remove the old manual binary first:
 ```bash
@@ -84,9 +106,9 @@ sudo rm -f /usr/local/bin/dbtop && hash -r
 As a sysadmin, monitoring databases on production Linux servers usually means juggling fragmented tools (`mytop`, `innotop`, `pg_top`, `redis-cli --stat`) or fighting distro package conflicts (`DBD::mysql` vs `DBD::MariaDB`, `libmysqlclient` vs `MariaDB-common`, PEP 668 Python restrictions, or missing C compilers).
 
 **dbtop** solves this with:
-- **Zero runtime dependencies:** A single static Go binary—drop it onto Debian, Ubuntu, RHEL, AlmaLinux, Rocky, or Alpine and run it immediately.
-- **One tool for multiple engines:** Automatically detects locally running **MySQL / MariaDB / Percona**, **PostgreSQL**, and **Redis / Valkey** instances and opens directly into a tabbed dashboard—lazy-connecting to each engine on demand and polling only the active tab (`[`/`]`, `←`/`→`, or mouse click to switch).
-- **System vs. DB resource comparison:** Reads Linux `/proc` directly to show system-wide CPU/RAM/Swap/Load side-by-side with the database's own CPU, RSS memory, OS threads, and disk I/O.
+- **Zero runtime dependencies:** A single static Go binary—drop it onto Debian, Ubuntu, RHEL, AlmaLinux, Rocky, Alpine, FreeBSD, OpenBSD, or NetBSD and run it immediately.
+- **One tool for multiple engines:** Automatically detects locally running **MySQL / MariaDB / Percona**, **PostgreSQL**, **SQL Server**, **Oracle DB**, **ClickHouse**, and **Redis / Valkey** instances and opens directly into a tabbed dashboard—lazy-connecting to each engine on demand and polling only the active tab (`[`/`]`, `←`/`→`, or mouse click to switch).
+- **System vs. DB resource comparison:** Reads Linux `/proc` or BSD `sysctl`/`ps` directly to show system-wide CPU/RAM/Swap/Load side-by-side with the database's own CPU, RSS memory, OS threads, and disk I/O.
 - **Responsive desktop & mobile portrait TUI:** Multi-pane `btop`-style grid on wide screens, tabbed card layout on narrow mobile SSH screens (`<80` columns)—no more switching to landscape just to read a query.
 - **Mouse-friendly:** Drag horizontal window borders to resize panes, click to focus, and scroll independently inside any window.
 
@@ -193,6 +215,9 @@ Start on the MySQL tab, switch to PostgreSQL (`]`), open a full query (`f`), dra
 ### ClickHouse
 ![dbtop ClickHouse](docs/screenshots/dbtop-clickhouse.png)
 
+### FreeBSD 14.5-RELEASE
+![dbtop FreeBSD](docs/screenshots/dbtop-freebsd.png)
+
 ### Tablet / Medium Mode (`80–114` columns)
 ![dbtop Tablet](docs/screenshots/dbtop-tablet.png)
 
@@ -273,7 +298,11 @@ Start on the MySQL tab, switch to PostgreSQL (`]`), open a full query (`f`), dra
 
 ## Requirements
 
-- **OS:** Linux (uses `/proc` for system and database process metrics).
+- **Supported Operating Systems:**
+  - **Linux:** `x86_64` (`amd64`) and `arm64` (`aarch64`) — uses `/proc` for system and database process metrics.
+  - **FreeBSD:** `13.0+`, `14.x`, `15.x` (`amd64` / `arm64`) — uses `sysctl`, `swapinfo`, `ps`, and `fstat`.
+  - **OpenBSD:** `7.4+` (`amd64` / `arm64`) — uses `sysctl`, `vmstat`, `swapctl`, `ps`, and `fstat`.
+  - **NetBSD:** `10.0+` (`amd64`) — uses `sysctl`, `vmstat`, `swapctl`, `ps`, and `fstat`. *(Note: `netbsd/arm64` is not currently built because `modernc.org/sqlite` does not support `netbsd/arm64`.)*
 - **Runtime dependencies:** None.
 - **Zero-Config Local Authentication (when run as `root` / `sudo dbtop`):**
   - *MySQL / MariaDB / Percona:* Automatically inherits `[client]` credentials from `~/.my.cnf` or `~/.mytop` without leaking them into other engines.
