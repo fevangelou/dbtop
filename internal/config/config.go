@@ -45,6 +45,7 @@ type Config struct {
 	HasPassword bool
 	PromptPass  bool
 	Database    string
+	TrustCert   bool // SQL Server: accept a remote server's certificate without verifying it
 
 	Delay      time.Duration
 	BatchMode  bool
@@ -118,6 +119,9 @@ func (c *Config) SelectDetected(kind EngineKind, socket, host string, port int) 
 			if !c.explicitDB && sec.Database != "" {
 				c.Database = sec.Database
 			}
+			if sec.TrustCert {
+				c.TrustCert = true
+			}
 		}
 	} else {
 		if !c.explicitSocket && c.Socket == "" && c.Host == "localhost" && socket != "" {
@@ -186,6 +190,7 @@ func Load(args []string) (Config, error) {
 		flagSlow      int
 		flagLong      int
 		flagNoUpdate  bool
+		flagTrustCert bool
 		flagVersion   bool
 	)
 
@@ -225,6 +230,7 @@ func Load(args []string) (Config, error) {
 	fs.BoolVar(&flagColor, "color", false, "Force color output")
 	fs.IntVar(&flagSlow, "slow", 0, "Slow query threshold in seconds")
 	fs.IntVar(&flagLong, "long", 0, "Long query threshold in seconds")
+	fs.BoolVar(&flagTrustCert, "trust-cert", false, "SQL Server: accept a remote server's certificate without verifying it")
 	fs.BoolVar(&flagNoUpdate, "no-update-check", false, "Disable background update check")
 	fs.BoolVar(&flagVersion, "version", false, "Print version and exit")
 
@@ -359,6 +365,9 @@ func Load(args []string) (Config, error) {
 	if setFlags["long"] && flagLong > 0 {
 		cfg.LongThresh = flagLong
 	}
+	if flagTrustCert {
+		cfg.TrustCert = true
+	}
 	if flagNoUpdate {
 		cfg.NoUpdateCheck = true
 	}
@@ -437,6 +446,8 @@ func loadINIFile(path string, allowedSections []string, cfg *Config) error {
 			cfg.HideIdle = val == "1" || strings.EqualFold(val, "true") || strings.EqualFold(val, "yes")
 		case "sort":
 			cfg.SortBy = strings.ToLower(val)
+		case "trust_cert":
+			cfg.TrustCert = val == "1" || strings.EqualFold(val, "true") || strings.EqualFold(val, "yes")
 		case "update_check":
 			if val == "0" || strings.EqualFold(val, "false") || strings.EqualFold(val, "no") {
 				cfg.NoUpdateCheck = true

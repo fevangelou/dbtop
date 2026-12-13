@@ -4,9 +4,11 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"net"
 	"net/url"
 	"os"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -28,8 +30,16 @@ type Driver struct {
 	hasPrev     bool
 }
 
-// Connect opens a SQL Server connection using the pure-Go go-mssqldb driver.
-func Connect(ctx context.Context, cfg config.Config) (*Driver, error) {
+func isLoopback(host string) bool {
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
+}
+
+// connURL builds the go-mssqldb connection URL from cfg, filling in the engine's defaults.
+func connURL(cfg config.Config) string {
 	user := cfg.User
 	if user == "" || user == "root" {
 		user = "sa"
@@ -49,14 +59,18 @@ func Connect(ctx context.Context, cfg config.Config) (*Driver, error) {
 
 	q := url.Values{}
 	q.Set("database", dbName)
-	if host == "127.0.0.1" || host == "localhost" || host == "::1" {
+	// Set these explicitly: without "encrypt", the driver only encrypts the login and trusts any certificate.
+	if isLoopback(host) {
 		q.Set("trustservercertificate", "true")
+	} else {
+		q.Set("encrypt", "true")
+		q.Set("trustservercertificate", strconv.FormatBool(cfg.TrustCert))
 	}
 	q.Set("connection timeout", "5")
 
 	u := &url.URL{
 		Scheme:   "sqlserver",
-		Host:     fmt.Sprintf("%s:%d", host, port),
+		Host:     net.JoinHostPort(host, strconv.Itoa(port)),
 		RawQuery: q.Encode(),
 	}
 	if cfg.HasPassword {
@@ -64,8 +78,12 @@ func Connect(ctx context.Context, cfg config.Config) (*Driver, error) {
 	} else {
 		u.User = url.User(user)
 	}
+	return u.String()
+}
 
-	db, err := sql.Open("sqlserver", u.String())
+// Connect opens a SQL Server connection using the pure-Go go-mssqldb driver.
+func Connect(ctx context.Context, cfg config.Config) (*Driver, error) {
+	db, err := sql.Open("sqlserver", connURL(cfg))
 	if err != nil {
 		return nil, err
 	}
@@ -75,6 +93,9 @@ func Connect(ctx context.Context, cfg config.Config) (*Driver, error) {
 
 	if err := db.PingContext(ctx); err != nil {
 		_ = db.Close()
+		if !cfg.TrustCert && strings.Contains(err.Error(), "x509:") {
+			return nil, fmt.Errorf("the server's certificate can't be verified; use --trust-cert if you trust this server (%w)", err)
+		}
 		return nil, err
 	}
 

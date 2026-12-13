@@ -945,7 +945,7 @@ $ _</pre>
                             <dd>
                                 <p>SQL Server, Oracle DB and ClickHouse have no zero-config login. Save your credentials in <a href="#usage"><code>~/.dbtop.conf</code></a> and auto-detected tabs will use them, or pass them along with the engine's flag, such as <code>dbtop --mssql -u sa --prompt</code>. If you leave something out, dbtop uses:</p>
                                 <ul>
-                                    <li><b>SQL Server</b>: user <code>sa</code>, database <code>master</code>, port <code>1433</code>.</li>
+                                    <li><b>SQL Server</b>: user <code>sa</code>, database <code>master</code>, port <code>1433</code>. Remote connections are encrypted and the server's certificate is verified; for a server with a self-signed certificate that you trust, add <code>--trust-cert</code>.</li>
                                     <li><b>Oracle DB</b>: user <code>system</code>, service <code>ORCL</code>, port <code>1521</code>.</li>
                                     <li><b>ClickHouse</b>: user <code>default</code>, database <code>default</code>, port <code>9000</code>.</li>
                                 </ul>
@@ -1012,6 +1012,7 @@ dbtop --mysql -b</code></pre>
                             <div><dt><code>-r</code></dt><dd>Reverse the sort order</dd></div>
                             <div><dt><code>--slow &lt;sec&gt;</code></dt><dd>Slow query highlight threshold (default: <code>10</code>s)</dd></div>
                             <div><dt><code>--long &lt;sec&gt;</code></dt><dd>Long query highlight threshold (default: <code>120</code>s)</dd></div>
+                            <div><dt><code>--trust-cert</code></dt><dd>SQL Server: accept a remote server's certificate without verifying it</dd></div>
                             <div><dt><code>--no-update-check</code></dt><dd>Disable the background update check</dd></div>
                             <div><dt><code>--version</code></dt><dd>Print the version and exit</dd></div>
                         </dl>
@@ -1095,6 +1096,7 @@ port=1433
 user=sa
 password=mssqlsecret
 db=master
+# trust_cert=true   # Accept a remote server's certificate without verifying it
 
 # Settings used only when connecting to Oracle DB (--oracle)
 [oracle]

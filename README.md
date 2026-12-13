@@ -322,6 +322,7 @@ Start on the MySQL tab, switch to PostgreSQL (`]`), open a full query (`f`), dra
   - *PostgreSQL:* Automatically handles `peer` authentication on the local Unix socket (Linux, FreeBSD, and OpenBSD) by temporarily adopting the target OS user (e.g. `postgres`) to open the socket, then restoring `root` for system metrics and log access (with TCP `127.0.0.1:5432` fallback).
   - *Redis / Valkey:* Automatically reads `requirepass` from `/etc/redis/redis.conf`, `/etc/redis.conf`, `/etc/valkey/valkey.conf`, or `/etc/valkey.conf` when no `-p` / `--password` flag is provided.
 - **Credentials for SQL Server, Oracle DB, and ClickHouse:** these have no zero-config login, so save them in `~/.dbtop.conf` (see [Configuration Files](#configuration-files)) and auto-detected tabs will use them, or pass them along with the engine flag, e.g. `dbtop --mssql -u sa --prompt`. Defaults when omitted: SQL Server `sa` / `master` on port `1433`, Oracle DB `system` / service `ORCL` on port `1521`, ClickHouse `default` / `default` on port `9000`.
+- **Remote SQL Server connections** are encrypted and the server's certificate is verified. SQL Server's default self-signed certificate doesn't pass that check; if you trust the server and the network, use `--trust-cert` (or `trust_cert=true` in the `[mssql]` section).
 - **Optional DB settings for richer metrics:**
   - *MySQL / MariaDB:* `performance_schema=ON` (or `userstat=ON` on MariaDB/Percona) for per-user memory/CPU and slow query digests.
   - *PostgreSQL:* `pg_stat_statements` extension for historical slow query digests.
@@ -375,6 +376,7 @@ dbtop --mysql -b
 | `-r` | Reverse sort order |
 | `--slow <sec>` | Slow query highlight threshold (default: `10`s) |
 | `--long <sec>` | Long query highlight threshold (default: `120`s) |
+| `--trust-cert` | SQL Server: accept a remote server's certificate without verifying it |
 | `--no-update-check` | Disable background version update check |
 | `--version` | Print version and exit |
 
@@ -456,6 +458,7 @@ port=1433
 user=sa
 password=mssqlsecret
 db=master
+# trust_cert=true   # Accept a remote server's certificate without verifying it
 
 # Settings used only when connecting to Oracle DB (--oracle)
 [oracle]

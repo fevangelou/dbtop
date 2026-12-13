@@ -92,3 +92,28 @@ func TestEngineFlags(t *testing.T) {
 		}
 	}
 }
+
+func TestTrustCert(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+
+	cfg, err := Load([]string{"--mssql"})
+	if err != nil || cfg.TrustCert {
+		t.Fatalf("TrustCert must be off by default (err=%v)", err)
+	}
+	if cfg, err = Load([]string{"--mssql", "--trust-cert"}); err != nil || !cfg.TrustCert {
+		t.Fatalf("--trust-cert not applied (err=%v)", err)
+	}
+
+	if err := os.WriteFile(filepath.Join(home, ".dbtop.conf"), []byte("[mssql]\ntrust_cert=true\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if cfg, err = Load([]string{"--mssql"}); err != nil || !cfg.TrustCert {
+		t.Errorf("trust_cert in [mssql] not applied with --mssql (err=%v)", err)
+	}
+	detected := DefaultConfig()
+	detected.SelectDetected(EngineMSSQL, "", "127.0.0.1", 1433)
+	if !detected.TrustCert {
+		t.Error("trust_cert in [mssql] not applied to an auto-detected tab")
+	}
+}
