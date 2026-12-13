@@ -19,10 +19,10 @@ Architecture: arm64
 Maintainer: Fotis Evangelou <https://github.com/fevangelou/dbtop>
 Installed-Size: 36096
 Filename: pool/main/dbtop_3.0.0_arm64.deb
-Size: 11087270
-MD5sum: 23e7555e3c6662db6ec9dd13c67c6084
-SHA1: ffd0460b98c0a43edd2535f57125ea2bb3a09a3d
-SHA256: 44d83ad2b6d3e9cf326671c157c1b55c5deedcff8619614ea03adbf708ed1b0a
+Size: 11088238
+MD5sum: a959eee874a65137707458f13f7bb416
+SHA1: 5b4bf80d843c76217fc4b66d03fac267c4c06e5f
+SHA256: b2a67e33d1c55536a405d0610b3ac8401b8c75ff256106a574593b45ad0c2733
 Section: utils
 Priority: optional
 Homepage: https://dbtop.nuevvo.com

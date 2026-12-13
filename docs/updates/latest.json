@@ -13,12 +13,12 @@
     "netbsd-amd64": "https://github.com/fevangelou/dbtop/releases/download/v3.0/dbtop-netbsd-amd64"
   },
   "sha256": {
-    "linux-amd64": "12f1966f51b75690739753a58eb8a7074821b0321ad6849c24dc8e30191a699c",
-    "linux-arm64": "afad9dbfb7a41f1e6fb46093e8fadda9eeae587ac9a4353f66e32748e4b389d5",
-    "freebsd-amd64": "b9156bb11f9b0f4870e465825c9d1ff110d67440becf1a9a869ab21fd509d9bb",
-    "freebsd-arm64": "37329448b37d16b8097f66c5d26e8a4242c9a51547bb56c84e209936c6b9246b",
-    "openbsd-amd64": "b743dae4bb185473647e18aaa6e0820a5900c6148b7fe6da34df29ec2082272e",
-    "openbsd-arm64": "0a1305d7f19735ae7ceb8fe37e14679fce928f857607943abcd530b84853a06f",
-    "netbsd-amd64": "5db42c645e7aef7f400ee47700430cc3f080e412f60b4149d411a76a7b0331ff"
+    "linux-amd64": "c281a24c64a39c87f2098ee4b8d1f9eb3f5006154af4085d991bec72a3c5b40a",
+    "linux-arm64": "341e98d31584b7fef4eaacbd9c8c1e4195353031b03a863194118e4e7702f5c0",
+    "freebsd-amd64": "c4173ff24f40da381f149c1fb080fe10a67805c3087e1844e2d98675a8a2928d",
+    "freebsd-arm64": "ace774ae3159aeea3bdbdbbb02d7cefe8282422fef9f7478eb708d0a76566445",
+    "openbsd-amd64": "489cced0c7403d61b4e46b2acc02685d89b01a52f158e023ea5074a502c4d5e5",
+    "openbsd-arm64": "992034f8a3fde9978e8f7a8007260760416f3ee5cea7aa7e0a3de8964c25bc60",
+    "netbsd-amd64": "3f1576d56a49a8af84157a1778d91e03712b17e298c19169336ac019176a0b58"
   }
 }
