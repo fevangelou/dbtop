@@ -92,6 +92,33 @@ func (c *Config) SelectDetected(kind EngineKind, socket, host string, port int) 
 		if !c.explicitDB {
 			c.Database = ""
 		}
+
+		// Load per-engine section ([postgres], [redis], [mssql], [oracle], [clickhouse], etc.)
+		// from ~/.dbtop.conf or ~/.config/dbtop/config so auto-detected tabs use saved logins.
+		if home, err := os.UserHomeDir(); err == nil && home != "" {
+			var sec Config
+			_ = loadINIFile(filepath.Join(home, ".dbtop.conf"), []string{string(kind)}, &sec)
+			_ = loadINIFile(filepath.Join(home, ".config", "dbtop", "config"), []string{string(kind)}, &sec)
+			if !c.explicitHost && sec.Host != "" {
+				c.Host = sec.Host
+			}
+			if !c.explicitPort && sec.Port > 0 {
+				c.Port = sec.Port
+			}
+			if !c.explicitSocket && sec.Socket != "" {
+				c.Socket = sec.Socket
+			}
+			if !c.explicitUser && sec.User != "" {
+				c.User = sec.User
+			}
+			if !c.explicitPass && sec.HasPassword {
+				c.Password = sec.Password
+				c.HasPassword = true
+			}
+			if !c.explicitDB && sec.Database != "" {
+				c.Database = sec.Database
+			}
+		}
 	} else {
 		if !c.explicitSocket && c.Socket == "" && c.Host == "localhost" && socket != "" {
 			c.Socket = socket

@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strconv"
@@ -100,6 +101,12 @@ func CanSelfUpdate() (string, bool) {
 	// Avoid overwriting distro-packaged binaries in /usr/bin
 	if strings.HasPrefix(exe, "/usr/bin/") || strings.HasPrefix(exe, "/bin/") {
 		return exe, false
+	}
+	// On FreeBSD, pkg installs to /usr/local/bin/dbtop; refuse self-update if pkg owns it
+	if runtime.GOOS == "freebsd" {
+		if exec.Command("pkg", "which", "-q", exe).Run() == nil {
+			return exe, false
+		}
 	}
 	dir := filepath.Dir(exe)
 	tmp, err := os.CreateTemp(dir, ".dbtop-update-*")

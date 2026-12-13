@@ -49,7 +49,9 @@ func Connect(ctx context.Context, cfg config.Config) (*Driver, error) {
 
 	q := url.Values{}
 	q.Set("database", dbName)
-	q.Set("trustservercertificate", "true")
+	if host == "127.0.0.1" || host == "localhost" || host == "::1" {
+		q.Set("trustservercertificate", "true")
+	}
 	q.Set("connection timeout", "5")
 
 	u := &url.URL{
