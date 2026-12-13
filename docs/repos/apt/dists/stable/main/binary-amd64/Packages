@@ -19,10 +19,10 @@ Architecture: amd64
 Maintainer: Fotis Evangelou <https://github.com/fevangelou/dbtop>
 Installed-Size: 37420
 Filename: pool/main/dbtop_3.0.0_amd64.deb
-Size: 11881294
-MD5sum: 7eee2d997e429a2a9726f82df68fa3ec
-SHA1: d3543968fe7cfda8a0f8eb04db1dd3e887bfd014
-SHA256: aaa830e13aad88ab66068cc28ce715a11f5dc0fd6f245ad6642c924d23d35353
+Size: 11881286
+MD5sum: 1c320d118990b7a2c9df1a5f0eb3cf0e
+SHA1: c364e46ac64a63074fa6e6ec611d6a03ff6b639c
+SHA256: 6f24ed2d6c800f16d4c6edc05ca9d362d83e3273eb4f15f311e9ff13144517fe
 Section: utils
 Priority: optional
 Homepage: https://dbtop.nuevvo.com
