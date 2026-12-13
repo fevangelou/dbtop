@@ -684,6 +684,11 @@ func (m Model) handleNormalKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.modalTitle = "Command Summary (Com_*)"
 		m.modalLines = strings.Split(sb.String(), "\n")
 		m.modalScroll = 0
+	case "L":
+		m.modal = modalText
+		m.modalTitle = "Blocked Sessions & Lock Tree"
+		m.modalLines = strings.Split(formatLockTree(m.dbSnap), "\n")
+		m.modalScroll = 0
 	}
 	return m, nil
 }
@@ -1262,6 +1267,12 @@ func (m Model) renderThreadsTable(w, maxRows int) string {
 
 	for i := start; i < len(threads) && len(lines) < tableMax; i++ {
 		t := threads[i]
+		stateStr := t.State
+		if len(t.BlockedBy) > 0 {
+			stateStr = fmt.Sprintf("WAIT:%d", t.BlockedBy[0])
+		} else if t.BlockingCount > 0 {
+			stateStr = fmt.Sprintf("BLOCKER(%d)", t.BlockingCount)
+		}
 		row := fmt.Sprintf("%-8d %-12s %-15s %-12s %-8s %5ds %-14s %-*s",
 			t.ID,
 			Truncate(t.User, 12),
@@ -1269,12 +1280,16 @@ func (m Model) renderThreadsTable(w, maxRows int) string {
 			Truncate(t.DB, 12),
 			Truncate(t.Command, 8),
 			t.TimeSec,
-			Truncate(t.State, 14),
+			Truncate(stateStr, 14),
 			qW, Truncate(t.Query, qW))
 
 		st := lipgloss.NewStyle()
 		if i == m.selectedRow {
 			st = st.Background(lipgloss.Color("237")).Bold(true)
+		} else if len(t.BlockedBy) > 0 {
+			st = st.Foreground(lipgloss.Color("196"))
+		} else if t.BlockingCount > 0 {
+			st = st.Foreground(lipgloss.Color("208")).Bold(true)
 		} else if t.TimeSec >= int64(m.cfg.LongThresh) {
 			st = st.Foreground(lipgloss.Color("201"))
 		} else if t.TimeSec >= int64(m.cfg.SlowThresh) {
@@ -1288,7 +1303,7 @@ func (m Model) renderThreadsTable(w, maxRows int) string {
 		for len(lines) < tableMax {
 			lines = append(lines, "")
 		}
-		hint := "f:Full query  e:Explain  y:Copy  K:Kill"
+		hint := "f:Full query  e:Explain  L:Locks  y:Copy  K:Kill"
 		if len([]rune(hint)) <= w {
 			hint = strings.Repeat(" ", w-len([]rune(hint))) + hint
 		} else {
@@ -1487,6 +1502,7 @@ func (m Model) renderModal() string {
 			"Inspecting & Managing Queries",
 			"  f                   View full SQL query and details for selected thread",
 			"  e                   Run EXPLAIN on the selected thread's query",
+			"  L                   Show blocked sessions & lock tree",
 			"  K / x               Kill the selected thread (asks for confirmation)",
 			"  I                   Show InnoDB engine status (SHOW ENGINE INNODB STATUS)",
 			"  V                   Browse server variables (SHOW GLOBAL VARIABLES)",
@@ -1576,7 +1592,11 @@ func (m Model) threadsTitle() string {
 	if len(filters) > 0 {
 		fStr = " [" + strings.Join(filters, ",") + "]"
 	}
-	return fmt.Sprintf("Active Threads (%d) sort:%s%s", len(m.filteredThreads()), m.sortBy, fStr)
+	lockStr := ""
+	if len(m.dbSnap.LockWaits) > 0 {
+		lockStr = fmt.Sprintf(" [%d LOCKED - L:Locks]", len(m.dbSnap.LockWaits))
+	}
+	return fmt.Sprintf("Active Threads (%d) sort:%s%s%s", len(m.filteredThreads()), m.sortBy, fStr, lockStr)
 }
 
 func (m Model) filteredThreads() []engine.Thread {
@@ -1670,6 +1690,66 @@ func wrapLines(lines []string, width int) []string {
 		}
 	}
 	return out
+}
+
+func formatLockTree(snap engine.Snapshot) string {
+	if len(snap.LockWaits) == 0 {
+		return "No blocked sessions detected.\n\n(Supported on PostgreSQL via pg_blocking_pids(), and MySQL/MariaDB/Percona via data_lock_waits / INNODB_LOCK_WAITS.)"
+	}
+
+	type blockerGroup struct {
+		id    uint64
+		user  string
+		state string
+		time  int64
+		query string
+		waits []engine.LockWait
+	}
+	groups := make(map[uint64]*blockerGroup)
+	var order []uint64
+	for _, lw := range snap.LockWaits {
+		g, ok := groups[lw.BlockerID]
+		if !ok {
+			g = &blockerGroup{
+				id:    lw.BlockerID,
+				user:  lw.BlockerUser,
+				state: lw.BlockerState,
+				time:  lw.BlockerTime,
+				query: lw.BlockerQuery,
+			}
+			groups[lw.BlockerID] = g
+			order = append(order, lw.BlockerID)
+		}
+		g.waits = append(g.waits, lw)
+	}
+	sort.Slice(order, func(i, j int) bool {
+		return len(groups[order[i]].waits) > len(groups[order[j]].waits)
+	})
+
+	var sb strings.Builder
+	for _, bid := range order {
+		g := groups[bid]
+		q := g.query
+		if q == "" {
+			q = "(no active query / idle in transaction)"
+		}
+		sb.WriteString(fmt.Sprintf("BLOCKER #%d  user=%s  state=%s  time=%ds  (blocking %d)\n",
+			g.id, g.user, g.state, g.time, len(g.waits)))
+		sb.WriteString(fmt.Sprintf("  Query: %s\n", q))
+		for _, w := range g.waits {
+			detail := ""
+			if w.LockDetail != "" {
+				detail = " [" + w.LockDetail + "]"
+			}
+			sb.WriteString(fmt.Sprintf("  └─ BLOCKED #%d  user=%s  db=%s  wait=%ds%s\n",
+				w.BlockedID, w.BlockedUser, w.BlockedDB, w.WaitSec, detail))
+			if w.BlockedQuery != "" {
+				sb.WriteString(fmt.Sprintf("     Query: %s\n", w.BlockedQuery))
+			}
+		}
+		sb.WriteString("\n")
+	}
+	return sb.String()
 }
 
 func appendHist(hist []float64, v float64) []float64 {

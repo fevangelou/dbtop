@@ -281,6 +281,7 @@ func (d *Driver) Sample(ctx context.Context) (engine.Snapshot, error) {
 		return snap, err
 	}
 	snap.Threads = threads
+	snap.LockWaits = d.readLockWaits(ctx, threads)
 
 	// Users (prefer userstat -> performance_schema -> processlist fallback)
 	snap.Users, snap.UserSource = d.readUsers(ctx, threads, dt)
@@ -582,6 +583,99 @@ func (d *Driver) readErrorLogs(ctx context.Context) ([]engine.ErrorLogEntry, str
 	}
 
 	return nil, "unavailable"
+}
+
+func (d *Driver) readLockWaits(ctx context.Context, threads []engine.Thread) []engine.LockWait {
+	type pair struct {
+		reqID  uint64
+		blkID  uint64
+		detail string
+	}
+	var pairs []pair
+
+	if d.hasPerfSchema && !d.isMariaDB {
+		rows, err := d.db.QueryContext(ctx, `
+			SELECT r.PROCESSLIST_ID,
+			       b.PROCESSLIST_ID,
+			       COALESCE(CONCAT(COALESCE(dl.OBJECT_SCHEMA, ''), '.', COALESCE(dl.OBJECT_NAME, ''), ' ', COALESCE(dl.LOCK_MODE, '')), '')
+			FROM performance_schema.data_lock_waits w
+			JOIN performance_schema.threads r ON r.THREAD_ID = w.REQUESTING_THREAD_ID
+			JOIN performance_schema.threads b ON b.THREAD_ID = w.BLOCKING_THREAD_ID
+			LEFT JOIN performance_schema.data_locks dl ON dl.ENGINE_LOCK_ID = w.REQUESTING_ENGINE_LOCK_ID
+			WHERE r.PROCESSLIST_ID IS NOT NULL AND b.PROCESSLIST_ID IS NOT NULL
+			LIMIT 100`)
+		if err == nil {
+			defer rows.Close()
+			for rows.Next() {
+				var p pair
+				if err := rows.Scan(&p.reqID, &p.blkID, &p.detail); err == nil {
+					p.detail = strings.TrimSpace(strings.TrimPrefix(p.detail, "."))
+					pairs = append(pairs, p)
+				}
+			}
+		}
+	}
+
+	if len(pairs) == 0 {
+		rows, err := d.db.QueryContext(ctx, `
+			SELECT r.trx_mysql_thread_id,
+			       b.trx_mysql_thread_id,
+			       'InnoDB lock'
+			FROM information_schema.INNODB_LOCK_WAITS w
+			JOIN information_schema.INNODB_TRX r ON r.trx_id = w.requesting_trx_id
+			JOIN information_schema.INNODB_TRX b ON b.trx_id = w.blocking_trx_id
+			LIMIT 100`)
+		if err == nil {
+			defer rows.Close()
+			for rows.Next() {
+				var p pair
+				if err := rows.Scan(&p.reqID, &p.blkID, &p.detail); err == nil {
+					pairs = append(pairs, p)
+				}
+			}
+		}
+	}
+
+	if len(pairs) == 0 {
+		return nil
+	}
+
+	byID := make(map[uint64]*engine.Thread, len(threads))
+	for i := range threads {
+		byID[threads[i].ID] = &threads[i]
+	}
+
+	seenEdge := make(map[string]bool)
+	var waits []engine.LockWait
+	for _, p := range pairs {
+		key := fmt.Sprintf("%d->%d", p.reqID, p.blkID)
+		if seenEdge[key] {
+			continue
+		}
+		seenEdge[key] = true
+
+		lw := engine.LockWait{
+			BlockedID:  p.reqID,
+			BlockerID:  p.blkID,
+			LockDetail: p.detail,
+		}
+		if req, ok := byID[p.reqID]; ok {
+			req.BlockedBy = append(req.BlockedBy, p.blkID)
+			lw.BlockedUser = req.User
+			lw.BlockedDB = req.DB
+			lw.WaitSec = req.TimeSec
+			lw.BlockedQuery = req.Query
+		}
+		if blk, ok := byID[p.blkID]; ok {
+			blk.BlockingCount++
+			lw.BlockerUser = blk.User
+			lw.BlockerState = blk.State
+			lw.BlockerTime = blk.TimeSec
+			lw.BlockerQuery = blk.Query
+		}
+		waits = append(waits, lw)
+	}
+	return waits
 }
 
 func (d *Driver) readReplicaStatus(ctx context.Context, srv *engine.ServerInfo) {

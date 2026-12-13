@@ -214,11 +214,12 @@ func (d *Driver) Sample(ctx context.Context) (engine.Snapshot, error) {
 		}
 	}
 
-	threads, err := d.readActivity(ctx, &snap.Server)
+	threads, waitDetails, err := d.readActivity(ctx, &snap.Server)
 	if err != nil {
 		return snap, err
 	}
 	snap.Threads = threads
+	snap.LockWaits = buildLockWaits(threads, waitDetails)
 	snap.Users, snap.UserSource = aggregateUsers(threads), "pg_stat_activity"
 	snap.SlowQueries = d.readSlowQueries(ctx, threads)
 	snap.ErrorLogs, snap.ErrorSource = d.readErrorLogs(ctx)
@@ -230,7 +231,7 @@ func (d *Driver) Sample(ctx context.Context) (engine.Snapshot, error) {
 	return snap, nil
 }
 
-func (d *Driver) readActivity(ctx context.Context, srv *engine.ServerInfo) ([]engine.Thread, error) {
+func (d *Driver) readActivity(ctx context.Context, srv *engine.ServerInfo) ([]engine.Thread, map[uint64]string, error) {
 	rows, err := d.db.QueryContext(ctx, `
 		SELECT pid,
 		       COALESCE(usename, ''),
@@ -239,21 +240,25 @@ func (d *Driver) readActivity(ctx context.Context, srv *engine.ServerInfo) ([]en
 		       COALESCE(backend_type, ''),
 		       COALESCE(EXTRACT(EPOCH FROM (now() - COALESCE(query_start, state_change)))::bigint, 0),
 		       COALESCE(state, ''),
-		       COALESCE(query, '')
+		       COALESCE(query, ''),
+		       COALESCE(wait_event_type, ''),
+		       COALESCE(wait_event, ''),
+		       COALESCE(array_to_string(pg_blocking_pids(pid), ','), '')
 		FROM pg_stat_activity
 		WHERE pid <> pg_backend_pid()
 		ORDER BY query_start ASC NULLS LAST`)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	defer rows.Close()
 
 	var out []engine.Thread
+	waitDetails := make(map[uint64]string)
 	active := 0
 	for rows.Next() {
 		var t engine.Thread
-		var backendType string
-		if err := rows.Scan(&t.ID, &t.User, &t.Host, &t.DB, &backendType, &t.TimeSec, &t.State, &t.Query); err != nil {
+		var backendType, waitType, waitEvent, blockingCSV string
+		if err := rows.Scan(&t.ID, &t.User, &t.Host, &t.DB, &backendType, &t.TimeSec, &t.State, &t.Query, &waitType, &waitEvent, &blockingCSV); err != nil {
 			continue
 		}
 		if t.TimeSec < 0 {
@@ -270,10 +275,52 @@ func (d *Driver) readActivity(ctx context.Context, srv *engine.ServerInfo) ([]en
 			t.Command = t.State
 		}
 		t.Query = sanitizeQuery(t.Query)
+		if blockingCSV != "" {
+			for _, part := range strings.Split(blockingCSV, ",") {
+				if pid, err := strconv.ParseUint(strings.TrimSpace(part), 10, 64); err == nil && pid > 0 {
+					t.BlockedBy = append(t.BlockedBy, pid)
+				}
+			}
+			if waitType != "" || waitEvent != "" {
+				waitDetails[t.ID] = strings.Trim(waitType+":"+waitEvent, ":")
+			}
+		}
 		out = append(out, t)
 	}
 	srv.ThreadsRunning = active
-	return out, rows.Err()
+	return out, waitDetails, rows.Err()
+}
+
+func buildLockWaits(threads []engine.Thread, waitDetails map[uint64]string) []engine.LockWait {
+	byID := make(map[uint64]*engine.Thread, len(threads))
+	for i := range threads {
+		byID[threads[i].ID] = &threads[i]
+	}
+
+	var waits []engine.LockWait
+	for i := range threads {
+		blocked := &threads[i]
+		for _, blockerID := range blocked.BlockedBy {
+			lw := engine.LockWait{
+				BlockedID:    blocked.ID,
+				BlockedUser:  blocked.User,
+				BlockedDB:    blocked.DB,
+				WaitSec:      blocked.TimeSec,
+				BlockedQuery: blocked.Query,
+				BlockerID:    blockerID,
+				LockDetail:   waitDetails[blocked.ID],
+			}
+			if blocker, ok := byID[blockerID]; ok {
+				blocker.BlockingCount++
+				lw.BlockerUser = blocker.User
+				lw.BlockerState = blocker.State
+				lw.BlockerTime = blocker.TimeSec
+				lw.BlockerQuery = blocker.Query
+			}
+			waits = append(waits, lw)
+		}
+	}
+	return waits
 }
 
 func aggregateUsers(threads []engine.Thread) []engine.UserStat {

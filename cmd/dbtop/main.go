@@ -170,6 +170,16 @@ func runBatch(eng engine.Engine, cfg config.Config) {
 			tui.Truncate(t.State, 14), tui.Truncate(t.Query, 60))
 	}
 
+	if len(snap.LockWaits) > 0 {
+		fmt.Println("\nBlocked Sessions / Lock Waits:")
+		fmt.Println(strings.Repeat("-", 80))
+		for _, lw := range snap.LockWaits {
+			fmt.Printf("Blocked #%d (%s, %ds) <- Blocker #%d (%s, %s, %ds): %s\n",
+				lw.BlockedID, lw.BlockedUser, lw.WaitSec,
+				lw.BlockerID, lw.BlockerUser, lw.BlockerState, lw.BlockerTime, lw.BlockerQuery)
+		}
+	}
+
 	if len(snap.SlowQueries) > 0 {
 		fmt.Println("\nSlow / Heavy Queries:")
 		fmt.Println(strings.Repeat("-", 80))

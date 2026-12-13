@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -129,5 +130,30 @@ func TestMultiTabSwitching(t *testing.T) {
 	m = next.(Model)
 	if m.activeTab != 0 {
 		t.Fatalf("expected activeTab=0 after '[', got %d", m.activeTab)
+	}
+}
+
+func TestLockTreeFormatting(t *testing.T) {
+	m := NewModel(nil, config.DefaultConfig())
+	m.SetSnapshot(engine.Snapshot{
+		LockWaits: []engine.LockWait{
+			{
+				BlockedID: 201, BlockedUser: "app", BlockedDB: "prod", WaitSec: 12,
+				BlockedQuery: "UPDATE orders SET status='paid' WHERE id=42",
+				BlockerID:    100, BlockerUser: "migration", BlockerState: "idle in transaction", BlockerTime: 95,
+				BlockerQuery: "BEGIN",
+				LockDetail:   "Lock:relation",
+			},
+		},
+	}, sysmon.Snapshot{}, nil)
+
+	if !strings.Contains(m.threadsTitle(), "1 LOCKED - L:Locks") {
+		t.Fatalf("expected lock badge in threadsTitle, got %q", m.threadsTitle())
+	}
+
+	next, _ := m.handleNormalKey(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'L'}})
+	m = next.(Model)
+	if m.modal != modalText || !strings.Contains(strings.Join(m.modalLines, "\n"), "BLOCKER #100") {
+		t.Fatalf("expected Lock Tree modal with BLOCKER #100")
 	}
 }

@@ -31,14 +31,31 @@ type ServerInfo struct {
 
 // Thread represents an active or sleeping database connection/query.
 type Thread struct {
-	ID      uint64
-	User    string
-	Host    string
-	DB      string
-	Command string
-	TimeSec int64
-	State   string
-	Query   string
+	ID            uint64
+	User          string
+	Host          string
+	DB            string
+	Command       string
+	TimeSec       int64
+	State         string
+	Query         string
+	BlockedBy     []uint64
+	BlockingCount int
+}
+
+// LockWait describes a blocked session waiting on a blocking session.
+type LockWait struct {
+	BlockedID    uint64
+	BlockedUser  string
+	BlockedDB    string
+	WaitSec      int64
+	BlockedQuery string
+	BlockerID    uint64
+	BlockerUser  string
+	BlockerState string
+	BlockerTime  int64
+	BlockerQuery string
+	LockDetail   string
 }
 
 // UserStat represents per-user resource and query consumption.
@@ -99,6 +116,7 @@ type Snapshot struct {
 	Timestamp   time.Time
 	Server      ServerInfo
 	Threads     []Thread
+	LockWaits   []LockWait
 	Users       []UserStat
 	UserSource  string
 	SlowQueries []SlowQuery
