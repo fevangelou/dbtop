@@ -13,3 +13,18 @@ Priority: optional
 Homepage: https://dbtop.nuevvo.com
 Description: Modern, zero-dependency multi-database monitoring TUI for Linux (MySQL, MariaDB, Percona, PostgreSQL, Redis/Valkey, SQLite)
 
+Package: dbtop
+Version: 3.0.0
+Architecture: arm64
+Maintainer: Fotis Evangelou <https://github.com/fevangelou/dbtop>
+Installed-Size: 36096
+Filename: pool/main/dbtop_3.0.0_arm64.deb
+Size: 11087266
+MD5sum: e1589d34f20bdc1cc0c0b95062a0b374
+SHA1: 3b1e46c26d53193f601667c0cb54c3bfbccd23e3
+SHA256: 6e8a44cb96fd13ddb7f5202e4a7d63225592587bd7cec37fc4a9512228f87748
+Section: utils
+Priority: optional
+Homepage: https://dbtop.nuevvo.com
+Description: Modern, zero-dependency multi-database monitoring TUI (MySQL, MariaDB, Percona, PostgreSQL, SQL Server, Oracle DB, ClickHouse, Redis/Valkey, SQLite)
+

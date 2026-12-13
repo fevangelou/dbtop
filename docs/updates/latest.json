@@ -1,14 +1,24 @@
 {
-  "version": "2.0",
-  "release_date": "2026-12-11",
-  "url": "https://github.com/fevangelou/dbtop/releases/tag/v2.0",
+  "version": "3.0",
+  "release_date": "2026-12-13",
+  "url": "https://github.com/fevangelou/dbtop/releases/tag/v3.0",
   "notes": "See CHANGELOG.md for release details",
   "assets": {
-    "linux-amd64": "https://github.com/fevangelou/dbtop/releases/download/v2.0/dbtop-linux-amd64",
-    "linux-arm64": "https://github.com/fevangelou/dbtop/releases/download/v2.0/dbtop-linux-arm64"
+    "linux-amd64": "https://github.com/fevangelou/dbtop/releases/download/v3.0/dbtop-linux-amd64",
+    "linux-arm64": "https://github.com/fevangelou/dbtop/releases/download/v3.0/dbtop-linux-arm64",
+    "freebsd-amd64": "https://github.com/fevangelou/dbtop/releases/download/v3.0/dbtop-freebsd-amd64",
+    "freebsd-arm64": "https://github.com/fevangelou/dbtop/releases/download/v3.0/dbtop-freebsd-arm64",
+    "openbsd-amd64": "https://github.com/fevangelou/dbtop/releases/download/v3.0/dbtop-openbsd-amd64",
+    "openbsd-arm64": "https://github.com/fevangelou/dbtop/releases/download/v3.0/dbtop-openbsd-arm64",
+    "netbsd-amd64": "https://github.com/fevangelou/dbtop/releases/download/v3.0/dbtop-netbsd-amd64"
   },
   "sha256": {
-    "linux-amd64": "f4845fcf67d98b6ce98c7708ab11d824cee4309bd5ab031dc02587924a3bc7c5",
-    "linux-arm64": "b1a7876b7d84309bd403d5cb0fb6478bfd17144ef40fd594fe243cb307bcc483"
+    "linux-amd64": "68f09b8e145c8be9ad8b5f6d747de5e7baeb7ab39097be953a31d039c066b7db",
+    "linux-arm64": "83040dbedb55a7a2204e50f85e19bdd14d76876a7e3b0e199034ee01bcc413f3",
+    "freebsd-amd64": "dfab1661fc772a32d349910e825225faeff2b07da0d736690a7f563deec823ca",
+    "freebsd-arm64": "e6aa959659e6e8d136d6db60417cbc719a6b986f1406cc44dee5957082dc1285",
+    "openbsd-amd64": "b0e53e0ae281c18b832d7650e609be7a5eb760d8e8c91e71fe474edffb9197cd",
+    "openbsd-arm64": "1457cdaacdabae61aeb68a6814437dd28c3febac19be2f67e3c6b7e321380f80",
+    "netbsd-amd64": "62bc02cbc6bbf0548d0a6b0690055b97ff3ba670350863ffaae5f3d73e2612a0"
   }
 }
