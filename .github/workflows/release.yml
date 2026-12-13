@@ -25,6 +25,8 @@ jobs:
         run: go test -v ./...
 
       - name: Build static Linux & BSD binaries
+        env:
+          GOMEMLIMIT: 4GiB
         run: |
           mkdir -p dist
           CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dist/dbtop-linux-amd64 ./cmd/dbtop
@@ -90,6 +92,9 @@ jobs:
         run: |
           mkdir -p docs/repos/apt/pool/main docs/repos/apt/dists/stable/main/binary-amd64 docs/repos/apt/dists/stable/main/binary-arm64
           cp dist/*.deb docs/repos/apt/pool/main/
+          for arch in amd64 arm64; do
+            ls -1 docs/repos/apt/pool/main/dbtop_*_${arch}.deb 2>/dev/null | sort -Vr | tail -n +3 | xargs -r rm -f
+          done
 
           (cd docs/repos/apt && dpkg-scanpackages -m -a amd64 pool/main > dists/stable/main/binary-amd64/Packages)
           gzip -9c docs/repos/apt/dists/stable/main/binary-amd64/Packages > docs/repos/apt/dists/stable/main/binary-amd64/Packages.gz
@@ -107,6 +112,9 @@ jobs:
 
           mkdir -p docs/repos/rpm/packages
           cp dist/*.rpm docs/repos/rpm/packages/
+          for arch in x86_64 aarch64; do
+            ls -1 docs/repos/rpm/packages/dbtop-*.${arch}.rpm 2>/dev/null | sort -Vr | tail -n +3 | xargs -r rm -f
+          done
           createrepo_c --general-compress-type=gz docs/repos/rpm
 
           if [ "${{ steps.gpg.outputs.enabled }}" = "true" ]; then
@@ -184,22 +192,17 @@ jobs:
             dist/SHA256SUMS
           body_path: dist/RELEASE_NOTES.md
 
-      - name: Upload FreeBSD binaries for pkg repo job
+      - name: Upload FreeBSD binaries and repo updates for final commit
         uses: actions/upload-artifact@v4
         with:
-          name: freebsd-binaries
+          name: release-artifacts
           path: |
             dist/dbtop-freebsd-amd64
             dist/dbtop-freebsd-arm64
-
-      - name: Commit updated docs/ repo & manifest to main
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git fetch origin main
-          git checkout main
-          git add docs/repos/ docs/updates/latest.json
-          git diff --cached --quiet || (git commit -m "Update APT/RPM repos and latest.json for v${VERSION}" && git push origin main)
+            docs/repos/apt/
+            docs/repos/rpm/
+            docs/repos/gpg.*
+            docs/updates/latest.json
 
   freebsd-repo:
     needs: release
@@ -210,11 +213,11 @@ jobs:
         with:
           ref: main
 
-      - name: Download FreeBSD binaries
+      - name: Download release artifacts
         uses: actions/download-artifact@v4
         with:
-          name: freebsd-binaries
-          path: dist
+          name: release-artifacts
+          path: .
 
       - name: Build FreeBSD pkg repository in FreeBSD VM
         uses: vmactions/freebsd-vm@v1
@@ -259,7 +262,7 @@ jobs:
               rm -rf "${STAGE}"
             done
 
-      - name: Commit FreeBSD pkg repository to main
+      - name: Commit all updated docs/ repos & manifest to main
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           if [ "${GITHUB_REF_NAME}" = "main" ]; then
@@ -267,6 +270,5 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git pull --rebase origin main
-          git add docs/repos/freebsd/
-          git diff --cached --quiet || (git commit -m "Update FreeBSD pkg repository for v${VERSION}" && git push origin main)
+          git add -A docs/repos/ docs/updates/latest.json
+          git diff --cached --quiet || (git commit -m "Update APT/RPM/FreeBSD repos and latest.json for v${VERSION}" && git pull --rebase origin main && git push origin main)
