@@ -9,12 +9,27 @@ on:
 permissions:
   contents: write
 
+# One release at a time: re-pushing a tag must not race an earlier run's repository commit
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      # A tag that doesn't match AppVersion would make every client offer the same update forever
+      - name: Check that the tag matches AppVersion
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          APP_VERSION="$(grep -E 'AppVersion\s*=' internal/config/config.go | cut -d'"' -f2)"
+          if [ "${GITHUB_REF_NAME#v}" != "$APP_VERSION" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match AppVersion ${APP_VERSION} in internal/config/config.go"
+            exit 1
+          fi
 
       - name: Setup Go
         uses: actions/setup-go@v5
@@ -84,7 +99,7 @@ jobs:
             "$(go env GOPATH)/bin/nfpm" package -f "dist/nfpm-${ARCH}.yaml" -p archlinux -t dist/
           done
           rm -f dist/gpg-signing.key
-          (cd dist && sha256sum dbtop-* *.deb *.rpm *.pkg.tar.zst > SHA256SUMS)
+          (cd dist && sha256sum dbtop-* *.deb > SHA256SUMS)
 
       - name: Build universal APT & RPM repositories under docs/repos/
         env:
@@ -97,9 +112,13 @@ jobs:
           done
 
           (cd docs/repos/apt && dpkg-scanpackages -m -a amd64 pool/main > dists/stable/main/binary-amd64/Packages)
-          gzip -9c docs/repos/apt/dists/stable/main/binary-amd64/Packages > docs/repos/apt/dists/stable/main/binary-amd64/Packages.gz
           (cd docs/repos/apt && dpkg-scanpackages -m -a arm64 pool/main > dists/stable/main/binary-arm64/Packages)
-          gzip -9c docs/repos/apt/dists/stable/main/binary-arm64/Packages > docs/repos/apt/dists/stable/main/binary-arm64/Packages.gz
+          # .xz, not .gz: Cloudflare caches .gz by default, so a new release could serve a fresh InRelease with a stale
+          # Packages.gz, and "apt update" would fail with "Hash Sum mismatch"
+          for arch in amd64 arm64; do
+            rm -f docs/repos/apt/dists/stable/main/binary-${arch}/Packages.gz
+            xz -9kf docs/repos/apt/dists/stable/main/binary-${arch}/Packages
+          done
 
           apt-ftparchive \
             -o APT::FTPArchive::Release::Origin="dbtop" \
@@ -190,6 +209,8 @@ jobs:
             dist/*.rpm
             dist/*.pkg.tar.zst
             dist/SHA256SUMS
+          # Set explicitly so that a manual run from main works too
+          tag_name: v${{ env.VERSION }}
           body_path: dist/RELEASE_NOTES.md
 
       - name: Upload FreeBSD binaries and repo updates for final commit
@@ -212,6 +233,15 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
+
+      # The artifact only adds files, so clear the old tree first or pruned packages would stay in the repository
+      - name: Clear old APT & RPM repositories and prune old FreeBSD packages
+        run: |
+          rm -rf docs/repos/apt docs/repos/rpm
+          for dir in docs/repos/freebsd/*/All; do
+            [ -d "$dir" ] || continue
+            ls -1 "$dir"/dbtop-*.pkg 2>/dev/null | sort -Vr | tail -n +2 | xargs -r rm -f
+          done
 
       - name: Download release artifacts
         uses: actions/download-artifact@v4
