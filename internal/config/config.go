@@ -374,9 +374,16 @@ func loadINIFile(path string, allowedSections []string, cfg *Config) error {
 		}
 		key := strings.ToLower(strings.TrimSpace(line[:idx]))
 		val := strings.TrimSpace(line[idx+1:])
-		// Strip matching surrounding quotes if present
+		// Strip matching surrounding quotes if present; otherwise strip trailing inline comments
 		if len(val) >= 2 && ((val[0] == '"' && val[len(val)-1] == '"') || (val[0] == '\'' && val[len(val)-1] == '\'')) {
 			val = val[1 : len(val)-1]
+		} else {
+			for i := 0; i < len(val); i++ {
+				if (val[i] == '#' || val[i] == ';') && (i == 0 || val[i-1] == ' ' || val[i-1] == '\t') {
+					val = strings.TrimSpace(val[:i])
+					break
+				}
+			}
 		}
 
 		switch key {
