@@ -54,6 +54,19 @@ host=127.0.0.1
 	if cfg.User != "dbuser" || cfg.Password != "my secret pass" || !cfg.HasPassword || cfg.Host != "127.0.0.1" {
 		t.Errorf("unexpected INI parsed values: %+v", cfg)
 	}
+
+	// Verify inline comments are stripped on unquoted values, while # inside quotes is preserved
+	content2 := "idle=true # hide sleeping threads\nsort=user # sort by user\npassword=\"p@ss#123\"\n"
+	if err := os.WriteFile(path, []byte(content2), 0600); err != nil {
+		t.Fatal(err)
+	}
+	cfg2 := DefaultConfig()
+	if err := loadINIFile(path, []string{""}, &cfg2); err != nil {
+		t.Fatalf("loadINIFile inline comments failed: %v", err)
+	}
+	if !cfg2.HideIdle || cfg2.SortBy != "user" || cfg2.Password != "p@ss#123" {
+		t.Errorf("unexpected inline-comment parsed values: %+v", cfg2)
+	}
 }
 
 func TestEngineFlags(t *testing.T) {
