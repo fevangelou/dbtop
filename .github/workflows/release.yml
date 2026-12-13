@@ -213,17 +213,20 @@ jobs:
           tag_name: v${{ env.VERSION }}
           body_path: dist/RELEASE_NOTES.md
 
-      - name: Upload FreeBSD binaries and repo updates for final commit
+      - name: Commit APT/RPM repos and latest.json to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A docs/repos/apt docs/repos/rpm docs/repos/gpg.asc docs/repos/gpg.key docs/updates/latest.json
+          git diff --cached --quiet || (git commit -m "Update APT/RPM repos and latest.json for v${VERSION}" && git pull --rebase origin main && git push origin main)
+
+      - name: Upload FreeBSD binaries for pkg repo job
         uses: actions/upload-artifact@v4
         with:
           name: release-artifacts
           path: |
             dist/dbtop-freebsd-amd64
             dist/dbtop-freebsd-arm64
-            docs/repos/apt/
-            docs/repos/rpm/
-            docs/repos/gpg.*
-            docs/updates/latest.json
 
   freebsd-repo:
     needs: release
@@ -234,10 +237,8 @@ jobs:
         with:
           ref: main
 
-      # The artifact only adds files, so clear the old tree first or pruned packages would stay in the repository
-      - name: Clear old APT & RPM repositories and prune old FreeBSD packages
+      - name: Prune old FreeBSD packages
         run: |
-          rm -rf docs/repos/apt docs/repos/rpm
           for dir in docs/repos/freebsd/*/All; do
             [ -d "$dir" ] || continue
             ls -1 "$dir"/dbtop-*.pkg 2>/dev/null | sort -Vr | tail -n +2 | xargs -r rm -f
@@ -252,6 +253,7 @@ jobs:
       - name: Build FreeBSD pkg repository in FreeBSD VM
         uses: vmactions/freebsd-vm@v1
         with:
+          release: '14.3'
           usesh: true
           prepare: |
             pkg install -y pkg

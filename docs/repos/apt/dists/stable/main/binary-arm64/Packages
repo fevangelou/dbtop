@@ -1,19 +1,4 @@
 Package: dbtop
-Version: 2.0.0
-Architecture: arm64
-Maintainer: Fotis Evangelou <https://github.com/fevangelou/dbtop>
-Installed-Size: 17792
-Filename: pool/main/dbtop_2.0.0_arm64.deb
-Size: 6563500
-MD5sum: 869ae882343822bf6fdc897563d29e24
-SHA1: 90fc000b5e6a8e6b82ccaf1b81d31efd40c69aee
-SHA256: fab0ac559920faaa4020f932582a9e5332b44904a49dd0a3fe0fcc1b38273570
-Section: utils
-Priority: optional
-Homepage: https://dbtop.nuevvo.com
-Description: Modern, zero-dependency multi-database monitoring TUI for Linux (MySQL, MariaDB, Percona, PostgreSQL, Redis/Valkey, SQLite)
-
-Package: dbtop
 Version: 3.0.0
 Architecture: arm64
 Maintainer: Fotis Evangelou <https://github.com/fevangelou/dbtop>
@@ -23,6 +8,21 @@ Size: 11088238
 MD5sum: a959eee874a65137707458f13f7bb416
 SHA1: 5b4bf80d843c76217fc4b66d03fac267c4c06e5f
 SHA256: b2a67e33d1c55536a405d0610b3ac8401b8c75ff256106a574593b45ad0c2733
+Section: utils
+Priority: optional
+Homepage: https://dbtop.nuevvo.com
+Description: Modern, zero-dependency multi-database monitoring TUI (MySQL, MariaDB, Percona, PostgreSQL, SQL Server, Oracle DB, ClickHouse, Redis/Valkey, SQLite)
+
+Package: dbtop
+Version: 3.1.0
+Architecture: arm64
+Maintainer: Fotis Evangelou <https://github.com/fevangelou/dbtop>
+Installed-Size: 36096
+Filename: pool/main/dbtop_3.1.0_arm64.deb
+Size: 11089348
+MD5sum: 1eb397af7c406f15a572f33a73da3db5
+SHA1: 7fc122c7f2aac302c7884adf5a5989f43ac8b201
+SHA256: bc5aa3f3877f8e7e041b9871f859c0ef61afb31a2c4e332bb8cb920c07506eab
 Section: utils
 Priority: optional
 Homepage: https://dbtop.nuevvo.com

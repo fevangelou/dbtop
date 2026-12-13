@@ -1,24 +1,24 @@
 {
-  "version": "3.0",
+  "version": "3.1",
   "release_date": "2026-12-13",
-  "url": "https://github.com/fevangelou/dbtop/releases/tag/v3.0",
+  "url": "https://github.com/fevangelou/dbtop/releases/tag/v3.1",
   "notes": "See CHANGELOG.md for release details",
   "assets": {
-    "linux-amd64": "https://github.com/fevangelou/dbtop/releases/download/v3.0/dbtop-linux-amd64",
-    "linux-arm64": "https://github.com/fevangelou/dbtop/releases/download/v3.0/dbtop-linux-arm64",
-    "freebsd-amd64": "https://github.com/fevangelou/dbtop/releases/download/v3.0/dbtop-freebsd-amd64",
-    "freebsd-arm64": "https://github.com/fevangelou/dbtop/releases/download/v3.0/dbtop-freebsd-arm64",
-    "openbsd-amd64": "https://github.com/fevangelou/dbtop/releases/download/v3.0/dbtop-openbsd-amd64",
-    "openbsd-arm64": "https://github.com/fevangelou/dbtop/releases/download/v3.0/dbtop-openbsd-arm64",
-    "netbsd-amd64": "https://github.com/fevangelou/dbtop/releases/download/v3.0/dbtop-netbsd-amd64"
+    "linux-amd64": "https://github.com/fevangelou/dbtop/releases/download/v3.1/dbtop-linux-amd64",
+    "linux-arm64": "https://github.com/fevangelou/dbtop/releases/download/v3.1/dbtop-linux-arm64",
+    "freebsd-amd64": "https://github.com/fevangelou/dbtop/releases/download/v3.1/dbtop-freebsd-amd64",
+    "freebsd-arm64": "https://github.com/fevangelou/dbtop/releases/download/v3.1/dbtop-freebsd-arm64",
+    "openbsd-amd64": "https://github.com/fevangelou/dbtop/releases/download/v3.1/dbtop-openbsd-amd64",
+    "openbsd-arm64": "https://github.com/fevangelou/dbtop/releases/download/v3.1/dbtop-openbsd-arm64",
+    "netbsd-amd64": "https://github.com/fevangelou/dbtop/releases/download/v3.1/dbtop-netbsd-amd64"
   },
   "sha256": {
-    "linux-amd64": "c281a24c64a39c87f2098ee4b8d1f9eb3f5006154af4085d991bec72a3c5b40a",
-    "linux-arm64": "341e98d31584b7fef4eaacbd9c8c1e4195353031b03a863194118e4e7702f5c0",
-    "freebsd-amd64": "c4173ff24f40da381f149c1fb080fe10a67805c3087e1844e2d98675a8a2928d",
-    "freebsd-arm64": "ace774ae3159aeea3bdbdbbb02d7cefe8282422fef9f7478eb708d0a76566445",
-    "openbsd-amd64": "489cced0c7403d61b4e46b2acc02685d89b01a52f158e023ea5074a502c4d5e5",
-    "openbsd-arm64": "992034f8a3fde9978e8f7a8007260760416f3ee5cea7aa7e0a3de8964c25bc60",
-    "netbsd-amd64": "3f1576d56a49a8af84157a1778d91e03712b17e298c19169336ac019176a0b58"
+    "linux-amd64": "8686da51b53ec965c47d80e72e3d07c74f1274f6fb65096d5bd880cefaf7ba15",
+    "linux-arm64": "698099d7f6a4e7d97dc76e07a541d8a11fe7e7927d083438cec751b1a93a95ae",
+    "freebsd-amd64": "5a7d487e474b58716ad4872f264e819860cdd03f765c8452cdf08f87f3c5a68e",
+    "freebsd-arm64": "2b8da255b080d759e44967c4759db52196ee9309e02473b5f1b097ad733ef32c",
+    "openbsd-amd64": "13526a350c4ebb841162900994d0c83e13c01a05a5858a34c69f167dfd9b9201",
+    "openbsd-arm64": "124e14ad8ca61f2da55f7804fa4c318282a0c08492a00056f74144a5fd0cdd9b",
+    "netbsd-amd64": "0de6d9f32270a445c237843e025fc2a6fa1f642d177b3f211180c347c28edb8b"
   }
 }
