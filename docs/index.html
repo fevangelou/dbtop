@@ -477,7 +477,7 @@ sudo pkg update &amp;&amp; sudo pkg install dbtop</code></pre>
                         <div class="updates">
                             <p>Package installs upgrade with the rest of the system (<code>apt upgrade</code>, <code>dnf upgrade</code>, <code>zypper update</code>, <code>pkg upgrade</code>).</p>
                             <p>A downloaded binary can update itself. About 5 seconds after it starts, dbtop checks dbtop.nuevvo.com for a newer release; if there is one, its <b># dbtop</b> window shows <code>Update: vX.Y [U]</code>. Press <kbd>U</kbd> and confirm: dbtop downloads the new binary, verifies its SHA-256 checksum, swaps it in place, and asks you to restart. It needs write access to its own file, so run it as <code>root</code> if it lives in <code>/usr/local/bin</code>. For Linux package installs, <kbd>U</kbd> points you to your package manager instead.</p>
-                            <p>On FreeBSD, <code>pkg</code> installs to <code>/usr/local/bin</code> too, so dbtop can't tell the two apart. If you installed it with <code>pkg</code>, upgrade it with <code>pkg upgrade</code> and leave <kbd>U</kbd> alone.</p>
+                            <p>On FreeBSD, <code>pkg</code> installs to <code>/usr/local/bin</code> too, so dbtop checks which one you have. If <code>pkg</code> installed it, upgrade it with <code>pkg upgrade</code>; <kbd>U</kbd> won't touch it.</p>
                             <p>Don't want the check? Start dbtop with <code>--no-update-check</code>, or set <code>update_check=false</code> in the <code>[dbtop]</code> section of <code>~/.dbtop.conf</code>.</p>
                         </div>
                     </div>
@@ -943,7 +943,7 @@ $ _</pre>
                             </dd>
                             <dt>Credentials you provide</dt>
                             <dd>
-                                <p>SQL Server, Oracle DB and ClickHouse have no zero-config login. Pass credentials along with the engine's flag, such as <code>dbtop --mssql -u sa --prompt</code>, or save them in <a href="#usage"><code>~/.dbtop.conf</code></a>. If you leave something out, dbtop uses:</p>
+                                <p>SQL Server, Oracle DB and ClickHouse have no zero-config login. Save your credentials in <a href="#usage"><code>~/.dbtop.conf</code></a> and auto-detected tabs will use them, or pass them along with the engine's flag, such as <code>dbtop --mssql -u sa --prompt</code>. If you leave something out, dbtop uses:</p>
                                 <ul>
                                     <li><b>SQL Server</b>: user <code>sa</code>, database <code>master</code>, port <code>1433</code>.</li>
                                     <li><b>Oracle DB</b>: user <code>system</code>, service <code>ORCL</code>, port <code>1521</code>.</li>
@@ -1057,7 +1057,7 @@ delay=1
 socket=/var/run/mysqld/mysqld.sock</code></pre></div>
                             </div>
                             <div role="tabpanel" id="c3" aria-labelledby="tab-c3" hidden>
-                                <p class="screen-caption">For all engines: global dbtop preferences, plus connection defaults in a section per engine, used when you start dbtop with that engine's flag. Also read from <code>~/.config/dbtop/config</code>.</p>
+                                <p class="screen-caption">For all engines: global dbtop preferences, plus connection defaults in a section per engine, used both for auto-detected tabs and when you start dbtop with that engine's flag. Also read from <code>~/.config/dbtop/config</code>.</p>
                                 <div class="cmd cmd-block"><pre><code data-lang="ini"># Global settings applied to every database engine
 [dbtop]
 delay=1          # Refresh interval in seconds (default: 1)

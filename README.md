@@ -105,7 +105,7 @@ sudo rm -f /usr/local/bin/dbtop && hash -r
 ```
 *(If you prefer staying on the standalone `/usr/local/bin/dbtop` binary, `v2.0` and newer update themselves when you press `U` inside `dbtop`; on `v1.x`, re-run the `curl` one-liner once to get there.)*
 
-On FreeBSD, the `pkg` package and the manual binary share the same path (`/usr/local/bin/dbtop`). If you installed with `pkg`, upgrade with `sudo pkg upgrade dbtop` rather than `U`, so `pkg` keeps track of the file it installed.
+On FreeBSD, the `pkg` package and the manual binary share the same path (`/usr/local/bin/dbtop`). `dbtop` checks which one you have: a `pkg` install is upgraded with `sudo pkg upgrade dbtop`, and `U` leaves it alone.
 
 ---
 
@@ -321,7 +321,7 @@ Start on the MySQL tab, switch to PostgreSQL (`]`), open a full query (`f`), dra
   - *MySQL / MariaDB / Percona:* Automatically inherits `[client]` credentials from `~/.my.cnf` or `~/.mytop` without leaking them into other engines.
   - *PostgreSQL:* Automatically handles `peer` authentication on the local Unix socket (Linux, FreeBSD, and OpenBSD) by temporarily adopting the target OS user (e.g. `postgres`) to open the socket, then restoring `root` for system metrics and log access (with TCP `127.0.0.1:5432` fallback).
   - *Redis / Valkey:* Automatically reads `requirepass` from `/etc/redis/redis.conf`, `/etc/redis.conf`, `/etc/valkey/valkey.conf`, or `/etc/valkey.conf` when no `-p` / `--password` flag is provided.
-- **Credentials for SQL Server, Oracle DB, and ClickHouse:** these have no zero-config login, so pass them along with the engine flag, e.g. `dbtop --mssql -u sa --prompt` (or save them in `~/.dbtop.conf`, see [Configuration Files](#configuration-files)). Defaults when omitted: SQL Server `sa` / `master` on port `1433`, Oracle DB `system` / service `ORCL` on port `1521`, ClickHouse `default` / `default` on port `9000`.
+- **Credentials for SQL Server, Oracle DB, and ClickHouse:** these have no zero-config login, so save them in `~/.dbtop.conf` (see [Configuration Files](#configuration-files)) and auto-detected tabs will use them, or pass them along with the engine flag, e.g. `dbtop --mssql -u sa --prompt`. Defaults when omitted: SQL Server `sa` / `master` on port `1433`, Oracle DB `system` / service `ORCL` on port `1521`, ClickHouse `default` / `default` on port `9000`.
 - **Optional DB settings for richer metrics:**
   - *MySQL / MariaDB:* `performance_schema=ON` (or `userstat=ON` on MariaDB/Percona) for per-user memory/CPU and slow query digests.
   - *PostgreSQL:* `pg_stat_statements` extension for historical slow query digests.
@@ -416,7 +416,7 @@ socket=/var/run/mysqld/mysqld.sock
 ```
 
 #### 3. `~/.dbtop.conf` or `~/.config/dbtop/config` (All engines)
-Use this file for global `dbtop` preferences or per-engine connection defaults. Every engine except SQLite has its own section, used when you start `dbtop` with that engine's flag:
+Use this file for global `dbtop` preferences or per-engine connection defaults. Every engine except SQLite has its own section, used both for auto-detected tabs and when you start `dbtop` with that engine's flag:
 
 ```ini
 # Global settings applied to every database engine
