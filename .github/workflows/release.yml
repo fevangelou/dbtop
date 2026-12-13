@@ -237,7 +237,7 @@ jobs:
               STAGE="/tmp/pkg-stage-${VER_MAJOR}-${PKG_ARCH}"
               REPO_DIR="docs/repos/freebsd/${ABI}"
               rm -rf "${STAGE}"
-              mkdir -p "${STAGE}/usr/local/bin" "${REPO_DIR}/All" "${REPO_DIR}/Latest"
+              mkdir -p "${STAGE}/usr/local/bin" "${REPO_DIR}/All"
               cp "dist/dbtop-freebsd-${GO_ARCH}" "${STAGE}/usr/local/bin/dbtop"
               chmod 755 "${STAGE}/usr/local/bin/dbtop"
               cat > "${STAGE}/+MANIFEST" <<EOF
@@ -257,7 +257,6 @@ jobs:
             }
             EOF
               pkg create -M "${STAGE}/+MANIFEST" -r "${STAGE}" -o "${REPO_DIR}/All"
-              ln -sf "../All/dbtop-${VERSION}.pkg" "${REPO_DIR}/Latest/dbtop.pkg"
               pkg repo "${REPO_DIR}"
               rm -rf "${STAGE}"
             done
