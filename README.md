@@ -75,7 +75,8 @@ sudo dnf install dbtop   # or: sudo yum install dbtop
 
 ### openSUSE / SLES
 ```bash
-sudo zypper addrepo -G https://dbtop.nuevvo.com/repos/rpm dbtop
+sudo rpm --import https://dbtop.nuevvo.com/repos/gpg.asc
+sudo zypper addrepo https://dbtop.nuevvo.com/repos/rpm dbtop
 sudo zypper refresh && sudo zypper install dbtop
 ```
 

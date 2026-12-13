@@ -329,7 +329,7 @@
                                     </ul>
                                 </div>
                                 <div class="distro-group">
-                                    <p class="distro-pm">Static binary</p>
+                                    <p class="distro-pm">Direct download</p>
                                     <ul>
                                         <li><button type="button" class="distro" data-tab="tab-bsd" aria-controls="panel-bsd"><i class="logo" style="mask-image:url(assets/img/distros/openbsd.svg)"></i><strong>OpenBSD</strong><span>7.4+</span></button></li>
                                         <li><button type="button" class="distro" data-tab="tab-bsd" aria-controls="panel-bsd"><i class="logo" style="mask-image:url(assets/img/distros/netbsd.svg)"></i><strong>NetBSD</strong><span>10+</span></button></li>
@@ -372,9 +372,10 @@ sudo dnf install dbtop   # or: sudo yum install dbtop</code></pre>
                                 </div>
                             </div>
                             <div role="tabpanel" id="panel-zypper" aria-labelledby="tab-zypper" hidden>
-                                <p class="screen-caption">openSUSE and SLES: add the repository, then install.</p>
+                                <p class="screen-caption">openSUSE and SLES: add the signing key and the repository, then install.</p>
                                 <div class="cmd cmd-block">
-                                    <pre><code id="cmd-zypper" data-lang="bash">sudo zypper addrepo -G https://dbtop.nuevvo.com/repos/rpm dbtop
+                                    <pre><code id="cmd-zypper" data-lang="bash">sudo rpm --import https://dbtop.nuevvo.com/repos/gpg.asc
+sudo zypper addrepo https://dbtop.nuevvo.com/repos/rpm dbtop
 sudo zypper refresh &amp;&amp; sudo zypper install dbtop</code></pre>
                                     <button class="copy" type="button" data-copy="cmd-zypper"><svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-clipboard"></use></svg><span>Copy</span></button>
                                 </div>
@@ -401,7 +402,7 @@ sudo pkg update &amp;&amp; sudo pkg install dbtop</code></pre>
                                 </div>
                             </div>
                             <div role="tabpanel" id="panel-bsd" aria-labelledby="tab-bsd" hidden>
-                                <p class="screen-caption">OpenBSD 7.4+ and NetBSD 10+: download the static binary as <code>root</code>. There's no package repository for these two, so <kbd>U</kbd> inside dbtop handles updates.</p>
+                                <p class="screen-caption">OpenBSD 7.4+ and NetBSD 10+: download the binary as <code>root</code>. There's no package repository for these two, so <kbd>U</kbd> inside dbtop handles updates.</p>
                                 <p class="cmd-label">OpenBSD (on ARM, use <code>dbtop-openbsd-arm64</code>)</p>
                                 <div class="cmd cmd-block">
                                     <pre><code id="cmd-openbsd" data-lang="bash">ftp -o /usr/local/bin/dbtop https://github.com/fevangelou/dbtop/releases/latest/download/dbtop-openbsd-amd64 &amp;&amp; chmod +x /usr/local/bin/dbtop</code></pre>

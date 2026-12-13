@@ -4,7 +4,7 @@
 
 Key facts:
 
-- Platforms: 64-bit Linux, FreeBSD 13+ and OpenBSD 7.4+ on `x86_64` (amd64) and `aarch64` (arm64), and NetBSD 10+ on amd64. No runtime dependencies. FreeBSD has a `pkg` repository; OpenBSD and NetBSD use the static binary. Linux packages for Debian 10-13, Ubuntu 18.04-26.04, RHEL / CentOS / AlmaLinux / Rocky 7+, Fedora, openSUSE / SLES and Arch Linux.
+- Platforms: 64-bit Linux, FreeBSD 13+ and OpenBSD 7.4+ on `x86_64` (amd64) and `aarch64` (arm64), and NetBSD 10+ on amd64. No runtime dependencies. FreeBSD has a `pkg` repository; OpenBSD and NetBSD use a direct binary download. Linux packages for Debian 10-13, Ubuntu 18.04-26.04, RHEL / CentOS / AlmaLinux / Rocky 7+, Fedora, openSUSE / SLES and Arch Linux.
 - Latest version: 3.0, released 2026-12-13 (SQL Server, Oracle DB and ClickHouse; blocked sessions and lock tree; BSD support). 2.0 added self-update and the APT / RPM repositories, 1.2 multi-database tabs.
 - Supported engines: MySQL 5.x/8.x/9.x, MariaDB 10.3+/11.x, Percona Server (`--mysql`); PostgreSQL 12+ (`--postgres`); Microsoft SQL Server 2019/2022+ (`--mssql`); Oracle Database 19c/21c/23ai (`--oracle`); ClickHouse 23+ (`--clickhouse`); Redis 6.x-8.x and Valkey 7.2+ (`--redis`); SQLite 3.x files and WAL, read-only (`--sqlite <path>`).
 - Running `dbtop` with no flags auto-detects the databases running locally. With more than one, it opens a tab bar at the top, one tab per engine, connecting on demand and polling only the active tab (switch with `[`/`]`, `←`/`→`, a click, or a tap on mobile). SQLite needs a file path, so `--sqlite <path>` opens it on its own, without tabs.
