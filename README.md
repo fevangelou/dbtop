@@ -4,7 +4,7 @@
 
 # dbtop
 
-**Latest Version:** **v3.0** — released on December 13, 2026 ([CHANGELOG](CHANGELOG.md))
+**Latest Version:** **v3.1** — released on December 14, 2026 ([CHANGELOG](CHANGELOG.md))
 
 A modern take on database monitoring, in a responsive `htop`/`btop`-like terminal UI (TUI) for **Linux & BSD**—inspired by [mytop](https://github.com/fevangelou/mytop) and [btop/bpytop](https://github.com/aristocratos/bpytop).
 

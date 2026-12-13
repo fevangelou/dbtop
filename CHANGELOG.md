@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.1 — 2026-12-14
 
 ### Security
 - **SQL Server certificate checks:** Remote connections are now encrypted and the server's certificate is verified (previously any certificate was accepted). For a server with a self-signed certificate that you trust, use `--trust-cert` or `trust_cert=true` in the `[mssql]` section of `~/.dbtop.conf`. Local connections are unchanged.
