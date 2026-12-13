@@ -248,7 +248,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: release-artifacts
-          path: .
+          path: dist
 
       - name: Build FreeBSD pkg repository in FreeBSD VM
         uses: vmactions/freebsd-vm@v1
