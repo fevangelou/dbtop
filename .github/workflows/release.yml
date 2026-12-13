@@ -238,19 +238,19 @@ jobs:
               cp "dist/dbtop-freebsd-${GO_ARCH}" "${STAGE}/usr/local/bin/dbtop"
               chmod 755 "${STAGE}/usr/local/bin/dbtop"
               cat > "${STAGE}/+MANIFEST" <<EOF
-            name: dbtop
-            version: ${VERSION}
-            origin: databases/dbtop
-            comment: Modern, zero-dependency multi-database monitoring TUI
-            desc: Modern, zero-dependency multi-database monitoring TUI (MySQL, MariaDB, Percona, PostgreSQL, SQL Server, Oracle DB, ClickHouse, Redis/Valkey, SQLite)
-            maintainer: fevangelou@users.noreply.github.com
-            www: https://dbtop.nuevvo.com
-            abi: ${ABI}
-            prefix: /usr/local
-            licenselogic: single
-            licenses: [GPLv3]
+            name: "dbtop"
+            version: "${VERSION}"
+            origin: "databases/dbtop"
+            comment: "Modern zero-dependency multi-database monitoring TUI"
+            desc: "Modern, zero-dependency multi-database monitoring TUI (MySQL, MariaDB, Percona, PostgreSQL, SQL Server, Oracle DB, ClickHouse, Redis/Valkey, SQLite)"
+            maintainer: "fevangelou@users.noreply.github.com"
+            www: "https://dbtop.nuevvo.com"
+            abi: "${ABI}"
+            prefix: "/usr/local"
+            licenselogic: "single"
+            licenses: ["GPLv3"]
             files: {
-              /usr/local/bin/dbtop: "-"
+              "/usr/local/bin/dbtop": "-"
             }
             EOF
               pkg create -M "${STAGE}/+MANIFEST" -r "${STAGE}" -o "${REPO_DIR}/All"
